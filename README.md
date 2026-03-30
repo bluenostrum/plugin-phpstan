@@ -26,7 +26,7 @@ These rules are registered by `extension.neon` and apply to any project using th
 
 ## Rules requiring configuration
 
-These rules are generic building blocks — register them as services in your project's `phpstan.neon` with the appropriate namespace patterns:
+These rules are not auto-registered because they require project-specific namespace patterns. Register them as services in your project's `phpstan.neon`:
 
 | Rule | What it enforces |
 |------|-----------------|

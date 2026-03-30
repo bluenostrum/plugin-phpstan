@@ -18,7 +18,7 @@ final class MessageRuleTest extends RuleTestCase
 
     public function testValidMessage(): void
     {
-        $this->analyse([__DIR__ . '/../data/ValidMessage.php'], []);
+        $this->analyse([__DIR__ . '/../data/CreateUserRequest.php'], []);
     }
 
     public function testNonFinalMessage(): void

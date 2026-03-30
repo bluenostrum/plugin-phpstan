@@ -14,15 +14,15 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-use function array_any;
 use function file_exists;
-use function preg_match;
 use function sprintf;
 use function str_replace;
 
 /** @implements Rule<InClassNode> */
 final readonly class MessageHandlerMappingRule implements Rule
 {
+    private NamespacePatternMatcher $namespacePatternMatcher;
+
     /**
      * @param list<non-empty-string> $patterns         Namespace patterns to match message classes
      * @param string                 $sourceSegment    Path segment to replace (e.g., '/Command/')
@@ -31,12 +31,13 @@ final readonly class MessageHandlerMappingRule implements Rule
      * @param string                 $messageTypeLabel Human-readable label for error messages (e.g., 'Command')
      */
     public function __construct(
-        private array $patterns,
+        array $patterns,
         private string $sourceSegment,
         private string $handlerSegment,
         private string $identifier,
         private string $messageTypeLabel,
     ) {
+        $this->namespacePatternMatcher = new NamespacePatternMatcher(patterns: $patterns);
     }
 
     #[Override]
@@ -60,12 +61,7 @@ final readonly class MessageHandlerMappingRule implements Rule
 
         $className = $classReflection->getName();
 
-        $shouldCheck = array_any(
-            $this->patterns,
-            static fn (string $pattern): bool => preg_match($pattern, $className) === 1,
-        );
-
-        if (! $shouldCheck) {
+        if (! $this->namespacePatternMatcher->matches($className)) {
             return [];
         }
 

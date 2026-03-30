@@ -27,12 +27,17 @@ final readonly class ReservedKeywordsRule implements Rule
     /**
      * @param list<non-empty-string> $patterns         Regex patterns to match namespaces
      * @param list<string>           $reservedKeywords Keywords to check for
+     * @param list<non-empty-string> $excludePatterns  Namespace patterns to exclude
      */
     public function __construct(
         array $patterns,
         private array $reservedKeywords,
+        array $excludePatterns = [],
     ) {
-        $this->namespacePatternMatcher = new NamespacePatternMatcher(patterns: $patterns);
+        $this->namespacePatternMatcher = new NamespacePatternMatcher(
+            patterns: $patterns,
+            excludePatterns: $excludePatterns,
+        );
     }
 
     #[Override]

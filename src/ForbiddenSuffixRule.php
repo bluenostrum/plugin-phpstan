@@ -18,7 +18,7 @@ use function str_ends_with;
 /** @implements Rule<InClassNode> */
 final readonly class ForbiddenSuffixRule implements Rule
 {
-    /** @param list<string> $forbiddenSuffixes */
+    /** @param list<non-empty-string> $forbiddenSuffixes */
     public function __construct(
         private array $forbiddenSuffixes,
         private string $identifier,
