@@ -11,11 +11,16 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<ReservedKeywordsRule> */
 final class ReservedKeywordsRuleTest extends RuleTestCase
 {
+    private bool $withExcludePatterns = false;
+
     protected function getRule(): Rule
     {
         return new ReservedKeywordsRule(
             patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
             reservedKeywords: ['Forbidden'],
+            excludePatterns: $this->withExcludePatterns
+                ? ['/\\\\Excluded\\\\/']
+                : [],
         );
     }
 
@@ -42,5 +47,12 @@ final class ReservedKeywordsRuleTest extends RuleTestCase
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+    }
+
+    public function testExcludePatternSkipsMatchingClass(): void
+    {
+        $this->withExcludePatterns = true;
+
+        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedReservedKeywordForbidden.php'], []);
     }
 }
