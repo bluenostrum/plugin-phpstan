@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule\Data;
+
+class MixedVisibilityForProtectedRule
+{
+    private string $privateProp;
+    public string $publicPropOne;
+    protected string $protectedProp;
+    public string $publicPropTwo;
+}

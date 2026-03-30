@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\ClockUsageRule;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<ClockUsageRule> */
+final class ClockUsageRuleTest extends RuleTestCase
+{
+    protected function getRule(): Rule
+    {
+        return new ClockUsageRule(
+            patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
+        );
+    }
+
+    public function testForbidsDirectDateTimeImmutableInstantiation(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ClockDirectInstantiation.php'], [
+            [
+                'Direct instantiation of DateTimeImmutable is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ClockDirectInstantiation. Use bluenostrum\Core\Clock\Clock or Psr\Clock\ClockInterface instead.',
+                11,
+            ],
+        ]);
+    }
+
+    public function testForbidsStaticCallOnDateTimeImmutable(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ClockStaticCall.php'], [
+            [
+                'Static call to DateTimeImmutable::createFromFormat() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ClockStaticCall. Use bluenostrum\Core\Clock\Clock or Psr\Clock\ClockInterface instead.',
+                11,
+            ],
+        ]);
+    }
+
+    public function testAllowsClockInterfaceUsage(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ClockValidUsage.php'], []);
+    }
+
+    public function testIgnoresClassesOutsidePatterns(): void
+    {
+        $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
+    }
+}

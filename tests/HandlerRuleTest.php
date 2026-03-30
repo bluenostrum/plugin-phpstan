@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\HandlerRule;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<HandlerRule> */
+final class HandlerRuleTest extends RuleTestCase
+{
+    protected function getRule(): Rule
+    {
+        return new HandlerRule();
+    }
+
+    public function testNonFinalHandler(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NonFinalHandler.php'], [
+            [
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalHandler' must be final.",
+                9,
+            ],
+            [
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalHandler' must be readonly.",
+                9,
+            ],
+            [
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalHandler' must not end with 'Handler' suffix.",
+                9,
+            ],
+        ]);
+    }
+}

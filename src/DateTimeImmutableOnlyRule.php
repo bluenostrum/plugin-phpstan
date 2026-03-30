@@ -1,0 +1,213 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Rule;
+
+use DateTimeImmutable;
+use DateTimeInterface;
+use Override;
+use PhpParser\Node;
+use PHPStan\Analyser\Scope;
+use PHPStan\Node\InClassNode;
+use PHPStan\Reflection\ClassReflection;
+use PHPStan\Reflection\MethodReflection;
+use PHPStan\Reflection\PropertyReflection;
+use PHPStan\Rules\IdentifierRuleError;
+use PHPStan\Rules\Rule;
+use PHPStan\Rules\RuleErrorBuilder;
+use PHPStan\Type\ObjectType;
+use PHPStan\Type\Type;
+use PHPStan\Type\UnionType;
+
+use function sprintf;
+
+/** @implements Rule<InClassNode> */
+final readonly class DateTimeImmutableOnlyRule implements Rule
+{
+    public function __construct(
+        private string $identifier = 'bluenostrum.datetime.immutable',
+    ) {
+    }
+
+    #[Override]
+    public function getNodeType(): string
+    {
+        return InClassNode::class;
+    }
+
+    /**
+     * @param InClassNode $node
+     *
+     * @return list<IdentifierRuleError>
+     */
+    #[Override]
+    public function processNode(Node $node, Scope $scope): array
+    {
+        $classReflection = $node->getClassReflection();
+
+        if ($classReflection->isInterface() || $classReflection->isTrait()) {
+            return [];
+        }
+
+        $errors = [];
+
+        // Check properties using native reflection, then get PHPStan property
+        $nativeProperties = $classReflection->getNativeReflection()->getProperties();
+        foreach ($nativeProperties as $nativeProperty) {
+            $propertyName = $nativeProperty->getName();
+
+            // Try to get the PHPStan PropertyReflection
+            if (! $classReflection->hasNativeProperty($propertyName)) {
+                continue;
+            }
+
+            $property = $classReflection->getNativeProperty($propertyName);
+            $errors   = [...$errors, ...$this->checkPropertyType($property, $classReflection, $propertyName)];
+        }
+
+        // Check methods using native reflection, then get PHPStan method
+        $nativeMethods = $classReflection->getNativeReflection()->getMethods();
+        foreach ($nativeMethods as $nativeMethod) {
+            $methodName = $nativeMethod->getName();
+
+            // Try to get the PHPStan MethodReflection
+            if (! $classReflection->hasNativeMethod($methodName)) {
+                continue;
+            }
+
+            $method = $classReflection->getNativeMethod($methodName);
+            $errors = [...$errors, ...$this->checkMethodTypes($method, $classReflection)];
+        }
+
+        return $errors;
+    }
+
+    /** @return list<IdentifierRuleError> */
+    private function checkPropertyType(
+        PropertyReflection $propertyReflection,
+        ClassReflection $classReflection,
+        string $propertyName,
+    ): array {
+        $propertyType = $propertyReflection->getReadableType();
+
+        $forbiddenType = $this->findForbiddenDateTimeType($propertyType);
+
+        if ($forbiddenType === null) {
+            return [];
+        }
+
+        return [
+            RuleErrorBuilder::message(sprintf(
+                "Property '%s::\$%s' uses '%s' but only DateTimeImmutable (or classes extending it) are allowed.",
+                $classReflection->getDisplayName(),
+                $propertyName,
+                $forbiddenType,
+            ))->identifier($this->identifier)->build(),
+        ];
+    }
+
+    /** @return list<IdentifierRuleError> */
+    private function checkMethodTypes(MethodReflection $methodReflection, ClassReflection $classReflection): array
+    {
+        $errors = [];
+
+        // Check parameters
+        foreach ($methodReflection->getVariants() as $parametersAcceptor) {
+            foreach ($parametersAcceptor->getParameters() as $parameter) {
+                $parameterType = $parameter->getType();
+                $forbiddenType = $this->findForbiddenDateTimeType($parameterType);
+
+                if ($forbiddenType === null) {
+                    continue;
+                }
+
+                $errors[] = RuleErrorBuilder::message(
+                    sprintf(
+                        "Method '%s::%s()' parameter '\$%s' uses '%s' but only DateTimeImmutable " .
+                        '(or classes extending it) are allowed.',
+                        $classReflection->getDisplayName(),
+                        $methodReflection->getName(),
+                        $parameter->getName(),
+                        $forbiddenType,
+                    ),
+                )->identifier($this->identifier)->build();
+            }
+
+            // Check return type
+            $returnType    = $parametersAcceptor->getReturnType();
+            $forbiddenType = $this->findForbiddenDateTimeType($returnType);
+
+            if ($forbiddenType === null) {
+                continue;
+            }
+
+            $errors[] = RuleErrorBuilder::message(
+                sprintf(
+                    "Method '%s::%s()' return type uses '%s' but only DateTimeImmutable " .
+                    '(or classes extending it) are allowed.',
+                    $classReflection->getDisplayName(),
+                    $methodReflection->getName(),
+                    $forbiddenType,
+                ),
+            )->identifier($this->identifier)->build();
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Finds forbidden DateTime types. Returns the type name if found, null otherwise.
+     */
+    private function findForbiddenDateTimeType(Type $type): string|null
+    {
+        // Handle union types (e.g., DateTime|null)
+        if ($type instanceof UnionType) {
+            foreach ($type->getTypes() as $innerType) {
+                $forbiddenType = $this->findForbiddenDateTimeType($innerType);
+                if ($forbiddenType !== null) {
+                    return $forbiddenType;
+                }
+            }
+
+            return null;
+        }
+
+        // Check if it's an object type
+        if (! $type->isObject()->yes()) {
+            return null;
+        }
+
+        $classNames = $type->getObjectClassNames();
+        if ($classNames === []) {
+            return null;
+        }
+
+        $className = $classNames[0];
+
+        // Ignore if not related to DateTime at all
+        if (! $this->isDateTimeRelated($className)) {
+            return null;
+        }
+
+        // Check if it's DateTimeImmutable or extends it
+        $objectType = new ObjectType(DateTimeImmutable::class);
+
+        if ($objectType->isSuperTypeOf($type)->yes()) {
+            return null; // Allowed
+        }
+
+        return $className;
+    }
+
+    /**
+     * Checks if a class name is related to DateTime types.
+     */
+    private function isDateTimeRelated(string $className): bool
+    {
+        $dateTimeInterfaceType = new ObjectType(DateTimeInterface::class);
+        $classType             = new ObjectType($className);
+
+        return $dateTimeInterfaceType->isSuperTypeOf($classType)->yes();
+    }
+}

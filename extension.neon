@@ -1,0 +1,8 @@
+rules:
+    - bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule
+    - bluenostrum\PhpStan\Rule\EventHandlerRule
+    - bluenostrum\PhpStan\Rule\EventRule
+    - bluenostrum\PhpStan\Rule\ExceptionRule
+    - bluenostrum\PhpStan\Rule\HandlerRule
+    - bluenostrum\PhpStan\Rule\MessageRule
+    - bluenostrum\PhpStan\Rule\ResultRule

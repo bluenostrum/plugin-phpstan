@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\TransactionBoundaryRule;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<TransactionBoundaryRule> */
+final class TransactionBoundaryRuleTest extends RuleTestCase
+{
+    protected function getRule(): Rule
+    {
+        return new TransactionBoundaryRule(
+            patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
+        );
+    }
+
+    public function testForbidsEntityManagerFlush(): void
+    {
+        $this->analyse([__DIR__ . '/../data/TransactionManualFlush.php'], [
+            [
+                'Direct call to EntityManagerInterface->flush() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\TransactionManualFlush. Transaction management should be handled by TransactionMiddleware.',
+                18,
+            ],
+        ]);
+    }
+
+    public function testForbidsConnectionBeginTransactionAndCommit(): void
+    {
+        $this->analyse([__DIR__ . '/../data/TransactionManualBegin.php'], [
+            [
+                'Direct call to Connection->beginTransaction() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\TransactionManualBegin. Transaction management should be handled by TransactionMiddleware.',
+                18,
+            ],
+            [
+                'Direct call to Connection->commit() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\TransactionManualBegin. Transaction management should be handled by TransactionMiddleware.',
+                19,
+            ],
+        ]);
+    }
+
+    public function testAllowsNonForbiddenMethods(): void
+    {
+        $this->analyse([__DIR__ . '/../data/TransactionValidUsage.php'], []);
+    }
+
+    public function testIgnoresClassesOutsidePatterns(): void
+    {
+        $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
+    }
+}
