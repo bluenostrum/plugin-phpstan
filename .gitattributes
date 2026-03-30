@@ -1,0 +1,11 @@
+/data/               export-ignore
+/tests/              export-ignore
+/var/                export-ignore
+.gitattributes       export-ignore
+.gitignore           export-ignore
+CLAUDE.md            export-ignore
+phpcs.xml.dist       export-ignore
+phpstan.neon         export-ignore
+phpunit.xml.dist     export-ignore
+psalm.xml            export-ignore
+rector.php           export-ignore
