@@ -16,22 +16,26 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use Ramsey\Uuid\Uuid;
 
-use function array_any;
-use function preg_match;
 use function sprintf;
 use function str_starts_with;
 
 /** @implements Rule<StaticCall> */
 final readonly class UuidFactoryUsageRule implements Rule
 {
+    private NamespacePatternMatcher $namespacePatternMatcher;
+
     /**
      * @param list<non-empty-string> $patterns        Namespace patterns to check
      * @param list<non-empty-string> $excludePatterns Namespace patterns to exclude
      */
     public function __construct(
-        private array $patterns,
-        private array $excludePatterns,
+        array $patterns,
+        array $excludePatterns = [],
     ) {
+        $this->namespacePatternMatcher = new NamespacePatternMatcher(
+            patterns: $patterns,
+            excludePatterns: $excludePatterns,
+        );
     }
 
     #[Override]
@@ -55,18 +59,7 @@ final readonly class UuidFactoryUsageRule implements Rule
 
         $className = $classReflection->getName();
 
-        foreach ($this->excludePatterns as $excludePattern) {
-            if (preg_match($excludePattern, $className) === 1) {
-                return [];
-            }
-        }
-
-        $shouldCheck = array_any(
-            $this->patterns,
-            static fn (string $pattern): bool => preg_match($pattern, $className) === 1,
-        );
-
-        if (! $shouldCheck) {
+        if (! $this->namespacePatternMatcher->matches($className)) {
             return [];
         }
 

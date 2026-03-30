@@ -11,11 +11,15 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<UuidFactoryUsageRule> */
 final class UuidFactoryUsageRuleTest extends RuleTestCase
 {
+    private bool $withExcludePatterns = false;
+
     protected function getRule(): Rule
     {
         return new UuidFactoryUsageRule(
             patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
-            excludePatterns: [],
+            excludePatterns: $this->withExcludePatterns
+                ? ['/\\\\Excluded\\\\/']
+                : [],
         );
     }
 
@@ -37,5 +41,12 @@ final class UuidFactoryUsageRuleTest extends RuleTestCase
     public function testIgnoresClassesOutsidePatterns(): void
     {
         $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
+    }
+
+    public function testExcludePatternSkipsMatchingClass(): void
+    {
+        $this->withExcludePatterns = true;
+
+        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedUuidUsage.php'], []);
     }
 }

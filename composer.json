@@ -70,7 +70,10 @@
         "dev:phpcbf": "phpcbf",
         "dev:phpcs": "phpcs -s --colors",
         "dev:phpstan": "phpstan analyse --xdebug --memory-limit 2G",
-        "dev:coverage": "php vendor/bin/phpunit --configuration phpunit.xml.dist",
+        "dev:coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "php vendor/bin/phpunit --configuration phpunit.xml.dist"
+        ],
         "dev:phpunit": "php vendor/bin/phpunit --configuration phpunit.xml.dist --no-coverage",
         "dev:psalm": "psalm --config psalm.xml",
         "dev:rector": "rector process --dry-run",

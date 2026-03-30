@@ -14,8 +14,6 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-use function array_any;
-use function preg_match;
 use function sprintf;
 use function str_contains;
 use function strrpos;
@@ -24,14 +22,17 @@ use function substr;
 /** @implements Rule<InClassNode> */
 final readonly class ReservedKeywordsRule implements Rule
 {
+    private NamespacePatternMatcher $namespacePatternMatcher;
+
     /**
      * @param list<non-empty-string> $patterns         Regex patterns to match namespaces
      * @param list<string>           $reservedKeywords Keywords to check for
      */
     public function __construct(
-        private array $patterns,
+        array $patterns,
         private array $reservedKeywords,
     ) {
+        $this->namespacePatternMatcher = new NamespacePatternMatcher(patterns: $patterns);
     }
 
     #[Override]
@@ -55,12 +56,7 @@ final readonly class ReservedKeywordsRule implements Rule
 
         $className = $classReflection->getName();
 
-        $matchesPattern = array_any(
-            $this->patterns,
-            static fn (string $pattern): bool => preg_match($pattern, $className) === 1,
-        );
-
-        if (! $matchesPattern) {
+        if (! $this->namespacePatternMatcher->matches($className)) {
             return [];
         }
 

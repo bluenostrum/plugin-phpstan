@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace bluenostrum\PhpStan\Tests\Rule;
 
 use bluenostrum\PhpStan\Rule\EventHandlerRule;
-use PHPStan\Node\InClassNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
@@ -15,18 +14,6 @@ final class EventHandlerRuleTest extends RuleTestCase
     protected function getRule(): Rule
     {
         return new EventHandlerRule();
-    }
-
-    public function testConstructor(): void
-    {
-        $eventHandlerRule = new EventHandlerRule();
-        self::assertInstanceOf(EventHandlerRule::class, $eventHandlerRule);
-    }
-
-    public function testGetNodeType(): void
-    {
-        $eventHandlerRule = new EventHandlerRule();
-        self::assertSame(InClassNode::class, $eventHandlerRule->getNodeType());
     }
 
     public function testIgnoresNonEventHandlerClass(): void
@@ -47,6 +34,16 @@ final class EventHandlerRuleTest extends RuleTestCase
             ],
             [
                 "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalEventHandler' must not end with 'EventHandler' suffix.",
+                11,
+            ],
+        ]);
+    }
+
+    public function testReportsForbiddenSuffix(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BadSuffixEventHandler.php'], [
+            [
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BadSuffixEventHandler' must not end with 'EventHandler' suffix.",
                 11,
             ],
         ]);

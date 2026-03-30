@@ -28,9 +28,7 @@ final class FinalClassRuleTest extends RuleTestCase
 
     public function testValidFinalClass(): void
     {
-        // Uses abstract class which is always skipped by FinalClassRule,
-        // avoiding flaky failures from non-autoloaded test data classes
-        $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/FinalTestValidClass.php'], []);
     }
 
     public function testAbstractClassIgnored(): void

@@ -11,10 +11,15 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<DeletionEventRecordingRule> */
 final class DeletionEventRecordingRuleTest extends RuleTestCase
 {
+    private bool $withExcludePatterns = false;
+
     protected function getRule(): Rule
     {
         return new DeletionEventRecordingRule(
             patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
+            excludePatterns: $this->withExcludePatterns
+                ? ['/\\\\Excluded\\\\/']
+                : [],
         );
     }
 
@@ -36,5 +41,12 @@ final class DeletionEventRecordingRuleTest extends RuleTestCase
     public function testIgnoresClassesOutsidePatterns(): void
     {
         $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
+    }
+
+    public function testExcludePatternSkipsMatchingClass(): void
+    {
+        $this->withExcludePatterns = true;
+
+        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedDeletionUsage.php'], []);
     }
 }

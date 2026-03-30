@@ -16,6 +16,16 @@ final class EventRuleTest extends RuleTestCase
         return new EventRule();
     }
 
+    public function testValidUserCreated(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ValidUserCreated.php'], []);
+    }
+
+    public function testIgnoresNonEventClass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NonFinalClass.php'], []);
+    }
+
     public function testNonFinalEvent(): void
     {
         $this->analyse([__DIR__ . '/../data/NonFinalEvent.php'], [

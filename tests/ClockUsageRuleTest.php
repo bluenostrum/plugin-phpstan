@@ -11,10 +11,15 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<ClockUsageRule> */
 final class ClockUsageRuleTest extends RuleTestCase
 {
+    private bool $withExcludePatterns = false;
+
     protected function getRule(): Rule
     {
         return new ClockUsageRule(
             patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
+            excludePatterns: $this->withExcludePatterns
+                ? ['/\\\\Excluded\\\\/']
+                : [],
         );
     }
 
@@ -46,5 +51,12 @@ final class ClockUsageRuleTest extends RuleTestCase
     public function testIgnoresClassesOutsidePatterns(): void
     {
         $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
+    }
+
+    public function testExcludePatternSkipsMatchingClass(): void
+    {
+        $this->withExcludePatterns = true;
+
+        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedClockUsage.php'], []);
     }
 }

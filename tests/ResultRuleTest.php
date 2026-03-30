@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace bluenostrum\PhpStan\Tests\Rule;
 
 use bluenostrum\PhpStan\Rule\ResultRule;
-use PHPStan\Node\InClassNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
@@ -15,18 +14,6 @@ final class ResultRuleTest extends RuleTestCase
     protected function getRule(): Rule
     {
         return new ResultRule();
-    }
-
-    public function testConstructor(): void
-    {
-        $resultRule = new ResultRule();
-        self::assertInstanceOf(ResultRule::class, $resultRule);
-    }
-
-    public function testGetNodeType(): void
-    {
-        $resultRule = new ResultRule();
-        self::assertSame(InClassNode::class, $resultRule->getNodeType());
     }
 
     public function testIgnoresNonResultClass(): void
@@ -47,6 +34,16 @@ final class ResultRuleTest extends RuleTestCase
             ],
             [
                 "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalResult' must not end with 'Result' suffix.",
+                9,
+            ],
+        ]);
+    }
+
+    public function testReportsForbiddenSuffix(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BadSuffixResult.php'], [
+            [
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BadSuffixResult' must not end with 'Result' suffix.",
                 9,
             ],
         ]);

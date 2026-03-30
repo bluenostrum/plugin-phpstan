@@ -37,7 +37,6 @@ final class CompositeRuleTest extends RuleTestCase
 
     public function testValidClass(): void
     {
-        // Interfaces and traits are always skipped by FinalClassRule and ReadonlyClassRule
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/../data/CompositeTestValidClass.php'], []);
     }
 }

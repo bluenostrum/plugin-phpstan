@@ -16,6 +16,16 @@ final class HandlerRuleTest extends RuleTestCase
         return new HandlerRule();
     }
 
+    public function testValidCreateUser(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ValidCreateUser.php'], []);
+    }
+
+    public function testIgnoresNonHandlerClass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NonFinalClass.php'], []);
+    }
+
     public function testNonFinalHandler(): void
     {
         $this->analyse([__DIR__ . '/../data/NonFinalHandler.php'], [

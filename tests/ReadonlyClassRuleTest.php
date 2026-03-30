@@ -28,7 +28,7 @@ final class ReadonlyClassRuleTest extends RuleTestCase
 
     public function testValidReadonlyClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/../data/ReadonlyTestValidClass.php'], []);
     }
 
     public function testInterfaceIgnored(): void

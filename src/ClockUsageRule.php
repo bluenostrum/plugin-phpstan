@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace bluenostrum\PhpStan\Rule;
 
+use bluenostrum\Core\Cqrs\Handler\EventHandler;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use DateTime;
@@ -20,11 +21,8 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-use function array_any;
 use function in_array;
-use function preg_match;
 use function sprintf;
-use function str_contains;
 
 /** @implements Rule<Node> */
 final readonly class ClockUsageRule implements Rule
@@ -36,14 +34,20 @@ final readonly class ClockUsageRule implements Rule
         CarbonImmutable::class,
     ];
 
+    private NamespacePatternMatcher $namespacePatternMatcher;
+
     /**
      * @param list<non-empty-string> $patterns        Namespace patterns to check
      * @param list<non-empty-string> $excludePatterns Namespace patterns to exclude
      */
     public function __construct(
-        private array $patterns,
-        private array $excludePatterns = [],
+        array $patterns,
+        array $excludePatterns = [],
     ) {
+        $this->namespacePatternMatcher = new NamespacePatternMatcher(
+            patterns: $patterns,
+            excludePatterns: $excludePatterns,
+        );
     }
 
     #[Override]
@@ -67,18 +71,7 @@ final readonly class ClockUsageRule implements Rule
 
         $className = $classReflection->getName();
 
-        foreach ($this->excludePatterns as $excludePattern) {
-            if (preg_match($excludePattern, $className) === 1) {
-                return [];
-            }
-        }
-
-        $shouldCheck = array_any(
-            $this->patterns,
-            static fn (string $pattern): bool => preg_match($pattern, $className) === 1,
-        );
-
-        if (! $shouldCheck) {
+        if (! $this->namespacePatternMatcher->matches($className)) {
             return [];
         }
 
@@ -86,7 +79,7 @@ final readonly class ClockUsageRule implements Rule
             return $this->checkNewInstantiation($node, $className);
         }
 
-        return $this->checkStaticCall($node, $className);
+        return $this->checkStaticCall($node, $classReflection);
     }
 
     /** @return list<IdentifierRuleError> */
@@ -115,7 +108,7 @@ final readonly class ClockUsageRule implements Rule
     }
 
     /** @return list<IdentifierRuleError> */
-    private function checkStaticCall(StaticCall $staticCall, string $className): array
+    private function checkStaticCall(StaticCall $staticCall, ClassReflection $classReflection): array
     {
         if (! $staticCall->class instanceof Name) {
             return [];
@@ -132,7 +125,7 @@ final readonly class ClockUsageRule implements Rule
             : '';
 
         // Allow createFromFormat in EventHandlers for event deserialization
-        if ($methodName === 'createFromFormat' && str_contains($className, '\\EventHandler\\')) {
+        if ($methodName === 'createFromFormat' && $classReflection->implementsInterface(EventHandler::class)) {
             return [];
         }
 
@@ -143,7 +136,7 @@ final readonly class ClockUsageRule implements Rule
                     . 'Use bluenostrum\Core\Clock\Clock or Psr\Clock\ClockInterface instead.',
                     $calledClass,
                     $methodName,
-                    $className,
+                    $classReflection->getName(),
                 ),
             )->identifier('bluenostrum.clock.staticCall')->build(),
         ];

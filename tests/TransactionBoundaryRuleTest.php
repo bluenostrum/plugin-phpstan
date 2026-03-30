@@ -11,10 +11,15 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<TransactionBoundaryRule> */
 final class TransactionBoundaryRuleTest extends RuleTestCase
 {
+    private bool $withExcludePatterns = false;
+
     protected function getRule(): Rule
     {
         return new TransactionBoundaryRule(
             patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
+            excludePatterns: $this->withExcludePatterns
+                ? ['/\\\\Excluded\\\\/']
+                : [],
         );
     }
 
@@ -50,5 +55,12 @@ final class TransactionBoundaryRuleTest extends RuleTestCase
     public function testIgnoresClassesOutsidePatterns(): void
     {
         $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
+    }
+
+    public function testExcludePatternSkipsMatchingClass(): void
+    {
+        $this->withExcludePatterns = true;
+
+        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedTransactionUsage.php'], []);
     }
 }
