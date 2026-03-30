@@ -1,5 +1,8 @@
 rules:
+    # Global rule (not interface-constrained, applies to all classes)
     - bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule
+
+    # Composed rules (interface-constrained, apply only to specific implementors)
     - bluenostrum\PhpStan\Rule\EventHandlerRule
     - bluenostrum\PhpStan\Rule\EventRule
     - bluenostrum\PhpStan\Rule\ExceptionRule

@@ -1,3 +1,4 @@
+/.github/            export-ignore
 /data/               export-ignore
 /tests/              export-ignore
 /var/                export-ignore

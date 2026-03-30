@@ -18,8 +18,7 @@ final class MessageRuleTest extends RuleTestCase
 
     public function testValidMessage(): void
     {
-        // Interfaces are always skipped, avoiding flaky failures from non-autoloaded test data classes
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/../data/ValidMessage.php'], []);
     }
 
     public function testNonFinalMessage(): void
@@ -66,15 +65,9 @@ final class MessageRuleTest extends RuleTestCase
 
     public function testForbiddenSuffixMessage(): void
     {
-        // NonFinalMessage triggers both "must be final" and suffix errors;
-        // the suffix error verifies ForbiddenSuffixRule is active in the composite
-        $this->analyse([__DIR__ . '/../data/NonFinalMessage.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenSuffixCommand.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalMessage' must be final.",
-                9,
-            ],
-            [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalMessage' must not end with 'Message' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\ForbiddenSuffixCommand' must not end with 'Command' suffix.",
                 9,
             ],
         ]);
