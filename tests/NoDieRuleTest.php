@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\NoDieRule;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<NoDieRule> */
+final class NoDieRuleTest extends RuleTestCase
+{
+    protected function getRule(): Rule
+    {
+        return new NoDieRule();
+    }
+
+    public function testForbidsDieAndExit(): void
+    {
+        $this->analyse([__DIR__ . '/../data/DieClass.php'], [
+            [
+                'Call to die() is not allowed. Throw an exception instead.',
+                11,
+            ],
+            [
+                'Call to exit() is not allowed. Throw an exception instead.',
+                16,
+            ],
+        ]);
+    }
+
+    public function testAllowsExceptions(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NoDieClass.php'], []);
+    }
+}

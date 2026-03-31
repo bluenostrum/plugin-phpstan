@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule\Data;
+
+final class DieClass
+{
+    public function abort(): void
+    {
+        die('fatal');
+    }
+
+    public function quit(): void
+    {
+        exit(1);
+    }
+}
