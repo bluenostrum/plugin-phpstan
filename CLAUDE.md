@@ -28,7 +28,27 @@ This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing cust
 
 1. **Building blocks** — Generic, parameterized rules (`FinalClassRule`, `ReadonlyClassRule`, `PrivatePropertyRule`, `ProtectedPropertyRule`, `ForbiddenSuffixRule`, `CompositeRule`, `InterfaceConstraintRule`)
 2. **Composed rules** — Combine building blocks with core interfaces (`MessageRule`, `EventRule`, `HandlerRule`, `EventHandlerRule`, `ResultRule`, `ExceptionRule`). These are registered in `extension.neon`.
-3. **Configurable rules** — Accept namespace patterns via constructor (`ClockUsageRule`, `UuidFactoryUsageRule`, `TransactionBoundaryRule`, `DeletionEventRecordingRule`, `MessageHandlerMappingRule`, `ReservedKeywordsRule`, `InterfaceImplementationRule`). Consumers configure these in their own `phpstan.neon`.
+3. **Global rules** — Apply to all code unconditionally, registered in `extension.neon`:
+   - `DateTimeImmutableOnlyRule` — Enforces `DateTimeImmutable` over `DateTime`/`DateTimeInterface`
+   - `DeclareStrictTypesRule` — Requires `declare(strict_types=1)` in every file
+   - `EnumBackedTypeRule` — Requires enums to be backed by `string` or `int`
+   - `NoShellExecutionRule` — Forbids shell execution: backticks, `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen`
+   - `NoCompactRule` — Forbids `compact()`
+   - `NoDebugStatementRule` — Forbids `var_dump`, `print_r`, `dd`, `dump`, etc.
+   - `NoDieRule` — Forbids `die()` and `exit()`
+   - `NoEmptyCatchRule` — Forbids empty catch blocks
+   - `NoErrorSuppressionRule` — Forbids the `@` error suppression operator
+   - `NoEvalRule` — Forbids `eval()`
+   - `NoExtractRule` — Forbids `extract()`
+   - `NoGotoRule` — Forbids `goto`
+   - `NoMagicMethodRule` — Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset`
+   - `NoPhpcsSuppressionRule` — Forbids `phpcs:ignore`, `phpcs:disable`, `@phpcsSuppress`
+   - `NoPsalmSuppressionRule` — Forbids `@psalm-suppress`
+   - `NoSuperglobalRule` — Forbids `$_GET`, `$_POST`, `$_SERVER`, `$_ENV`, etc.
+   - `NoSwitchRule` — Forbids `switch` statements (use `match` instead)
+4. **Configurable rules** — Accept namespace patterns via constructor. Consumers configure these in their own `phpstan.neon`:
+   - `ClockUsageRule`, `UuidFactoryUsageRule`, `TransactionBoundaryRule`, `DeletionEventRecordingRule`, `MessageHandlerMappingRule`, `ReservedKeywordsRule`, `InterfaceImplementationRule`
+   - `NoPublicPropertyRule` — Forbids public properties in matched namespaces
 
 ### Testing
 

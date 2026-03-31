@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\NoExtractRule;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<NoExtractRule> */
+final class NoExtractRuleTest extends RuleTestCase
+{
+    protected function getRule(): Rule
+    {
+        return new NoExtractRule();
+    }
+
+    public function testForbidsExtract(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ExtractClass.php'], [
+            [
+                'Use of extract() is not allowed. Use explicit variable assignments instead.',
+                11,
+            ],
+        ]);
+    }
+
+    public function testAllowsExplicitArrays(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ExplicitArrayClass.php'], []);
+    }
+}

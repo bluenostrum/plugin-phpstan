@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\NoSwitchRule;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<NoSwitchRule> */
+final class NoSwitchRuleTest extends RuleTestCase
+{
+    protected function getRule(): Rule
+    {
+        return new NoSwitchRule();
+    }
+
+    public function testForbidsSwitch(): void
+    {
+        $this->analyse([__DIR__ . '/../data/SwitchClass.php'], [
+            [
+                'Use of switch is not allowed. Use match expression instead.',
+                11,
+            ],
+        ]);
+    }
+
+    public function testAllowsMatch(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+}

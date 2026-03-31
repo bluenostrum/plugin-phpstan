@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\DeclareStrictTypesRule;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<DeclareStrictTypesRule> */
+final class DeclareStrictTypesRuleTest extends RuleTestCase
+{
+    protected function getRule(): Rule
+    {
+        return new DeclareStrictTypesRule();
+    }
+
+    public function testForbidsMissingStrictTypes(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MissingStrictTypes.php'], [
+            [
+                'File is missing declare(strict_types=1).',
+                3,
+            ],
+        ]);
+    }
+
+    public function testAllowsFileWithStrictTypes(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NoErrorSuppressionClass.php'], []);
+    }
+}

@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\NoDebugStatementRule;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<NoDebugStatementRule> */
+final class NoDebugStatementRuleTest extends RuleTestCase
+{
+    protected function getRule(): Rule
+    {
+        return new NoDebugStatementRule();
+    }
+
+    public function testForbidsDebugStatements(): void
+    {
+        $this->analyse([__DIR__ . '/../data/DebugStatementClass.php'], [
+            [
+                'Call to var_dump() is not allowed. Remove debug statements before committing.',
+                11,
+            ],
+            [
+                'Call to print_r() is not allowed. Remove debug statements before committing.',
+                16,
+            ],
+        ]);
+    }
+
+    public function testAllowsNonDebugCalls(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NoDebugStatementClass.php'], []);
+    }
+}

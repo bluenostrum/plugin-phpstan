@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\NoCompactRule;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<NoCompactRule> */
+final class NoCompactRuleTest extends RuleTestCase
+{
+    protected function getRule(): Rule
+    {
+        return new NoCompactRule();
+    }
+
+    public function testForbidsCompact(): void
+    {
+        $this->analyse([__DIR__ . '/../data/CompactClass.php'], [
+            [
+                'Use of compact() is not allowed. Use an explicit array instead.',
+                14,
+            ],
+        ]);
+    }
+
+    public function testAllowsExplicitArray(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ExplicitArrayClass.php'], []);
+    }
+}
