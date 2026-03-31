@@ -4,7 +4,6 @@ rules:
     - bluenostrum\PhpStan\Rule\EnumBackedTypeRule
     - bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
     - bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
-    - bluenostrum\PhpStan\Rule\StrictComparisonRule
 
     # Composed rules (interface-constrained, apply only to specific implementors)
     - bluenostrum\PhpStan\Rule\EventHandlerRule
