@@ -4,6 +4,7 @@ rules:
     - bluenostrum\PhpStan\Rule\EnumBackedTypeRule
     - bluenostrum\PhpStan\Rule\NoDebugStatementRule
     - bluenostrum\PhpStan\Rule\NoDieRule
+    - bluenostrum\PhpStan\Rule\NoMagicMethodRule
     - bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
     - bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
 

@@ -7,7 +7,6 @@ namespace bluenostrum\PhpStan\Rule;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassMethod;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
 use PHPStan\Reflection\ClassReflection;
@@ -29,22 +28,6 @@ final readonly class NoMagicMethodRule implements Rule
         '__isset',
         '__unset',
     ];
-
-    private NamespacePatternMatcher $namespacePatternMatcher;
-
-    /**
-     * @param list<non-empty-string> $patterns        Namespace patterns to check
-     * @param list<non-empty-string> $excludePatterns Namespace patterns to exclude
-     */
-    public function __construct(
-        array $patterns,
-        array $excludePatterns = [],
-    ) {
-        $this->namespacePatternMatcher = new NamespacePatternMatcher(
-            patterns: $patterns,
-            excludePatterns: $excludePatterns,
-        );
-    }
 
     #[Override]
     public function getNodeType(): string
@@ -69,17 +52,13 @@ final readonly class NoMagicMethodRule implements Rule
             return [];
         }
 
-        $className = $classReflection->getName();
-
-        if (! $this->namespacePatternMatcher->matches($className)) {
-            return [];
-        }
-
         $classLike = $node->getOriginalNode();
 
         if (! $classLike instanceof Class_) {
             return [];
         }
+
+        $className = $classReflection->getName();
 
         $errors = [];
 

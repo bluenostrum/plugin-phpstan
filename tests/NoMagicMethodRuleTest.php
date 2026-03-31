@@ -11,16 +11,9 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<NoMagicMethodRule> */
 final class NoMagicMethodRuleTest extends RuleTestCase
 {
-    private bool $withExcludePatterns = false;
-
     protected function getRule(): Rule
     {
-        return new NoMagicMethodRule(
-            patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
-            excludePatterns: $this->withExcludePatterns
-                ? ['/\\\\Excluded\\\\/']
-                : [],
-        );
+        return new NoMagicMethodRule();
     }
 
     public function testForbidsMagicMethods(): void
@@ -49,12 +42,5 @@ final class NoMagicMethodRuleTest extends RuleTestCase
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
-    }
-
-    public function testExcludePatternSkipsMatchingClass(): void
-    {
-        $this->withExcludePatterns = true;
-
-        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedMagicMethodClass.php'], []);
     }
 }
