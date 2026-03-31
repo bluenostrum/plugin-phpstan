@@ -16,7 +16,8 @@
     processIsolation="false"
     stopOnFailure="false"
     failOnPhpunitNotice="true"
-    failOnPhpunitWarning="true">
+    failOnPhpunitWarning="true"
+    failOnPhpunitDeprecation="true">
   <php>
       <ini name="memory_limit" value="512M" />
   </php>
