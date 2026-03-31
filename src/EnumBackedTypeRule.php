@@ -19,22 +19,6 @@ use function sprintf;
 /** @implements Rule<InClassNode> */
 final readonly class EnumBackedTypeRule implements Rule
 {
-    private NamespacePatternMatcher $namespacePatternMatcher;
-
-    /**
-     * @param list<non-empty-string> $patterns        Namespace patterns to check
-     * @param list<non-empty-string> $excludePatterns Namespace patterns to exclude
-     */
-    public function __construct(
-        array $patterns,
-        array $excludePatterns = [],
-    ) {
-        $this->namespacePatternMatcher = new NamespacePatternMatcher(
-            patterns: $patterns,
-            excludePatterns: $excludePatterns,
-        );
-    }
-
     #[Override]
     public function getNodeType(): string
     {
@@ -51,12 +35,6 @@ final readonly class EnumBackedTypeRule implements Rule
     {
         $classReflection = $scope->getClassReflection();
         if (! $classReflection instanceof ClassReflection) {
-            return [];
-        }
-
-        $className = $classReflection->getName();
-
-        if (! $this->namespacePatternMatcher->matches($className)) {
             return [];
         }
 
@@ -77,7 +55,7 @@ final readonly class EnumBackedTypeRule implements Rule
         return [
             RuleErrorBuilder::message(sprintf(
                 'Enum %s must be backed by a scalar type (string or int) to ensure serialization compatibility.',
-                $className,
+                $classReflection->getName(),
             ))->identifier('bluenostrum.enum.mustBeBacked')->build(),
         ];
     }

@@ -11,16 +11,9 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<EnumBackedTypeRule> */
 final class EnumBackedTypeRuleTest extends RuleTestCase
 {
-    private bool $withExcludePatterns = false;
-
     protected function getRule(): Rule
     {
-        return new EnumBackedTypeRule(
-            patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
-            excludePatterns: $this->withExcludePatterns
-                ? ['/\\\\Excluded\\\\/']
-                : [],
-        );
+        return new EnumBackedTypeRule();
     }
 
     public function testForbidsUnitEnum(): void
@@ -41,12 +34,5 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
     public function testIgnoresRegularClasses(): void
     {
         $this->analyse([__DIR__ . '/../data/ReservedKeywordAllowed.php'], []);
-    }
-
-    public function testExcludePatternSkipsMatchingEnum(): void
-    {
-        $this->withExcludePatterns = true;
-
-        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedUnitEnum.php'], []);
     }
 }

@@ -11,16 +11,9 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<StrictComparisonRule> */
 final class StrictComparisonRuleTest extends RuleTestCase
 {
-    private bool $withExcludePatterns = false;
-
     protected function getRule(): Rule
     {
-        return new StrictComparisonRule(
-            patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
-            excludePatterns: $this->withExcludePatterns
-                ? ['/\\\\Excluded\\\\/']
-                : [],
-        );
+        return new StrictComparisonRule();
     }
 
     public function testForbidsLooseEqualComparison(): void
@@ -40,12 +33,5 @@ final class StrictComparisonRuleTest extends RuleTestCase
     public function testAllowsStrictComparison(): void
     {
         $this->analyse([__DIR__ . '/../data/StrictComparisonClass.php'], []);
-    }
-
-    public function testExcludePatternSkipsMatchingClass(): void
-    {
-        $this->withExcludePatterns = true;
-
-        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedLooseComparisonClass.php'], []);
     }
 }

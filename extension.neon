@@ -1,6 +1,8 @@
 rules:
-    # Global rule (not interface-constrained, applies to all classes)
+    # Global rules (not interface-constrained, apply to all classes)
     - bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule
+    - bluenostrum\PhpStan\Rule\EnumBackedTypeRule
+    - bluenostrum\PhpStan\Rule\StrictComparisonRule
 
     # Composed rules (interface-constrained, apply only to specific implementors)
     - bluenostrum\PhpStan\Rule\EventHandlerRule

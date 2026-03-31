@@ -19,22 +19,6 @@ use function sprintf;
 /** @implements Rule<Node> */
 final readonly class StrictComparisonRule implements Rule
 {
-    private NamespacePatternMatcher $namespacePatternMatcher;
-
-    /**
-     * @param list<non-empty-string> $patterns        Namespace patterns to check
-     * @param list<non-empty-string> $excludePatterns Namespace patterns to exclude
-     */
-    public function __construct(
-        array $patterns,
-        array $excludePatterns = [],
-    ) {
-        $this->namespacePatternMatcher = new NamespacePatternMatcher(
-            patterns: $patterns,
-            excludePatterns: $excludePatterns,
-        );
-    }
-
     #[Override]
     public function getNodeType(): string
     {
@@ -58,11 +42,11 @@ final readonly class StrictComparisonRule implements Rule
             return [];
         }
 
-        $className = $classReflection->getName();
-
-        if (! $this->namespacePatternMatcher->matches($className)) {
+        if ($classReflection->isInterface() || $classReflection->isTrait()) {
             return [];
         }
+
+        $className = $classReflection->getName();
 
         if ($node instanceof Equal) {
             return [
