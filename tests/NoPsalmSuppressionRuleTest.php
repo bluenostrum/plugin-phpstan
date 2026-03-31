@@ -11,16 +11,9 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<NoPsalmSuppressionRule> */
 final class NoPsalmSuppressionRuleTest extends RuleTestCase
 {
-    private bool $withExcludePatterns = false;
-
     protected function getRule(): Rule
     {
-        return new NoPsalmSuppressionRule(
-            patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
-            excludePatterns: $this->withExcludePatterns
-                ? ['/\\\\Excluded\\\\/']
-                : [],
-        );
+        return new NoPsalmSuppressionRule();
     }
 
     public function testForbidsPsalmSuppression(): void
@@ -41,12 +34,5 @@ final class NoPsalmSuppressionRuleTest extends RuleTestCase
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
-    }
-
-    public function testExcludePatternSkipsMatchingClass(): void
-    {
-        $this->withExcludePatterns = true;
-
-        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedPsalmSuppressionClass.php'], []);
     }
 }

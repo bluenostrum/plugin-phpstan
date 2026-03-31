@@ -11,16 +11,9 @@ use PHPStan\Testing\RuleTestCase;
 /** @extends RuleTestCase<NoPhpcsSuppressionRule> */
 final class NoPhpcsSuppressionRuleTest extends RuleTestCase
 {
-    private bool $withExcludePatterns = false;
-
     protected function getRule(): Rule
     {
-        return new NoPhpcsSuppressionRule(
-            patterns: ['/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\/'],
-            excludePatterns: $this->withExcludePatterns
-                ? ['/\\\\Excluded\\\\/']
-                : [],
-        );
+        return new NoPhpcsSuppressionRule();
     }
 
     public function testForbidsPhpcsSuppression(): void
@@ -41,12 +34,5 @@ final class NoPhpcsSuppressionRuleTest extends RuleTestCase
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
-    }
-
-    public function testExcludePatternSkipsMatchingClass(): void
-    {
-        $this->withExcludePatterns = true;
-
-        $this->analyse([__DIR__ . '/../data/Excluded/ExcludedPhpcsSuppressionClass.php'], []);
     }
 }
