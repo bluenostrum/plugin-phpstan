@@ -20,7 +20,7 @@ final class NoPhpcsSuppressionRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/PhpcsSuppressionClass.php'], [
             [
-                'Suppressing PHPCS errors is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\PhpcsSuppressionClass.',
+                'Suppressing PHPCS errors is not allowed.',
                 11,
             ],
         ]);

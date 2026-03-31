@@ -20,11 +20,11 @@ final class NoDieRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/DieClass.php'], [
             [
-                'Call to die() is not allowed. Throw an exception instead.',
+                'Call to die/exit is not allowed. Throw an exception instead.',
                 11,
             ],
             [
-                'Call to exit() is not allowed. Throw an exception instead.',
+                'Call to die/exit is not allowed. Throw an exception instead.',
                 16,
             ],
         ]);

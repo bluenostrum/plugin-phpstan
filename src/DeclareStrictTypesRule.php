@@ -55,7 +55,9 @@ final readonly class DeclareStrictTypesRule implements Rule
         return [
             RuleErrorBuilder::message(
                 'File is missing declare(strict_types=1).',
-            )->identifier('bluenostrum.strictTypes.missing')->build(),
+            )->identifier('bluenostrum.strictTypes.missing')
+                ->line($nodes[0]->getStartLine())
+                ->build(),
         ];
     }
 }

@@ -29,13 +29,10 @@ final readonly class NoDieRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        $keyword = $node->kind === Exit_::KIND_DIE ? 'die' : 'exit';
-
         return [
-            RuleErrorBuilder::message(sprintf(
-                'Call to %s() is not allowed. Throw an exception instead.',
-                $keyword,
-            ))->identifier('bluenostrum.die.forbidden')->build(),
+            RuleErrorBuilder::message(
+                'Call to die/exit is not allowed. Throw an exception instead.',
+            )->identifier('bluenostrum.die.forbidden')->build(),
         ];
     }
 }

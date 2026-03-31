@@ -21,7 +21,7 @@ final class DeclareStrictTypesRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/MissingStrictTypes.php'], [
             [
                 'File is missing declare(strict_types=1).',
-                1,
+                3,
             ],
         ]);
     }

@@ -48,7 +48,7 @@ final readonly class EnumBackedTypeRule implements Rule
             return [];
         }
 
-        if ($classLike->scalarType !== null) {
+        if ($classLike->scalarType instanceof Node) {
             return [];
         }
 

@@ -20,7 +20,7 @@ final class NoPsalmSuppressionRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/PsalmSuppressionClass.php'], [
             [
-                'Suppressing Psalm errors with @psalm-suppress is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\PsalmSuppressionClass.',
+                'Suppressing Psalm errors with @psalm-suppress is not allowed.',
                 11,
             ],
         ]);

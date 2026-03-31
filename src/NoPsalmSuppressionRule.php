@@ -6,58 +6,56 @@ namespace bluenostrum\PhpStan\Rule;
 
 use Override;
 use PhpParser\Node;
+use PhpParser\NodeFinder;
 use PHPStan\Analyser\Scope;
-use PHPStan\Reflection\ClassReflection;
+use PHPStan\Node\FileNode;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 use function preg_match;
-use function sprintf;
 
-/** @implements Rule<Node> */
+/** @implements Rule<FileNode> */
 final readonly class NoPsalmSuppressionRule implements Rule
 {
     #[Override]
     public function getNodeType(): string
     {
-        return Node::class;
+        return FileNode::class;
     }
 
     /**
-     * @param Node $node
+     * @param FileNode $node
      *
      * @return list<IdentifierRuleError>
      */
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        $comments = $node->getComments();
-
-        if ($comments === []) {
-            return [];
-        }
-
-        $classReflection = $scope->getClassReflection();
-        if (! $classReflection instanceof ClassReflection) {
-            return [];
-        }
-
-        if ($classReflection->isInterface() || $classReflection->isTrait()) {
-            return [];
-        }
-
-        $className = $classReflection->getName();
+        $nodeFinder = new NodeFinder();
+        $allNodes   = $nodeFinder->find($node->getNodes(), static fn (): bool => true);
 
         $errors = [];
+        $seen   = [];
 
-        foreach ($comments as $comment) {
-            if (preg_match('/@psalm-suppress/', $comment->getText()) === 1) {
-                $errors[] = RuleErrorBuilder::message(sprintf(
-                    'Suppressing Psalm errors with @psalm-suppress is not allowed in %s.',
-                    $className,
-                ))->identifier('bluenostrum.psalmSuppression.forbidden')
-                    ->line($comment->getStartLine())
+        foreach ($allNodes as $allNode) {
+            foreach ($allNode->getComments() as $comment) {
+                $line = $comment->getStartLine();
+
+                if (isset($seen[$line])) {
+                    continue;
+                }
+
+                if (preg_match('/@psalm-suppress/', $comment->getText()) !== 1) {
+                    continue;
+                }
+
+                $seen[$line] = true;
+
+                $errors[] = RuleErrorBuilder::message(
+                    'Suppressing Psalm errors with @psalm-suppress is not allowed.',
+                )->identifier('bluenostrum.psalmSuppression.forbidden')
+                    ->line($line)
                     ->build();
             }
         }

@@ -35,11 +35,7 @@ final readonly class NoShellExecutionRule implements Rule
         return Node::class;
     }
 
-    /**
-     * @param Node $node
-     *
-     * @return list<IdentifierRuleError>
-     */
+    /** @return list<IdentifierRuleError> */
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {

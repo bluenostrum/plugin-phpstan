@@ -62,8 +62,8 @@ final readonly class NoMagicMethodRule implements Rule
 
         $errors = [];
 
-        foreach ($classLike->getMethods() as $method) {
-            $methodName = $method->name->toString();
+        foreach ($classLike->getMethods() as $classMethod) {
+            $methodName = $classMethod->name->toString();
 
             if (! in_array($methodName, self::FORBIDDEN_MAGIC_METHODS, true)) {
                 continue;
