@@ -30,7 +30,7 @@ These rules are registered by `extension.neon` and apply to any project using th
 
 | Rule | What it enforces |
 |------|-----------------|
-| `NoBacktickRule` | Forbids backtick shell execution (`` `cmd` ``) |
+| `NoShellExecutionRule` | Forbids shell execution: backticks, `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen` |
 | `NoCompactRule` | Forbids `compact()` — use explicit arrays instead |
 | `NoDebugStatementRule` | Forbids `var_dump`, `print_r`, `dd`, `dump`, `debug_backtrace`, etc. |
 | `NoDieRule` | Forbids `die()` and `exit()` — throw exceptions instead |

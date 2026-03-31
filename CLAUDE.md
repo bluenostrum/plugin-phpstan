@@ -32,7 +32,7 @@ This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing cust
    - `DateTimeImmutableOnlyRule` — Enforces `DateTimeImmutable` over `DateTime`/`DateTimeInterface`
    - `DeclareStrictTypesRule` — Requires `declare(strict_types=1)` in every file
    - `EnumBackedTypeRule` — Requires enums to be backed by `string` or `int`
-   - `NoBacktickRule` — Forbids backtick shell execution
+   - `NoShellExecutionRule` — Forbids shell execution: backticks, `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen`
    - `NoCompactRule` — Forbids `compact()`
    - `NoDebugStatementRule` — Forbids `var_dump`, `print_r`, `dd`, `dump`, etc.
    - `NoDieRule` — Forbids `die()` and `exit()`
