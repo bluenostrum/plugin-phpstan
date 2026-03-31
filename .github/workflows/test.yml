@@ -39,6 +39,15 @@ jobs:
             memory_limit=2G
             xdebug.mode=off
 
+      # Auth for private dependency bluenostrum/core
+      # Requires repo secret: CORE_REPO_TOKEN (PAT with access to bluenostrum/core)
+      - name: Configure Composer auth for private GitHub repos
+        env:
+          TOKEN: ${{ secrets.CORE_REPO_TOKEN }}
+        run: |
+          composer config --global --auth github-oauth.github.com "$TOKEN"
+          git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+
       - name: Remove malformed PECL configuration
         run: |
           sudo rm -f /etc/php/8.5/cli/conf.d/99-pecl.ini || true
