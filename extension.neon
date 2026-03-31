@@ -6,6 +6,7 @@ rules:
     - bluenostrum\PhpStan\Rule\NoBacktickRule
     - bluenostrum\PhpStan\Rule\NoCompactRule
     - bluenostrum\PhpStan\Rule\NoDebugStatementRule
+    - bluenostrum\PhpStan\Rule\NoEmptyCatchRule
     - bluenostrum\PhpStan\Rule\NoDieRule
     - bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
     - bluenostrum\PhpStan\Rule\NoEvalRule
