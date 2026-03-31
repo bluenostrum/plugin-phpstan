@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Rule;
+
+use Override;
+use PhpParser\Node;
+use PhpParser\Node\Expr\Eval_;
+use PHPStan\Analyser\Scope;
+use PHPStan\Rules\IdentifierRuleError;
+use PHPStan\Rules\Rule;
+use PHPStan\Rules\RuleErrorBuilder;
+
+/** @implements Rule<Eval_> */
+final readonly class NoEvalRule implements Rule
+{
+    #[Override]
+    public function getNodeType(): string
+    {
+        return Eval_::class;
+    }
+
+    /**
+     * @param Eval_ $node
+     *
+     * @return list<IdentifierRuleError>
+     */
+    #[Override]
+    public function processNode(Node $node, Scope $scope): array
+    {
+        return [
+            RuleErrorBuilder::message(
+                'Use of eval() is not allowed.',
+            )->identifier('bluenostrum.eval.forbidden')->build(),
+        ];
+    }
+}

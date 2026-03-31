@@ -6,9 +6,11 @@ rules:
     - bluenostrum\PhpStan\Rule\NoDebugStatementRule
     - bluenostrum\PhpStan\Rule\NoDieRule
     - bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
+    - bluenostrum\PhpStan\Rule\NoEvalRule
     - bluenostrum\PhpStan\Rule\NoMagicMethodRule
     - bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
     - bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
+    - bluenostrum\PhpStan\Rule\NoSwitchRule
 
     # Composed rules (interface-constrained, apply only to specific implementors)
     - bluenostrum\PhpStan\Rule\EventHandlerRule
