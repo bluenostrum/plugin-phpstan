@@ -16,7 +16,7 @@ use function preg_match;
 use function sprintf;
 
 /** @implements Rule<Node> */
-final readonly class NoSuppressedErrorRule implements Rule
+final readonly class NoPhpcsSuppressionRule implements Rule
 {
     private NamespacePatternMatcher $namespacePatternMatcher;
 
@@ -72,22 +72,11 @@ final readonly class NoSuppressedErrorRule implements Rule
         $errors = [];
 
         foreach ($comments as $comment) {
-            $text = $comment->getText();
-
-            if (preg_match('/@phpstan-ignore/', $text) === 1) {
+            if (preg_match('/@phpcsSuppress|phpcs:ignore|phpcs:disable/', $comment->getText()) === 1) {
                 $errors[] = RuleErrorBuilder::message(sprintf(
-                    'Suppressing PHPStan errors with @phpstan-ignore is not allowed in %s.',
+                    'Suppressing PHPCS errors is not allowed in %s.',
                     $className,
-                ))->identifier('bluenostrum.suppression.forbidden')
-                    ->line($comment->getStartLine())
-                    ->build();
-            }
-
-            if (preg_match('/@psalm-suppress/', $text) === 1) {
-                $errors[] = RuleErrorBuilder::message(sprintf(
-                    'Suppressing Psalm errors with @psalm-suppress is not allowed in %s.',
-                    $className,
-                ))->identifier('bluenostrum.suppression.forbidden')
+                ))->identifier('bluenostrum.phpcsSuppression.forbidden')
                     ->line($comment->getStartLine())
                     ->build();
             }
