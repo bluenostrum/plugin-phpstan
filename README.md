@@ -12,7 +12,9 @@ The extension is auto-registered via PHPStan's `composer.json` `extra.phpstan.in
 
 ## Rules included automatically
 
-These rules are registered by `extension.neon` and apply to any project using this package:
+These rules are registered by `extension.neon` and apply to any project using this package.
+
+### Architectural rules (CQRS / DDD)
 
 | Rule | What it enforces |
 |------|-----------------|
@@ -23,6 +25,42 @@ These rules are registered by `extension.neon` and apply to any project using th
 | `EventHandlerRule` | Event handlers must be `final readonly` with private properties |
 | `ResultRule` | Result classes must be `final readonly` with private properties |
 | `ExceptionRule` | Exceptions must be `final` with protected properties |
+
+### Forbidden constructs
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoBacktickRule` | Forbids backtick shell execution (`` `cmd` ``) |
+| `NoCompactRule` | Forbids `compact()` — use explicit arrays instead |
+| `NoDebugStatementRule` | Forbids `var_dump`, `print_r`, `dd`, `dump`, `debug_backtrace`, etc. |
+| `NoDieRule` | Forbids `die()` and `exit()` — throw exceptions instead |
+| `NoEmptyCatchRule` | Forbids empty catch blocks — handle, log, or re-throw |
+| `NoErrorSuppressionRule` | Forbids the `@` error suppression operator |
+| `NoEvalRule` | Forbids `eval()` |
+| `NoExtractRule` | Forbids `extract()` — use explicit variable assignments |
+| `NoGotoRule` | Forbids `goto` |
+| `NoSwitchRule` | Forbids `switch` statements — use `match` expressions instead |
+
+### Type safety
+
+| Rule | What it enforces |
+|------|-----------------|
+| `DeclareStrictTypesRule` | Requires `declare(strict_types=1)` in every file |
+| `EnumBackedTypeRule` | Requires all enums to be backed by `string` or `int` |
+| `NoMagicMethodRule` | Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset` |
+
+### Cross-tool enforcement
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoPhpcsSuppressionRule` | Forbids `phpcs:ignore`, `phpcs:disable`, `@phpcsSuppress` |
+| `NoPsalmSuppressionRule` | Forbids `@psalm-suppress` annotations |
+
+### DI discipline
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoSuperglobalRule` | Forbids `$_GET`, `$_POST`, `$_SERVER`, `$_ENV`, `$_REQUEST`, `$_FILES`, `$_COOKIE`, `$_SESSION`, `$GLOBALS` |
 
 ## Rules requiring configuration
 
@@ -37,6 +75,7 @@ These rules are not auto-registered because they require project-specific namesp
 | `MessageHandlerMappingRule` | Ensures each message class has a corresponding handler file |
 | `ReservedKeywordsRule` | Forbids specific keywords in class names |
 | `InterfaceImplementationRule` | Enforces interface implementation by namespace pattern |
+| `NoPublicPropertyRule` | Forbids public properties in matched namespaces |
 | `InterfaceConstraintRule` | Applies a rule only to classes implementing a specific interface |
 | `CompositeRule` | Combines multiple rules into one |
 
