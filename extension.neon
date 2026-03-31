@@ -1,9 +1,11 @@
 rules:
     # Global rules (not interface-constrained, apply to all classes)
     - bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule
+    - bluenostrum\PhpStan\Rule\DeclareStrictTypesRule
     - bluenostrum\PhpStan\Rule\EnumBackedTypeRule
     - bluenostrum\PhpStan\Rule\NoDebugStatementRule
     - bluenostrum\PhpStan\Rule\NoDieRule
+    - bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
     - bluenostrum\PhpStan\Rule\NoMagicMethodRule
     - bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
     - bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
