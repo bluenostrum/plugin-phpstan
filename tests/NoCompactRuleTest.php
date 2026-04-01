@@ -18,7 +18,7 @@ final class NoCompactRuleTest extends RuleTestCase
 
     public function testForbidsCompact(): void
     {
-        $this->analyse([__DIR__ . '/../data/CompactClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/CompactClass.php'], [
             [
                 'Use of compact() is not allowed. Use an explicit array instead.',
                 14,

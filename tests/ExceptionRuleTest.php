@@ -23,13 +23,13 @@ final class ExceptionRuleTest extends RuleTestCase
 
     public function testReportsNonFinalException(): void
     {
-        $this->analyse([__DIR__ . '/../data/NonFinalException.php'], [
+        $this->analyse([__DIR__ . '/../data/Composed/NonFinalException.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalException' must be final.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalException' must be final.",
                 10,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalException' must not end with 'Exception' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalException' must not end with 'Exception' suffix.",
                 10,
             ],
         ]);
@@ -37,9 +37,9 @@ final class ExceptionRuleTest extends RuleTestCase
 
     public function testReportsForbiddenSuffix(): void
     {
-        $this->analyse([__DIR__ . '/../data/BadSuffixException.php'], [
+        $this->analyse([__DIR__ . '/../data/Composed/BadSuffixException.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BadSuffixException' must not end with 'Exception' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\BadSuffixException' must not end with 'Exception' suffix.",
                 10,
             ],
         ]);

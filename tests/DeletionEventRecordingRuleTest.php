@@ -25,9 +25,9 @@ final class DeletionEventRecordingRuleTest extends RuleTestCase
 
     public function testForbidsManualRecordEntityDeletedCall(): void
     {
-        $this->analyse([__DIR__ . '/../data/DeletionManualCall.php'], [
+        $this->analyse([__DIR__ . '/../data/Configurable/DeletionManualCall.php'], [
             [
-                'Manual call to recordEntityDeleted() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\DeletionManualCall. Use $entityManager->remove($entity) instead; EventSourcingSubscriber records the deletion event automatically.',
+                'Manual call to recordEntityDeleted() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\Configurable\DeletionManualCall. Use $entityManager->remove($entity) instead; EventSourcingSubscriber records the deletion event automatically.',
                 13,
             ],
         ]);
@@ -35,7 +35,7 @@ final class DeletionEventRecordingRuleTest extends RuleTestCase
 
     public function testAllowsEntityManagerRemove(): void
     {
-        $this->analyse([__DIR__ . '/../data/DeletionValidUsage.php'], []);
+        $this->analyse([__DIR__ . '/../data/Configurable/DeletionValidUsage.php'], []);
     }
 
     public function testIgnoresClassesOutsidePatterns(): void

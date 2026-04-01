@@ -18,7 +18,7 @@ final class EventRuleTest extends RuleTestCase
 
     public function testValidUserCreated(): void
     {
-        $this->analyse([__DIR__ . '/../data/ValidUserCreated.php'], []);
+        $this->analyse([__DIR__ . '/../data/Composed/ValidUserCreated.php'], []);
     }
 
     public function testIgnoresNonEventClass(): void
@@ -28,17 +28,17 @@ final class EventRuleTest extends RuleTestCase
 
     public function testNonFinalEvent(): void
     {
-        $this->analyse([__DIR__ . '/../data/NonFinalEvent.php'], [
+        $this->analyse([__DIR__ . '/../data/Composed/NonFinalEvent.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalEvent' must be final.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalEvent' must be final.",
                 9,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalEvent' must be readonly.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalEvent' must be readonly.",
                 9,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalEvent' must not end with 'Event' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalEvent' must not end with 'Event' suffix.",
                 9,
             ],
         ]);

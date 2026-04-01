@@ -18,7 +18,7 @@ final class NoEvalRuleTest extends RuleTestCase
 
     public function testForbidsEval(): void
     {
-        $this->analyse([__DIR__ . '/../data/EvalClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/EvalClass.php'], [
             [
                 'Use of eval() is not allowed.',
                 11,

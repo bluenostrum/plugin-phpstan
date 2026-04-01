@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule\Data\DateTime;
+
+final class DateTimeInterfaceUsage
+{
+    private \DateTimeInterface $createdAt;
+
+    public function setDate(\DateTimeInterface $date): void
+    {
+        $this->createdAt = $date;
+    }
+
+    public function getDate(): \DateTimeInterface
+    {
+        return $this->createdAt;
+    }
+}

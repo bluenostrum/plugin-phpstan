@@ -18,7 +18,7 @@ final class NoSwitchRuleTest extends RuleTestCase
 
     public function testForbidsSwitch(): void
     {
-        $this->analyse([__DIR__ . '/../data/SwitchClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/SwitchClass.php'], [
             [
                 'Use of switch is not allowed. Use match expression instead.',
                 11,

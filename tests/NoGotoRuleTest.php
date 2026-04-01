@@ -18,7 +18,7 @@ final class NoGotoRuleTest extends RuleTestCase
 
     public function testForbidsGoto(): void
     {
-        $this->analyse([__DIR__ . '/../data/GotoClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/GotoClass.php'], [
             [
                 'Use of goto is not allowed.',
                 11,

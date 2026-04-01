@@ -20,7 +20,7 @@ final class InterfaceImplementationRuleTest extends RuleTestCase
         if ($this->useMultipleInterfaces) {
             return new InterfaceImplementationRule(
                 patternToInterfaces: [
-                    '/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\(Implements|DoesNotImplement)/' => [
+                    '/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\BuildingBlock\\\\(Implements|DoesNotImplement)/' => [
                         Message::class,
                         TestInterface::class,
                     ],
@@ -30,7 +30,7 @@ final class InterfaceImplementationRuleTest extends RuleTestCase
 
         return new InterfaceImplementationRule(
             patternToInterfaces: [
-                '/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\NonFinal/' => Message::class,
+                '/^bluenostrum\\\\PhpStan\\\\Tests\\\\Rule\\\\Data\\\\(BuildingBlock\\\\)?NonFinal/' => Message::class,
             ],
         );
     }
@@ -38,7 +38,7 @@ final class InterfaceImplementationRuleTest extends RuleTestCase
     public function testPassesWhenInterfaceIsImplemented(): void
     {
         // NonFinalMessage implements Message
-        $this->analyse([__DIR__ . '/../data/NonFinalMessage.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalMessage.php'], []);
     }
 
     public function testFailsWhenInterfaceIsNotImplemented(): void
@@ -67,7 +67,7 @@ final class InterfaceImplementationRuleTest extends RuleTestCase
         $this->useMultipleInterfaces = true;
 
         // ImplementsTestInterface implements TestInterface (one of the required interfaces)
-        $this->analyse([__DIR__ . '/../data/ImplementsTestInterface.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/ImplementsTestInterface.php'], []);
     }
 
     public function testMultipleInterfacesFailsWhenNoneImplemented(): void
@@ -75,9 +75,9 @@ final class InterfaceImplementationRuleTest extends RuleTestCase
         $this->useMultipleInterfaces = true;
 
         // DoesNotImplementTestInterface implements neither Message nor TestInterface
-        $this->analyse([__DIR__ . '/../data/DoesNotImplementTestInterface.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/DoesNotImplementTestInterface.php'], [
             [
-                'Class bluenostrum\PhpStan\Tests\Rule\Data\DoesNotImplementTestInterface must implement one of: bluenostrum\Core\Cqrs\Message, bluenostrum\PhpStan\Tests\Rule\Data\TestInterface',
+                'Class bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock\DoesNotImplementTestInterface must implement one of: bluenostrum\Core\Cqrs\Message, bluenostrum\PhpStan\Tests\Rule\Data\TestInterface',
                 7,
             ],
         ]);

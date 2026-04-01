@@ -18,7 +18,7 @@ final class NoDebugStatementRuleTest extends RuleTestCase
 
     public function testForbidsDebugStatements(): void
     {
-        $this->analyse([__DIR__ . '/../data/DebugStatementClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/DebugStatementClass.php'], [
             [
                 'Call to var_dump() is not allowed. Remove debug statements before committing.',
                 11,
@@ -32,6 +32,6 @@ final class NoDebugStatementRuleTest extends RuleTestCase
 
     public function testAllowsNonDebugCalls(): void
     {
-        $this->analyse([__DIR__ . '/../data/NoDebugStatementClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoDebugStatementClass.php'], []);
     }
 }

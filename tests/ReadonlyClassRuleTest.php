@@ -18,9 +18,9 @@ final class ReadonlyClassRuleTest extends RuleTestCase
 
     public function testNonReadonlyClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/ReadonlyTestNonReadonlyClass.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/ReadonlyTestNonReadonlyClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\ReadonlyTestNonReadonlyClass' must be readonly.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\ReadonlyTestNonReadonlyClass' must be readonly.",
                 7,
             ],
         ]);
@@ -28,7 +28,7 @@ final class ReadonlyClassRuleTest extends RuleTestCase
 
     public function testValidReadonlyClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/ReadonlyTestValidClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/ReadonlyTestValidClass.php'], []);
     }
 
     public function testInterfaceIgnored(): void

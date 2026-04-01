@@ -25,9 +25,9 @@ final class NoPublicPropertyRuleTest extends RuleTestCase
 
     public function testForbidsPublicProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/PublicPropertyClass.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
             [
-                "Class 'bluenostrum\PhpStan\Tests\Rule\Data\PublicPropertyClass' property '\$publicProp' must not be public.",
+                "Class 'bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock\PublicPropertyClass' property '\$publicProp' must not be public.",
                 7,
             ],
         ]);
@@ -35,7 +35,7 @@ final class NoPublicPropertyRuleTest extends RuleTestCase
 
     public function testAllowsNonPublicProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/NoPublicPropertyClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoPublicPropertyClass.php'], []);
     }
 
     public function testIgnoresInterfaces(): void

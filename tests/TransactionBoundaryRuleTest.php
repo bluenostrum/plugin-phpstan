@@ -25,9 +25,9 @@ final class TransactionBoundaryRuleTest extends RuleTestCase
 
     public function testForbidsEntityManagerFlush(): void
     {
-        $this->analyse([__DIR__ . '/../data/TransactionManualFlush.php'], [
+        $this->analyse([__DIR__ . '/../data/Configurable/TransactionManualFlush.php'], [
             [
-                'Direct call to EntityManagerInterface->flush() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\TransactionManualFlush. Transaction management should be handled by TransactionMiddleware.',
+                'Direct call to EntityManagerInterface->flush() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\Configurable\TransactionManualFlush. Transaction management should be handled by TransactionMiddleware.',
                 18,
             ],
         ]);
@@ -35,13 +35,13 @@ final class TransactionBoundaryRuleTest extends RuleTestCase
 
     public function testForbidsConnectionBeginTransactionAndCommit(): void
     {
-        $this->analyse([__DIR__ . '/../data/TransactionManualBegin.php'], [
+        $this->analyse([__DIR__ . '/../data/Configurable/TransactionManualBegin.php'], [
             [
-                'Direct call to Connection->beginTransaction() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\TransactionManualBegin. Transaction management should be handled by TransactionMiddleware.',
+                'Direct call to Connection->beginTransaction() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\Configurable\TransactionManualBegin. Transaction management should be handled by TransactionMiddleware.',
                 18,
             ],
             [
-                'Direct call to Connection->commit() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\TransactionManualBegin. Transaction management should be handled by TransactionMiddleware.',
+                'Direct call to Connection->commit() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\Configurable\TransactionManualBegin. Transaction management should be handled by TransactionMiddleware.',
                 19,
             ],
         ]);
@@ -49,7 +49,7 @@ final class TransactionBoundaryRuleTest extends RuleTestCase
 
     public function testAllowsNonForbiddenMethods(): void
     {
-        $this->analyse([__DIR__ . '/../data/TransactionValidUsage.php'], []);
+        $this->analyse([__DIR__ . '/../data/Configurable/TransactionValidUsage.php'], []);
     }
 
     public function testIgnoresClassesOutsidePatterns(): void

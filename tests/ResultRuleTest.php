@@ -23,17 +23,17 @@ final class ResultRuleTest extends RuleTestCase
 
     public function testReportsNonFinalResult(): void
     {
-        $this->analyse([__DIR__ . '/../data/NonFinalResult.php'], [
+        $this->analyse([__DIR__ . '/../data/Composed/NonFinalResult.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalResult' must be final.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalResult' must be final.",
                 9,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalResult' must be readonly.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalResult' must be readonly.",
                 9,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalResult' must not end with 'Result' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalResult' must not end with 'Result' suffix.",
                 9,
             ],
         ]);
@@ -41,9 +41,9 @@ final class ResultRuleTest extends RuleTestCase
 
     public function testReportsForbiddenSuffix(): void
     {
-        $this->analyse([__DIR__ . '/../data/BadSuffixResult.php'], [
+        $this->analyse([__DIR__ . '/../data/Composed/BadSuffixResult.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BadSuffixResult' must not end with 'Result' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\BadSuffixResult' must not end with 'Result' suffix.",
                 9,
             ],
         ]);

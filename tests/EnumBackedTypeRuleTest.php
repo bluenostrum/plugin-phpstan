@@ -18,9 +18,9 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
 
     public function testForbidsUnitEnum(): void
     {
-        $this->analyse([__DIR__ . '/../data/UnitEnum.php'], [
+        $this->analyse([__DIR__ . '/../data/Enum/UnitEnum.php'], [
             [
-                'Enum bluenostrum\PhpStan\Tests\Rule\Data\UnitEnum must be backed by a scalar type (string or int) to ensure serialization compatibility.',
+                'Enum bluenostrum\PhpStan\Tests\Rule\Data\Enum\UnitEnum must be backed by a scalar type (string or int) to ensure serialization compatibility.',
                 7,
             ],
         ]);
@@ -28,11 +28,11 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
 
     public function testAllowsBackedEnum(): void
     {
-        $this->analyse([__DIR__ . '/../data/BackedEnum.php'], []);
+        $this->analyse([__DIR__ . '/../data/Enum/BackedEnum.php'], []);
     }
 
     public function testIgnoresRegularClasses(): void
     {
-        $this->analyse([__DIR__ . '/../data/ReservedKeywordAllowed.php'], []);
+        $this->analyse([__DIR__ . '/../data/Configurable/ReservedKeywordAllowed.php'], []);
     }
 }

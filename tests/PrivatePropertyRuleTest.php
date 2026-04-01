@@ -18,13 +18,13 @@ final class PrivatePropertyRuleTest extends RuleTestCase
 
     public function testPublicProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/PublicPropertyClass.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\PublicPropertyClass' property '\$publicProp' is public but must be private.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be private.",
                 7,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
                 7,
             ],
         ]);
@@ -32,13 +32,13 @@ final class PrivatePropertyRuleTest extends RuleTestCase
 
     public function testMixedVisibilityReportsAllNonPrivateProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/MixedVisibilityClass.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/MixedVisibilityClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\MixedVisibilityClass' property '\$publicProp' is public but must be private.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityClass' property '\$publicProp' is public but must be private.",
                 7,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\MixedVisibilityClass' property '\$protectedProp' is protected but must be private.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityClass' property '\$protectedProp' is protected but must be private.",
                 7,
             ],
         ]);
@@ -46,7 +46,7 @@ final class PrivatePropertyRuleTest extends RuleTestCase
 
     public function testValidPrivateClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/PrivateOnlyClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/PrivateOnlyClass.php'], []);
     }
 
     public function testInterfaceIgnored(): void

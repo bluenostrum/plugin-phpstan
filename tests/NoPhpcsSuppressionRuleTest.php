@@ -18,7 +18,7 @@ final class NoPhpcsSuppressionRuleTest extends RuleTestCase
 
     public function testForbidsPhpcsSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/PhpcsSuppressionClass.php'], [
+        $this->analyse([__DIR__ . '/../data/Suppression/PhpcsSuppressionClass.php'], [
             [
                 'Suppressing PHPCS errors is not allowed.',
                 11,

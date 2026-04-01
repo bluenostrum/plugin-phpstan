@@ -18,7 +18,7 @@ final class NoPsalmSuppressionRuleTest extends RuleTestCase
 
     public function testForbidsPsalmSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/PsalmSuppressionClass.php'], [
+        $this->analyse([__DIR__ . '/../data/Suppression/PsalmSuppressionClass.php'], [
             [
                 'Suppressing Psalm errors with @psalm-suppress is not allowed.',
                 11,

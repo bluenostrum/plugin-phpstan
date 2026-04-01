@@ -18,18 +18,18 @@ final class MessageRuleTest extends RuleTestCase
 
     public function testValidMessage(): void
     {
-        $this->analyse([__DIR__ . '/../data/CreateUserRequest.php'], []);
+        $this->analyse([__DIR__ . '/../data/Composed/CreateUserRequest.php'], []);
     }
 
     public function testNonFinalMessage(): void
     {
-        $this->analyse([__DIR__ . '/../data/NonFinalMessage.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalMessage.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalMessage' must be final.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalMessage' must be final.",
                 9,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalMessage' must not end with 'Message' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalMessage' must not end with 'Message' suffix.",
                 9,
             ],
         ]);
@@ -37,13 +37,13 @@ final class MessageRuleTest extends RuleTestCase
 
     public function testNonReadonlyMessage(): void
     {
-        $this->analyse([__DIR__ . '/../data/NonReadonlyMessage.php'], [
+        $this->analyse([__DIR__ . '/../data/Composed/NonReadonlyMessage.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonReadonlyMessage' must be readonly.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonReadonlyMessage' must be readonly.",
                 9,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonReadonlyMessage' must not end with 'Message' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonReadonlyMessage' must not end with 'Message' suffix.",
                 9,
             ],
         ]);
@@ -51,13 +51,13 @@ final class MessageRuleTest extends RuleTestCase
 
     public function testPublicPropertyMessage(): void
     {
-        $this->analyse([__DIR__ . '/../data/PublicPropertyMessage.php'], [
+        $this->analyse([__DIR__ . '/../data/Composed/PublicPropertyMessage.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\PublicPropertyMessage' property '\$content' is public but must be private.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\PublicPropertyMessage' property '\$content' is public but must be private.",
                 9,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\PublicPropertyMessage' must not end with 'Message' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\PublicPropertyMessage' must not end with 'Message' suffix.",
                 9,
             ],
         ]);
@@ -65,9 +65,9 @@ final class MessageRuleTest extends RuleTestCase
 
     public function testForbiddenSuffixMessage(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenSuffixCommand.php'], [
+        $this->analyse([__DIR__ . '/../data/Composed/ForbiddenSuffixCommand.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\ForbiddenSuffixCommand' must not end with 'Command' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\ForbiddenSuffixCommand' must not end with 'Command' suffix.",
                 9,
             ],
         ]);

@@ -18,7 +18,7 @@ final class NoEmptyCatchRuleTest extends RuleTestCase
 
     public function testForbidsEmptyCatch(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyCatchClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/EmptyCatchClass.php'], [
             [
                 'Empty catch block is not allowed. Handle the exception, log it, or re-throw.',
                 15,
@@ -28,6 +28,6 @@ final class NoEmptyCatchRuleTest extends RuleTestCase
 
     public function testAllowsNonEmptyCatch(): void
     {
-        $this->analyse([__DIR__ . '/../data/NonEmptyCatchClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NonEmptyCatchClass.php'], []);
     }
 }

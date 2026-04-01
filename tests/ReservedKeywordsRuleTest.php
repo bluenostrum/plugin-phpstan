@@ -26,9 +26,9 @@ final class ReservedKeywordsRuleTest extends RuleTestCase
 
     public function testForbidsReservedKeywordInClassName(): void
     {
-        $this->analyse([__DIR__ . '/../data/ReservedKeywordForbidden.php'], [
+        $this->analyse([__DIR__ . '/../data/Configurable/ReservedKeywordForbidden.php'], [
             [
-                'Class name cannot contain reserved keyword "Forbidden" in bluenostrum\PhpStan\Tests\Rule\Data\ReservedKeywordForbidden.',
+                'Class name cannot contain reserved keyword "Forbidden" in bluenostrum\PhpStan\Tests\Rule\Data\Configurable\ReservedKeywordForbidden.',
                 7,
             ],
         ]);
@@ -36,7 +36,7 @@ final class ReservedKeywordsRuleTest extends RuleTestCase
 
     public function testAllowsClassWithoutReservedKeyword(): void
     {
-        $this->analyse([__DIR__ . '/../data/ReservedKeywordAllowed.php'], []);
+        $this->analyse([__DIR__ . '/../data/Configurable/ReservedKeywordAllowed.php'], []);
     }
 
     public function testIgnoresAbstractClasses(): void

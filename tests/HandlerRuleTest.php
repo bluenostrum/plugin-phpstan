@@ -18,7 +18,7 @@ final class HandlerRuleTest extends RuleTestCase
 
     public function testValidCreateUser(): void
     {
-        $this->analyse([__DIR__ . '/../data/ValidCreateUser.php'], []);
+        $this->analyse([__DIR__ . '/../data/Composed/ValidCreateUser.php'], []);
     }
 
     public function testIgnoresNonHandlerClass(): void
@@ -28,17 +28,17 @@ final class HandlerRuleTest extends RuleTestCase
 
     public function testNonFinalHandler(): void
     {
-        $this->analyse([__DIR__ . '/../data/NonFinalHandler.php'], [
+        $this->analyse([__DIR__ . '/../data/Composed/NonFinalHandler.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalHandler' must be final.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalHandler' must be final.",
                 9,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalHandler' must be readonly.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalHandler' must be readonly.",
                 9,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalHandler' must not end with 'Handler' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\Composed\\NonFinalHandler' must not end with 'Handler' suffix.",
                 9,
             ],
         ]);

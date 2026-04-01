@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction;
+
+final class MagicMethodClass
+{
+    public function __get(string $name): mixed
+    {
+        return null;
+    }
+
+    public function __set(string $name, mixed $value): void
+    {
+    }
+
+    public function __call(string $name, array $arguments): mixed
+    {
+        return null;
+    }
+}

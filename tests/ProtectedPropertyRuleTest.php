@@ -18,9 +18,9 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
 
     public function testPublicProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/PublicPropertyClass.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\PublicPropertyClass' property '\$publicProp' is public but must be protected or private.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be protected or private.",
                 7,
             ],
         ]);
@@ -28,13 +28,13 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
 
     public function testMixedVisibilityReportsAllPublicProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/MixedVisibilityForProtectedRule.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/MixedVisibilityForProtectedRule.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\MixedVisibilityForProtectedRule' property '\$publicPropOne' is public but must be protected or private.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityForProtectedRule' property '\$publicPropOne' is public but must be protected or private.",
                 7,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\MixedVisibilityForProtectedRule' property '\$publicPropTwo' is public but must be protected or private.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityForProtectedRule' property '\$publicPropTwo' is public but must be protected or private.",
                 7,
             ],
         ]);
@@ -42,7 +42,7 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
 
     public function testValidProtectedClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/ProtectedOnlyClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/ProtectedOnlyClass.php'], []);
     }
 
     public function testInterfaceIgnored(): void

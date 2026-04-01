@@ -25,9 +25,9 @@ final class UuidFactoryUsageRuleTest extends RuleTestCase
 
     public function testForbidsDirectUuidCall(): void
     {
-        $this->analyse([__DIR__ . '/../data/UuidDirectCall.php'], [
+        $this->analyse([__DIR__ . '/../data/Configurable/UuidDirectCall.php'], [
             [
-                'Direct call to Uuid::uuid7() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\UuidDirectCall. Use dependency injection of bluenostrum\Core\Uuid\UuidFactory instead.',
+                'Direct call to Uuid::uuid7() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\Configurable\UuidDirectCall. Use dependency injection of bluenostrum\Core\Uuid\UuidFactory instead.',
                 13,
             ],
         ]);
@@ -35,7 +35,7 @@ final class UuidFactoryUsageRuleTest extends RuleTestCase
 
     public function testAllowsUuidFactoryUsage(): void
     {
-        $this->analyse([__DIR__ . '/../data/UuidValidUsage.php'], []);
+        $this->analyse([__DIR__ . '/../data/Configurable/UuidValidUsage.php'], []);
     }
 
     public function testIgnoresClassesOutsidePatterns(): void

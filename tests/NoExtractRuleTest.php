@@ -18,7 +18,7 @@ final class NoExtractRuleTest extends RuleTestCase
 
     public function testForbidsExtract(): void
     {
-        $this->analyse([__DIR__ . '/../data/ExtractClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ExtractClass.php'], [
             [
                 'Use of extract() is not allowed. Use explicit variable assignments instead.',
                 11,

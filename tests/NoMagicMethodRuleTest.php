@@ -18,17 +18,17 @@ final class NoMagicMethodRuleTest extends RuleTestCase
 
     public function testForbidsMagicMethods(): void
     {
-        $this->analyse([__DIR__ . '/../data/MagicMethodClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MagicMethodClass.php'], [
             [
-                'Magic method __get() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __get() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __set() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __set() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __call() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __call() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
         ]);
@@ -36,7 +36,7 @@ final class NoMagicMethodRuleTest extends RuleTestCase
 
     public function testAllowsNonForbiddenMagicMethods(): void
     {
-        $this->analyse([__DIR__ . '/../data/NoMagicMethodClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoMagicMethodClass.php'], []);
     }
 
     public function testIgnoresInterfaces(): void

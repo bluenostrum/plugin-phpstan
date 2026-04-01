@@ -18,9 +18,9 @@ final class ForbiddenSuffixRuleTest extends RuleTestCase
 
     public function testForbiddenSuffix(): void
     {
-        $this->analyse([__DIR__ . '/../data/BadSuffix.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/BadSuffix.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BadSuffix' must not end with 'Suffix' suffix.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\BadSuffix' must not end with 'Suffix' suffix.",
                 7,
             ],
         ]);
@@ -28,7 +28,7 @@ final class ForbiddenSuffixRuleTest extends RuleTestCase
 
     public function testValidClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/SuffixedClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/SuffixedClass.php'], []);
     }
 
     public function testInterfaceIgnored(): void

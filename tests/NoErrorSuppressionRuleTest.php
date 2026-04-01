@@ -18,7 +18,7 @@ final class NoErrorSuppressionRuleTest extends RuleTestCase
 
     public function testForbidsErrorSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/ErrorSuppressionClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ErrorSuppressionClass.php'], [
             [
                 'Use of the @ error suppression operator is not allowed. Handle errors explicitly.',
                 11,

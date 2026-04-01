@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace bluenostrum\PhpStan\Tests\Rule;
 
 use bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule;
-use bluenostrum\PhpStan\Tests\Rule\Data\DateTimeInterfaceUsage;
-use bluenostrum\PhpStan\Tests\Rule\Data\DateTimeMultipleViolations;
-use bluenostrum\PhpStan\Tests\Rule\Data\DateTimeUsage;
+use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeInterfaceUsage;
+use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeMultipleViolations;
+use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeUsage;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
@@ -21,7 +21,7 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
 
     public function testForbidsDateTime(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTimeUsage.php'], [
+        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeUsage.php'], [
             [
                 "Property '" . DateTimeUsage::class . '::$createdAt\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
@@ -39,7 +39,7 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
 
     public function testForbidsDateTimeInterface(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTimeInterfaceUsage.php'], [
+        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeInterfaceUsage.php'], [
             [
                 "Property '" . DateTimeInterfaceUsage::class . '::$createdAt\' uses \'DateTimeInterface\' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
@@ -59,7 +59,7 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
     {
         $class = DateTimeMultipleViolations::class;
 
-        $this->analyse([__DIR__ . '/../data/DateTimeMultipleViolations.php'], [
+        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeMultipleViolations.php'], [
             [
                 "Property '" . $class . '::$createdAt\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
@@ -89,22 +89,22 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
 
     public function testAllowsDateTimeImmutable(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTimeImmutableUsage.php'], []);
+        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeImmutableUsage.php'], []);
     }
 
     public function testAllowsDateTimeImmutableSubclass(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTimeImmutableSubclassUsage.php'], []);
+        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeImmutableSubclassUsage.php'], []);
     }
 
     public function testAllowsNullableDateTimeImmutable(): void
     {
-        $this->analyse([__DIR__ . '/../data/NullableDateTimeImmutableUsage.php'], []);
+        $this->analyse([__DIR__ . '/../data/DateTime/NullableDateTimeImmutableUsage.php'], []);
     }
 
     public function testIgnoresUnrelatedTypes(): void
     {
-        $this->analyse([__DIR__ . '/../data/UnrelatedTypes.php'], []);
+        $this->analyse([__DIR__ . '/../data/DateTime/UnrelatedTypes.php'], []);
     }
 
     public function testIgnoresInterfaces(): void

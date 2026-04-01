@@ -23,13 +23,13 @@ final class CompositeRuleTest extends RuleTestCase
 
     public function testCombinesMultipleRuleErrors(): void
     {
-        $this->analyse([__DIR__ . '/../data/CompositeTestNonFinalClass.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/CompositeTestNonFinalClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\CompositeTestNonFinalClass' must be final.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\CompositeTestNonFinalClass' must be final.",
                 7,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\CompositeTestNonFinalClass' must be readonly.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\CompositeTestNonFinalClass' must be readonly.",
                 7,
             ],
         ]);
@@ -37,6 +37,6 @@ final class CompositeRuleTest extends RuleTestCase
 
     public function testValidClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/CompositeTestValidClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/CompositeTestValidClass.php'], []);
     }
 }

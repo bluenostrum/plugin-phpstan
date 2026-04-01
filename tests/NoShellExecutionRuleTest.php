@@ -18,7 +18,7 @@ final class NoShellExecutionRuleTest extends RuleTestCase
 
     public function testForbidsShellExecution(): void
     {
-        $this->analyse([__DIR__ . '/../data/ShellExecutionClass.php'], [
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ShellExecutionClass.php'], [
             [
                 'Use of backtick shell execution is not allowed. Use Process component instead.',
                 11,

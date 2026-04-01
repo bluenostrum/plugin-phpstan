@@ -22,9 +22,9 @@ final class InterfaceConstraintRuleTest extends RuleTestCase
 
     public function testAppliesRuleToClassImplementingInterface(): void
     {
-        $this->analyse([__DIR__ . '/../data/NonFinalMessage.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalMessage.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\NonFinalMessage' must be final.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalMessage' must be final.",
                 9,
             ],
         ]);
