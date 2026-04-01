@@ -18,9 +18,9 @@ final class ReadonlyClassRuleTest extends RuleTestCase
 
     public function testNonReadonlyClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/ReadonlyTestNonReadonlyClass.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalNonReadonlyClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\ReadonlyTestNonReadonlyClass' must be readonly.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalNonReadonlyClass' must be readonly.",
                 7,
             ],
         ]);

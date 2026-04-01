@@ -18,9 +18,9 @@ final class FinalClassRuleTest extends RuleTestCase
 
     public function testNonFinalClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/FinalTestNonFinalClass.php'], [
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalNonReadonlyClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\FinalTestNonFinalClass' must be final.",
+                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalNonReadonlyClass' must be final.",
                 7,
             ],
         ]);
@@ -28,7 +28,7 @@ final class FinalClassRuleTest extends RuleTestCase
 
     public function testValidFinalClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/FinalTestValidClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);
     }
 
     public function testAbstractClassIgnored(): void

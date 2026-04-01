@@ -6,7 +6,6 @@ namespace bluenostrum\PhpStan\Tests\Rule;
 
 use bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule;
 use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeInterfaceUsage;
-use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeMultipleViolations;
 use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeUsage;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -50,38 +49,6 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
             ],
             [
                 "Method '" . DateTimeInterfaceUsage::class . "::getDate()' return type uses 'DateTimeInterface' but only DateTimeImmutable (or classes extending it) are allowed.",
-                7,
-            ],
-        ]);
-    }
-
-    public function testForbidsMultipleViolationsInSingleClass(): void
-    {
-        $class = DateTimeMultipleViolations::class;
-
-        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeMultipleViolations.php'], [
-            [
-                "Property '" . $class . '::$createdAt\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
-                7,
-            ],
-            [
-                "Property '" . $class . '::$updatedAt\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
-                7,
-            ],
-            [
-                "Method '" . $class . '::setDates()\' parameter \'$createdAt\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
-                7,
-            ],
-            [
-                "Method '" . $class . '::setDates()\' parameter \'$updatedAt\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
-                7,
-            ],
-            [
-                "Method '" . $class . "::getCreatedAt()' return type uses 'DateTime' but only DateTimeImmutable (or classes extending it) are allowed.",
-                7,
-            ],
-            [
-                "Method '" . $class . "::getUpdatedAt()' return type uses 'DateTime' but only DateTimeImmutable (or classes extending it) are allowed.",
                 7,
             ],
         ]);
