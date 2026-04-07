@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace bluenostrum\PhpStan\Rule;
 
-use bluenostrum\Core\Cqrs\Event;
+use bluenostrum\Core\Event\Event;
 use Override;
 use PhpParser\Node;
 use PHPStan\Analyser\NodeCallbackInvoker;

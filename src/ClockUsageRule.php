@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace bluenostrum\PhpStan\Rule;
 
-use bluenostrum\Core\Cqrs\Handler\EventHandler;
-use Carbon\Carbon;
-use Carbon\CarbonImmutable;
+use bluenostrum\Core\Clock\Clock;
+use bluenostrum\Core\Event\EventHandler;
 use DateTime;
 use DateTimeImmutable;
 use Override;
@@ -20,6 +19,7 @@ use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use Psr\Clock\ClockInterface;
 
 use function in_array;
 use function sprintf;
@@ -30,8 +30,6 @@ final readonly class ClockUsageRule implements Rule
     private const array FORBIDDEN_CLASSES = [
         DateTime::class,
         DateTimeImmutable::class,
-        Carbon::class,
-        CarbonImmutable::class,
     ];
 
     private NamespacePatternMatcher $namespacePatternMatcher;
@@ -98,10 +96,11 @@ final readonly class ClockUsageRule implements Rule
         return [
             RuleErrorBuilder::message(
                 sprintf(
-                    'Direct instantiation of %s is not allowed in %s. '
-                    . 'Use bluenostrum\Core\Clock\Clock or Psr\Clock\ClockInterface instead.',
+                    'Direct instantiation of %s is not allowed in %s. Use %s or %s instead.',
                     $instantiatedClass,
                     $className,
+                    Clock::class,
+                    ClockInterface::class,
                 ),
             )->identifier('bluenostrum.clock.directInstantiation')->build(),
         ];
@@ -132,11 +131,12 @@ final readonly class ClockUsageRule implements Rule
         return [
             RuleErrorBuilder::message(
                 sprintf(
-                    'Static call to %s::%s() is not allowed in %s. '
-                    . 'Use bluenostrum\Core\Clock\Clock or Psr\Clock\ClockInterface instead.',
+                    'Static call to %s::%s() is not allowed in %s. Use %s or %s instead.',
                     $calledClass,
                     $methodName,
                     $classReflection->getName(),
+                    Clock::class,
+                    ClockInterface::class,
                 ),
             )->identifier('bluenostrum.clock.staticCall')->build(),
         ];
