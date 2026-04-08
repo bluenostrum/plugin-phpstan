@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace bluenostrum\PhpStan\Rule;
 
-use bluenostrum\Core\EventSourcing\DeletionAwareAggregate;
+use bluenostrum\Core\ORM\DeletionAwareAggregate;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
@@ -87,7 +87,7 @@ final readonly class DeletionEventRecordingRule implements Rule
                 sprintf(
                     'Manual call to recordEntityDeleted() is not allowed in %s. '
                     . 'Use $entityManager->remove($entity) instead; '
-                    . 'EventSourcingSubscriber records the deletion event automatically.',
+                    . 'DomainEventOutboxSubscriber records the deletion event automatically.',
                     $className,
                 ),
             )->identifier('bluenostrum.deletion.manualEventRecording')->build(),

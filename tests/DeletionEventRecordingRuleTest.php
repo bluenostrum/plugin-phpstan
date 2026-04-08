@@ -27,7 +27,7 @@ final class DeletionEventRecordingRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/Configurable/DeletionManualCall.php'], [
             [
-                'Manual call to recordEntityDeleted() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\Configurable\DeletionManualCall. Use $entityManager->remove($entity) instead; EventSourcingSubscriber records the deletion event automatically.',
+                'Manual call to recordEntityDeleted() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\Configurable\DeletionManualCall. Use $entityManager->remove($entity) instead; DomainEventOutboxSubscriber records the deletion event automatically.',
                 13,
             ],
         ]);

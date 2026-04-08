@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace bluenostrum\PhpStan\Tests\Rule\Data\Excluded;
 
-use bluenostrum\Core\EventSourcing\DeletionAwareAggregate;
+use bluenostrum\Core\ORM\DeletionAwareAggregate;
 
 final class ExcludedDeletionUsage
 {

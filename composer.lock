@@ -12,12 +12,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:bluenostrum/core.git",
-                "reference": "befc1030554086cbc8ba4e5b36d7de10ec0a4e7e"
+                "reference": "4aaee0e6d9880875a12219e402ab93de10468f52"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bluenostrum/core/zipball/befc1030554086cbc8ba4e5b36d7de10ec0a4e7e",
-                "reference": "befc1030554086cbc8ba4e5b36d7de10ec0a4e7e",
+                "url": "https://api.github.com/repos/bluenostrum/core/zipball/4aaee0e6d9880875a12219e402ab93de10468f52",
+                "reference": "4aaee0e6d9880875a12219e402ab93de10468f52",
                 "shasum": ""
             },
             "require": {
@@ -161,10 +161,10 @@
             ],
             "description": "PHP 8.5+ infrastructure library providing foundational components for CQRS, event sourcing, and domain-driven design",
             "support": {
-                "source": "https://github.com/bluenostrum/core/tree/feat/core-symfony-bundle",
+                "source": "https://github.com/bluenostrum/core/tree/main",
                 "issues": "https://github.com/bluenostrum/core/issues"
             },
-            "time": "2026-04-07T20:20:28+00:00"
+            "time": "2026-04-08T13:38:48+00:00"
         },
         {
             "name": "brick/math",
