@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace bluenostrum\PhpStan\Tests\Rule;
 
 use bluenostrum\PhpStan\Rule\PrivatePropertyRule;
+use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<PrivatePropertyRule> */
 final class PrivatePropertyRuleTest extends RuleTestCase
 {
+    #[Override]
     protected function getRule(): Rule
     {
         return new PrivatePropertyRule('test.private');

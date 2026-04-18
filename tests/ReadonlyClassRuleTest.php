@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace bluenostrum\PhpStan\Tests\Rule;
 
 use bluenostrum\PhpStan\Rule\ReadonlyClassRule;
+use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<ReadonlyClassRule> */
 final class ReadonlyClassRuleTest extends RuleTestCase
 {
+    #[Override]
     protected function getRule(): Rule
     {
         return new ReadonlyClassRule('test.readonly');

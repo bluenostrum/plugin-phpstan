@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace bluenostrum\PhpStan\Tests\Rule;
 
 use bluenostrum\PhpStan\Rule\NoErrorSuppressionRule;
+use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<NoErrorSuppressionRule> */
 final class NoErrorSuppressionRuleTest extends RuleTestCase
 {
+    #[Override]
     protected function getRule(): Rule
     {
         return new NoErrorSuppressionRule();

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace bluenostrum\PhpStan\Tests\Rule;
 
 use bluenostrum\PhpStan\Rule\EnumBackedTypeRule;
+use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<EnumBackedTypeRule> */
 final class EnumBackedTypeRuleTest extends RuleTestCase
 {
+    #[Override]
     protected function getRule(): Rule
     {
         return new EnumBackedTypeRule();
@@ -33,6 +35,6 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
 
     public function testIgnoresRegularClasses(): void
     {
-        $this->analyse([__DIR__ . '/../data/Configurable/ReservedKeywordAllowed.php'], []);
+        $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);
     }
 }

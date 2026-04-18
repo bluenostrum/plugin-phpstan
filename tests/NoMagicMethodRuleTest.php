@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace bluenostrum\PhpStan\Tests\Rule;
 
 use bluenostrum\PhpStan\Rule\NoMagicMethodRule;
+use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<NoMagicMethodRule> */
 final class NoMagicMethodRuleTest extends RuleTestCase
 {
+    #[Override]
     protected function getRule(): Rule
     {
         return new NoMagicMethodRule();

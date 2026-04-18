@@ -7,12 +7,14 @@ namespace bluenostrum\PhpStan\Tests\Rule;
 use bluenostrum\PhpStan\Rule\CompositeRule;
 use bluenostrum\PhpStan\Rule\FinalClassRule;
 use bluenostrum\PhpStan\Rule\ReadonlyClassRule;
+use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<CompositeRule> */
 final class CompositeRuleTest extends RuleTestCase
 {
+    #[Override]
     protected function getRule(): Rule
     {
         return new CompositeRule([

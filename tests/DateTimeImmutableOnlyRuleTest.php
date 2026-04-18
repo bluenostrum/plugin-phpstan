@@ -7,12 +7,14 @@ namespace bluenostrum\PhpStan\Tests\Rule;
 use bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule;
 use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeInterfaceUsage;
 use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeUsage;
+use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<DateTimeImmutableOnlyRule> */
 final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
 {
+    #[Override]
     protected function getRule(): Rule
     {
         return new DateTimeImmutableOnlyRule();

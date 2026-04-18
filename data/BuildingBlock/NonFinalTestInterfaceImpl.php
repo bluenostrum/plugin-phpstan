@@ -6,7 +6,7 @@ namespace bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock;
 
 use bluenostrum\PhpStan\Tests\Rule\Data\TestInterface;
 
-class ImplementsTestInterface implements TestInterface
+class NonFinalTestInterfaceImpl implements TestInterface
 {
-    private string $property;
+    private string $content;
 }

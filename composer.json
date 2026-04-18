@@ -11,18 +11,14 @@
     ],
     "require": {
         "php": "^8.5",
-        "bluenostrum/core": "^1.0 || dev-main",
         "phpstan/phpstan": "^2.1"
     },
     "require-dev": {
         "ext-xdebug": "*",
         "doctrine/coding-standard": "^14.0",
-        "doctrine/dbal": "^4.0",
-        "doctrine/orm": "^3.6",
         "ergebnis/composer-normalize": "^2.50",
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpunit/phpunit": "^12.5",
-        "ramsey/uuid": "^4.9",
         "rector/rector": "^2.3",
         "squizlabs/php_codesniffer": "^4.0",
         "vimeo/psalm": "^6.16"
@@ -45,14 +41,6 @@
             ]
         }
     },
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/bluenostrum/core"
-        }
-    ],
-    "minimum-stability": "dev",
-    "prefer-stable": true,
     "config": {
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,

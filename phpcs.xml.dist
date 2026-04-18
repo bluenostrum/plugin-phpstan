@@ -15,9 +15,6 @@
     <file>src</file>
     <file>tests</file>
 
-    <!-- Paths to exclude -->
-    <exclude-pattern>data/*</exclude-pattern>
-
     <rule ref="Generic.Files.LineEndings">
         <properties>
             <property name="eolChar" value="\n"/>
