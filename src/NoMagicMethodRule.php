@@ -27,6 +27,8 @@ final readonly class NoMagicMethodRule implements Rule
         '__callStatic',
         '__isset',
         '__unset',
+        '__sleep',
+        '__wakeup',
     ];
 
     #[Override]

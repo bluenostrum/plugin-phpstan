@@ -19,4 +19,13 @@ final class MagicMethodClass
     {
         return null;
     }
+
+    public function __sleep(): array
+    {
+        return [];
+    }
+
+    public function __wakeup(): void
+    {
+    }
 }

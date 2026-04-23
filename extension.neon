@@ -3,20 +3,40 @@ rules:
     - bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule
     - bluenostrum\PhpStan\Rule\DeclareStrictTypesRule
     - bluenostrum\PhpStan\Rule\EnumBackedTypeRule
+    - bluenostrum\PhpStan\Rule\NoAbstractPrefixRule
     - bluenostrum\PhpStan\Rule\NoAnonymousClassRule
+    - bluenostrum\PhpStan\Rule\NoArrayPushRule
+    - bluenostrum\PhpStan\Rule\NoCallUserFuncRule
+    - bluenostrum\PhpStan\Rule\NoCastFunctionRule
     - bluenostrum\PhpStan\Rule\NoCompactRule
     - bluenostrum\PhpStan\Rule\NoDebugStatementRule
     - bluenostrum\PhpStan\Rule\NoDieRule
+    - bluenostrum\PhpStan\Rule\NoElseIfRule
+    - bluenostrum\PhpStan\Rule\NoElseRule
     - bluenostrum\PhpStan\Rule\NoEmptyCatchRule
     - bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
     - bluenostrum\PhpStan\Rule\NoEvalRule
     - bluenostrum\PhpStan\Rule\NoExtractRule
+    - bluenostrum\PhpStan\Rule\NoFuncGetArgsRule
     - bluenostrum\PhpStan\Rule\NoGotoRule
+    - bluenostrum\PhpStan\Rule\NoHttpResponseHeaderRule
     - bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule
+    - bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule
+    - bluenostrum\PhpStan\Rule\NoIsNullRule
+    - bluenostrum\PhpStan\Rule\NoLegacyRandRule
     - bluenostrum\PhpStan\Rule\NoMagicMethodRule
+    - bluenostrum\PhpStan\Rule\NoMysqliExecuteRule
+    - bluenostrum\PhpStan\Rule\NoNonCanonicalCastRule
+    - bluenostrum\PhpStan\Rule\NoNoopResourceCloseRule
+    - bluenostrum\PhpStan\Rule\NoParseUrlRule
     - bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
     - bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
+    - bluenostrum\PhpStan\Rule\NoSetAccessibleRule
     - bluenostrum\PhpStan\Rule\NoShellExecutionRule
+    - bluenostrum\PhpStan\Rule\NoSocketSetTimeoutRule
     - bluenostrum\PhpStan\Rule\NoStringInterpolationRule
     - bluenostrum\PhpStan\Rule\NoSuperglobalRule
     - bluenostrum\PhpStan\Rule\NoSwitchRule
+    - bluenostrum\PhpStan\Rule\NoTriggerErrorRule
+    - bluenostrum\PhpStan\Rule\NoUnserializeRule
+    - bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule

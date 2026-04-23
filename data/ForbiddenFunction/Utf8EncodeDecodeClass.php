@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction;
+
+final class Utf8EncodeDecodeClass
+{
+    public function encode(string $data): string
+    {
+        return utf8_encode($data);
+    }
+
+    public function decode(string $data): string
+    {
+        return utf8_decode($data);
+    }
+}

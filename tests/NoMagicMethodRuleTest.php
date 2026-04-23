@@ -33,6 +33,14 @@ final class NoMagicMethodRuleTest extends RuleTestCase
                 'Magic method __call() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
+            [
+                'Magic method __sleep() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                7,
+            ],
+            [
+                'Magic method __wakeup() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                7,
+            ],
         ]);
     }
 
