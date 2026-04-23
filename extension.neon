@@ -8,9 +8,12 @@ rules:
     - bluenostrum\PhpStan\Rule\NoArrayPushRule
     - bluenostrum\PhpStan\Rule\NoCallUserFuncRule
     - bluenostrum\PhpStan\Rule\NoCastFunctionRule
+    - bluenostrum\PhpStan\Rule\NoCastToArrayRule
+    - bluenostrum\PhpStan\Rule\NoCastToObjectRule
     - bluenostrum\PhpStan\Rule\NoCompactRule
     - bluenostrum\PhpStan\Rule\NoDebugStatementRule
     - bluenostrum\PhpStan\Rule\NoDieRule
+    - bluenostrum\PhpStan\Rule\NoEchoRule
     - bluenostrum\PhpStan\Rule\NoElseIfRule
     - bluenostrum\PhpStan\Rule\NoElseRule
     - bluenostrum\PhpStan\Rule\NoEmptyCatchRule
