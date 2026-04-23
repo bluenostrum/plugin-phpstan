@@ -14,18 +14,6 @@ The extension is auto-registered via PHPStan's `composer.json` `extra.phpstan.in
 
 These rules are registered by `extension.neon` and apply to any project using this package.
 
-### Architectural rules (CQRS / DDD)
-
-| Rule | What it enforces |
-|------|-----------------|
-| `DateTimeImmutableOnlyRule` | Forbids `DateTime` and `DateTimeInterface` — only `DateTimeImmutable` allowed |
-| `MessageRule` | Commands/queries must be `final readonly` with private properties and no forbidden suffixes |
-| `EventRule` | Events must be `final readonly` with private properties |
-| `HandlerRule` | Handlers must be `final readonly` with private properties and no `Handler` suffix |
-| `EventHandlerRule` | Event handlers must be `final readonly` with private properties |
-| `ResultRule` | Result classes must be `final readonly` with private properties |
-| `ExceptionRule` | Exceptions must be `final` with protected properties |
-
 ### Forbidden constructs
 
 | Rule | What it enforces |
@@ -34,25 +22,78 @@ These rules are registered by `extension.neon` and apply to any project using th
 | `NoCompactRule` | Forbids `compact()` — use explicit arrays instead |
 | `NoDebugStatementRule` | Forbids `var_dump`, `print_r`, `dd`, `dump`, `debug_backtrace`, etc. |
 | `NoDieRule` | Forbids `die()` and `exit()` — throw exceptions instead |
+| `NoEchoRule` | Forbids `echo` |
+| `NoElseRule` | Forbids `else` — use early returns instead |
+| `NoElseIfRule` | Forbids `elseif` — use early returns instead |
 | `NoEmptyCatchRule` | Forbids empty catch blocks — handle, log, or re-throw |
+| `NoEmptyRule` | Forbids `empty()` — use explicit comparisons instead |
 | `NoErrorSuppressionRule` | Forbids the `@` error suppression operator |
 | `NoEvalRule` | Forbids `eval()` |
 | `NoExtractRule` | Forbids `extract()` — use explicit variable assignments |
+| `NoGlobalKeywordRule` | Forbids `global $var` — inject dependencies instead |
 | `NoGotoRule` | Forbids `goto` |
+| `NoIssetRule` | Forbids `isset()` — use explicit null comparisons instead |
+| `NoPrintRule` | Forbids `print` |
+| `NoSleepRule` | Forbids `sleep()`, `usleep()`, `time_nanosleep()`, `time_sleep_until()` |
+| `NoStringInterpolationRule` | Forbids string interpolation (`"Hello $name"`) — use `sprintf()` instead |
 | `NoSwitchRule` | Forbids `switch` statements — use `match` expressions instead |
+
+### Legacy function replacements
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoArrayPushRule` | Forbids `array_push()` — use `$array[] = $value` instead |
+| `NoCallUserFuncRule` | Forbids `call_user_func()` / `call_user_func_array()` — use first-class callables instead |
+| `NoCastFunctionRule` | Forbids `intval()`, `floatval()`, `strval()`, `boolval()`, `settype()` — use explicit type casts instead |
+| `NoFuncGetArgsRule` | Forbids `func_get_args()`, `func_get_arg()`, `func_num_args()` — use variadic parameters instead |
+| `NoIsNullRule` | Forbids `is_null()` — use `=== null` instead |
+| `NoLegacyRandRule` | Forbids `rand()`, `mt_rand()`, `srand()`, `mt_srand()` — use `random_int()` or `random_bytes()` instead |
+| `NoParseUrlRule` | Forbids `parse_url()` — use the Uri extension (`Uri\Rfc3986Uri`) instead |
+| `NoTriggerErrorRule` | Forbids `trigger_error()` — throw an exception instead |
+| `NoUnserializeRule` | Forbids `unserialize()` — use `json_decode()` instead |
+| `NoUtf8EncodeDecodeRule` | Forbids `utf8_encode()` / `utf8_decode()` — use `mb_convert_encoding()` instead |
+
+### Cast restrictions
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoCastToArrayRule` | Forbids `(array)` cast — use explicit array construction instead |
+| `NoCastToObjectRule` | Forbids `(object)` cast — use a typed class instead |
+| `NoNonCanonicalCastRule` | Forbids `(integer)`, `(boolean)`, `(double)`, `(binary)` — use `(int)`, `(bool)`, `(float)`, `(string)` instead |
+
+### Naming conventions
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoAbstractPrefixRule` | Forbids `Abstract` prefix on abstract classes — the `abstract` keyword is sufficient |
+| `NoAnonymousClassRule` | Forbids anonymous classes — use named classes instead |
+| `NoInterfaceSuffixRule` | Forbids `Interface` suffix on interfaces |
 
 ### Type safety
 
 | Rule | What it enforces |
 |------|-----------------|
+| `DateTimeImmutableOnlyRule` | Forbids `DateTime` and `DateTimeInterface` — only `DateTimeImmutable` allowed |
 | `DeclareStrictTypesRule` | Requires `declare(strict_types=1)` in every file |
 | `EnumBackedTypeRule` | Requires all enums to be backed by `string` or `int` |
-| `NoMagicMethodRule` | Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset` |
+| `NoMagicMethodRule` | Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset`, `__sleep`, `__wakeup` |
+| `NoStaticPropertyRule` | Forbids static properties — avoid mutable shared state |
+
+### PHP 8.5 deprecation enforcement
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoHttpResponseHeaderRule` | Forbids `$http_response_header` — use an HTTP client instead |
+| `NoMysqliExecuteRule` | Forbids `mysqli_execute()` — use `mysqli_stmt_execute()` instead |
+| `NoNoopResourceCloseRule` | Forbids `curl_close()`, `curl_share_close()`, `xml_parser_free()`, `finfo_close()`, `imagedestroy()` — no-ops, remove the call |
+| `NoSetAccessibleRule` | Forbids `ReflectionMethod/Property::setAccessible()` — no-op since PHP 8.1, remove the call |
+| `NoSocketSetTimeoutRule` | Forbids `socket_set_timeout()` — use `stream_set_timeout()` instead |
 
 ### Cross-tool enforcement
 
 | Rule | What it enforces |
 |------|-----------------|
+| `NoInfectionSuppressionRule` | Forbids `@infection-ignore` annotations |
 | `NoPhpcsSuppressionRule` | Forbids `phpcs:ignore`, `phpcs:disable`, `@phpcsSuppress` |
 | `NoPsalmSuppressionRule` | Forbids `@psalm-suppress` annotations |
 
@@ -62,26 +103,9 @@ These rules are registered by `extension.neon` and apply to any project using th
 |------|-----------------|
 | `NoSuperglobalRule` | Forbids `$_GET`, `$_POST`, `$_SERVER`, `$_ENV`, `$_REQUEST`, `$_FILES`, `$_COOKIE`, `$_SESSION`, `$GLOBALS` |
 
-## Rules requiring configuration
+## Building block rules
 
-These rules are not auto-registered because they require project-specific namespace patterns. Register them as services in your project's `phpstan.neon`:
-
-| Rule | What it enforces |
-|------|-----------------|
-| `ClockUsageRule` | Forbids `new DateTime()`, `Carbon::now()`, etc. — enforces Clock DI |
-| `UuidFactoryUsageRule` | Forbids `Uuid::uuid*()` — enforces UuidFactory DI |
-| `TransactionBoundaryRule` | Forbids `flush()`, `beginTransaction()`, `commit()`, `rollback()` |
-| `DeletionEventRecordingRule` | Forbids manual `recordEntityDeleted()` calls |
-| `MessageHandlerMappingRule` | Ensures each message class has a corresponding handler file |
-| `ReservedKeywordsRule` | Forbids specific keywords in class names |
-| `InterfaceImplementationRule` | Enforces interface implementation by namespace pattern |
-| `NoPublicPropertyRule` | Forbids public properties in matched namespaces |
-| `InterfaceConstraintRule` | Applies a rule only to classes implementing a specific interface |
-| `CompositeRule` | Combines multiple rules into one |
-
-### Building block rules
-
-These are low-level rules used by the composed rules above, but can also be used directly:
+These are parameterized rules not auto-registered — they are used to compose higher-level rules or can be registered directly as services in your project's `phpstan.neon`:
 
 | Rule | What it enforces |
 |------|-----------------|
@@ -90,19 +114,17 @@ These are low-level rules used by the composed rules above, but can also be used
 | `PrivatePropertyRule` | All properties must be `private` |
 | `ProtectedPropertyRule` | No `public` properties allowed |
 | `ForbiddenSuffixRule` | Class name must not end with specific suffixes |
+| `InterfaceConstraintRule` | Applies a rule only to classes implementing a specific interface |
+| `CompositeRule` | Combines multiple rules into one |
 
 ## Configuration example
 
 ```neon
 services:
     -
-        class: bluenostrum\PhpStan\Rule\ClockUsageRule
+        class: bluenostrum\PhpStan\Rule\FinalClassRule
         arguments:
-            patterns:
-                - '/^App\\Service\\/'
-                - '/^App\\Handler\\/'
-            excludePatterns:
-                - '/^App\\Fixtures\\/'
+            identifier: 'app.finalClass'
         tags:
             - phpstan.rules.rule
 ```
