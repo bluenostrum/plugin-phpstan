@@ -12,6 +12,7 @@ rules:
     - bluenostrum\PhpStan\Rule\NoEvalRule
     - bluenostrum\PhpStan\Rule\NoExtractRule
     - bluenostrum\PhpStan\Rule\NoGotoRule
+    - bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule
     - bluenostrum\PhpStan\Rule\NoMagicMethodRule
     - bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
     - bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
