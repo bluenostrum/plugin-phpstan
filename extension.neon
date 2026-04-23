@@ -14,15 +14,18 @@ rules:
     - bluenostrum\PhpStan\Rule\NoElseIfRule
     - bluenostrum\PhpStan\Rule\NoElseRule
     - bluenostrum\PhpStan\Rule\NoEmptyCatchRule
+    - bluenostrum\PhpStan\Rule\NoEmptyRule
     - bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
     - bluenostrum\PhpStan\Rule\NoEvalRule
     - bluenostrum\PhpStan\Rule\NoExtractRule
     - bluenostrum\PhpStan\Rule\NoFuncGetArgsRule
+    - bluenostrum\PhpStan\Rule\NoGlobalKeywordRule
     - bluenostrum\PhpStan\Rule\NoGotoRule
     - bluenostrum\PhpStan\Rule\NoHttpResponseHeaderRule
     - bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule
     - bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule
     - bluenostrum\PhpStan\Rule\NoIsNullRule
+    - bluenostrum\PhpStan\Rule\NoIssetRule
     - bluenostrum\PhpStan\Rule\NoLegacyRandRule
     - bluenostrum\PhpStan\Rule\NoMagicMethodRule
     - bluenostrum\PhpStan\Rule\NoMysqliExecuteRule
@@ -30,10 +33,13 @@ rules:
     - bluenostrum\PhpStan\Rule\NoNoopResourceCloseRule
     - bluenostrum\PhpStan\Rule\NoParseUrlRule
     - bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
+    - bluenostrum\PhpStan\Rule\NoPrintRule
     - bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
     - bluenostrum\PhpStan\Rule\NoSetAccessibleRule
     - bluenostrum\PhpStan\Rule\NoShellExecutionRule
+    - bluenostrum\PhpStan\Rule\NoSleepRule
     - bluenostrum\PhpStan\Rule\NoSocketSetTimeoutRule
+    - bluenostrum\PhpStan\Rule\NoStaticPropertyRule
     - bluenostrum\PhpStan\Rule\NoStringInterpolationRule
     - bluenostrum\PhpStan\Rule\NoSuperglobalRule
     - bluenostrum\PhpStan\Rule\NoSwitchRule

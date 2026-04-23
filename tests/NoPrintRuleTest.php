@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule;
+
+use bluenostrum\PhpStan\Rule\NoPrintRule;
+use Override;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<NoPrintRule> */
+final class NoPrintRuleTest extends RuleTestCase
+{
+    #[Override]
+    protected function getRule(): Rule
+    {
+        return new NoPrintRule();
+    }
+
+    public function testForbidsPrint(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/PrintClass.php'], [
+            [
+                'Use of print is not allowed.',
+                11,
+            ],
+        ]);
+    }
+
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+}
