@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace bluenostrum\PhpStan\Tests\Rule\Data\AnonymousClass;
+
+use Stringable;
+
+final class AnonymousClassUsage
+{
+    public function create(): Stringable
+    {
+        return new class implements Stringable {
+            public function __toString(): string
+            {
+                return 'anonymous';
+            }
+        };
+    }
+}
