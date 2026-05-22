@@ -122,7 +122,7 @@ These are parameterized rules not auto-registered — they are used to compose h
 ```neon
 services:
     -
-        class: bluenostrum\PhpStan\Rule\FinalClassRule
+        class: Bluenostrum\PhpStan\Rule\FinalClassRule
         arguments:
             identifier: 'app.finalClass'
         tags:

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Rule;
+namespace Bluenostrum\PhpStan\Rule;
 
 use function array_any;
 use function preg_match;

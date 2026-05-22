@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\ForbiddenSuffixRule;
+use Bluenostrum\PhpStan\Rule\ForbiddenSuffixRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -22,7 +22,7 @@ final class ForbiddenSuffixRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/BadSuffix.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\BadSuffix' must not end with 'Suffix' suffix.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\BadSuffix' must not end with 'Suffix' suffix.",
                 7,
             ],
         ]);

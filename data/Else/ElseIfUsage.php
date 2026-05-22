@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule\Data\Else_;
+namespace Bluenostrum\PhpStan\Tests\Rule\Data\Else_;
 
 final class ElseIfUsage
 {

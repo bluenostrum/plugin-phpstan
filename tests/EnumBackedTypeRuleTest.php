@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\EnumBackedTypeRule;
+use Bluenostrum\PhpStan\Rule\EnumBackedTypeRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -22,7 +22,7 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/Enum/UnitEnum.php'], [
             [
-                'Enum bluenostrum\PhpStan\Tests\Rule\Data\Enum\UnitEnum must be backed by a scalar type (string or int) to ensure serialization compatibility.',
+                'Enum Bluenostrum\PhpStan\Tests\Rule\Data\Enum\UnitEnum must be backed by a scalar type (string or int) to ensure serialization compatibility.',
                 7,
             ],
         ]);

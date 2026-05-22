@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\ReadonlyClassRule;
+use Bluenostrum\PhpStan\Rule\ReadonlyClassRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -22,7 +22,7 @@ final class ReadonlyClassRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalNonReadonlyClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalNonReadonlyClass' must be readonly.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalNonReadonlyClass' must be readonly.",
                 7,
             ],
         ]);

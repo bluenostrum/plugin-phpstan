@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\NoCastFunctionRule;
+use Bluenostrum\PhpStan\Rule\NoCastFunctionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;

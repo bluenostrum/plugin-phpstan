@@ -1,6 +1,6 @@
 <?php
 
-namespace bluenostrum\PhpStan\Tests\Rule\Data\DeclareStrictTypes;
+namespace Bluenostrum\PhpStan\Tests\Rule\Data\DeclareStrictTypes;
 
 final class MissingStrictTypes
 {

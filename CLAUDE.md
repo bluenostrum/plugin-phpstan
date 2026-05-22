@@ -19,8 +19,8 @@ This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing cust
 
 ### Directory Structure
 
-- `src/` — Rule classes under `bluenostrum\PhpStan\Rule` namespace
-- `tests/` — PHPStan `RuleTestCase` tests under `bluenostrum\PhpStan\Tests\Rule`
+- `src/` — Rule classes under `Bluenostrum\PhpStan\Rule` namespace
+- `tests/` — PHPStan `RuleTestCase` tests under `Bluenostrum\PhpStan\Tests\Rule`
 - `data/` — Test fixture PHP files used by rule tests (not autoloaded in production)
 - `extension.neon` — Auto-registered rules (composed rules that enforce core's architecture)
 
@@ -52,7 +52,7 @@ This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing cust
 
 ### Testing
 
-All rules are tested using PHPStan's `RuleTestCase`. Test data fixtures live in `data/` at the repo root. Each test configures the rule with patterns matching `bluenostrum\PhpStan\Tests\Rule\Data\` and analyses fixture files for expected errors.
+All rules are tested using PHPStan's `RuleTestCase`. Test data fixtures live in `data/` at the repo root. Each test configures the rule with patterns matching `Bluenostrum\PhpStan\Tests\Rule\Data\` and analyses fixture files for expected errors.
 
 ## Development Standards
 

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\ProtectedPropertyRule;
+use Bluenostrum\PhpStan\Rule\ProtectedPropertyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -22,7 +22,7 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be protected or private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be protected or private.",
                 7,
             ],
         ]);
@@ -32,11 +32,11 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/MixedVisibilityForProtectedRule.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityForProtectedRule' property '\$publicPropOne' is public but must be protected or private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityForProtectedRule' property '\$publicPropOne' is public but must be protected or private.",
                 7,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityForProtectedRule' property '\$publicPropTwo' is public but must be protected or private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityForProtectedRule' property '\$publicPropTwo' is public but must be protected or private.",
                 7,
             ],
         ]);

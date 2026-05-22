@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule\Data\Reflection;
+namespace Bluenostrum\PhpStan\Tests\Rule\Data\Reflection;
 
 use ReflectionMethod;
 

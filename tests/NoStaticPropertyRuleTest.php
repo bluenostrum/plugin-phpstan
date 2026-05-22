@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\NoStaticPropertyRule;
+use Bluenostrum\PhpStan\Rule\NoStaticPropertyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -22,7 +22,7 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/StaticPropertyClass.php'], [
             [
-                "Static property '\$counter' in class 'bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock\StaticPropertyClass' is not allowed. Avoid mutable shared state.",
+                "Static property '\$counter' in class 'Bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock\StaticPropertyClass' is not allowed. Avoid mutable shared state.",
                 7,
             ],
         ]);

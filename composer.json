@@ -25,13 +25,13 @@
     },
     "autoload": {
         "psr-4": {
-            "bluenostrum\\PhpStan\\Rule\\": "src/"
+            "Bluenostrum\\PhpStan\\Rule\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "bluenostrum\\PhpStan\\Tests\\Rule\\": "tests/",
-            "bluenostrum\\PhpStan\\Tests\\Rule\\Data\\": "data/"
+            "Bluenostrum\\PhpStan\\Tests\\Rule\\": "tests/",
+            "Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\": "data/"
         }
     },
     "extra": {

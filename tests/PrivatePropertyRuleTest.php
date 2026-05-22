@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\PrivatePropertyRule;
+use Bluenostrum\PhpStan\Rule\PrivatePropertyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -22,11 +22,11 @@ final class PrivatePropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be private.",
                 7,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
                 7,
             ],
         ]);
@@ -36,11 +36,11 @@ final class PrivatePropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/MixedVisibilityClass.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityClass' property '\$publicProp' is public but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityClass' property '\$publicProp' is public but must be private.",
                 7,
             ],
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityClass' property '\$protectedProp' is protected but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityClass' property '\$protectedProp' is protected but must be private.",
                 7,
             ],
         ]);

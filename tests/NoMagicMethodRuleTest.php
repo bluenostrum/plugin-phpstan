@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\NoMagicMethodRule;
+use Bluenostrum\PhpStan\Rule\NoMagicMethodRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -22,23 +22,23 @@ final class NoMagicMethodRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MagicMethodClass.php'], [
             [
-                'Magic method __get() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __get() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __set() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __set() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __call() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __call() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __sleep() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __sleep() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __wakeup() is not allowed in bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __wakeup() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
         ]);

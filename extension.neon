@@ -1,51 +1,81 @@
+services:
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenAttributeRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            attributeClass: PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations
+            identifier: bluenostrum.test.allowMockObjectsWithoutExpectations
+            message: 'Every mock must have expectations that verify behavior.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenAttributeRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            attributeClass: PHPUnit\Framework\Attributes\IgnoreDeprecations
+            identifier: bluenostrum.test.ignoreDeprecations
+            message: 'Fix the deprecation instead of suppressing it.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenAttributeRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            attributeClass: PHPUnit\Framework\Attributes\WithoutErrorHandler
+            identifier: bluenostrum.test.withoutErrorHandler
+            message: 'Disabling the error handler can mask real errors.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenAttributeRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            attributeClass: PHPUnit\Framework\Attributes\DoesNotPerformAssertions
+            identifier: bluenostrum.test.doesNotPerformAssertions
+            message: 'Every test must verify behavior through assertions.'
+
 rules:
     # Global rules (not interface-constrained, apply to all classes)
-    - bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule
-    - bluenostrum\PhpStan\Rule\DeclareStrictTypesRule
-    - bluenostrum\PhpStan\Rule\EnumBackedTypeRule
-    - bluenostrum\PhpStan\Rule\NoAbstractPrefixRule
-    - bluenostrum\PhpStan\Rule\NoAnonymousClassRule
-    - bluenostrum\PhpStan\Rule\NoArrayPushRule
-    - bluenostrum\PhpStan\Rule\NoCallUserFuncRule
-    - bluenostrum\PhpStan\Rule\NoCastFunctionRule
-    - bluenostrum\PhpStan\Rule\NoCastToArrayRule
-    - bluenostrum\PhpStan\Rule\NoCastToObjectRule
-    - bluenostrum\PhpStan\Rule\NoCompactRule
-    - bluenostrum\PhpStan\Rule\NoDebugStatementRule
-    - bluenostrum\PhpStan\Rule\NoDieRule
-    - bluenostrum\PhpStan\Rule\NoEchoRule
-    - bluenostrum\PhpStan\Rule\NoElseIfRule
-    - bluenostrum\PhpStan\Rule\NoElseRule
-    - bluenostrum\PhpStan\Rule\NoEmptyCatchRule
-    - bluenostrum\PhpStan\Rule\NoEmptyRule
-    - bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
-    - bluenostrum\PhpStan\Rule\NoEvalRule
-    - bluenostrum\PhpStan\Rule\NoExtractRule
-    - bluenostrum\PhpStan\Rule\NoFuncGetArgsRule
-    - bluenostrum\PhpStan\Rule\NoGlobalKeywordRule
-    - bluenostrum\PhpStan\Rule\NoGotoRule
-    - bluenostrum\PhpStan\Rule\NoHttpResponseHeaderRule
-    - bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule
-    - bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule
-    - bluenostrum\PhpStan\Rule\NoIsNullRule
-    - bluenostrum\PhpStan\Rule\NoIssetRule
-    - bluenostrum\PhpStan\Rule\NoLegacyRandRule
-    - bluenostrum\PhpStan\Rule\NoMagicMethodRule
-    - bluenostrum\PhpStan\Rule\NoMysqliExecuteRule
-    - bluenostrum\PhpStan\Rule\NoNonCanonicalCastRule
-    - bluenostrum\PhpStan\Rule\NoNoopResourceCloseRule
-    - bluenostrum\PhpStan\Rule\NoParseUrlRule
-    - bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
-    - bluenostrum\PhpStan\Rule\NoPrintRule
-    - bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
-    - bluenostrum\PhpStan\Rule\NoSetAccessibleRule
-    - bluenostrum\PhpStan\Rule\NoShellExecutionRule
-    - bluenostrum\PhpStan\Rule\NoSleepRule
-    - bluenostrum\PhpStan\Rule\NoSocketSetTimeoutRule
-    - bluenostrum\PhpStan\Rule\NoStaticPropertyRule
-    - bluenostrum\PhpStan\Rule\NoStringInterpolationRule
-    - bluenostrum\PhpStan\Rule\NoSuperglobalRule
-    - bluenostrum\PhpStan\Rule\NoSwitchRule
-    - bluenostrum\PhpStan\Rule\NoTriggerErrorRule
-    - bluenostrum\PhpStan\Rule\NoUnserializeRule
-    - bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule
+    - Bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule
+    - Bluenostrum\PhpStan\Rule\DeclareStrictTypesRule
+    - Bluenostrum\PhpStan\Rule\EnumBackedTypeRule
+    - Bluenostrum\PhpStan\Rule\NoAbstractPrefixRule
+    - Bluenostrum\PhpStan\Rule\NoAnonymousClassRule
+    - Bluenostrum\PhpStan\Rule\NoArrayPushRule
+    - Bluenostrum\PhpStan\Rule\NoCallUserFuncRule
+    - Bluenostrum\PhpStan\Rule\NoCastFunctionRule
+    - Bluenostrum\PhpStan\Rule\NoCastToArrayRule
+    - Bluenostrum\PhpStan\Rule\NoCastToObjectRule
+    - Bluenostrum\PhpStan\Rule\NoCompactRule
+    - Bluenostrum\PhpStan\Rule\NoDebugStatementRule
+    - Bluenostrum\PhpStan\Rule\NoDieRule
+    - Bluenostrum\PhpStan\Rule\NoEchoRule
+    - Bluenostrum\PhpStan\Rule\NoElseIfRule
+    - Bluenostrum\PhpStan\Rule\NoElseRule
+    - Bluenostrum\PhpStan\Rule\NoEmptyCatchRule
+    - Bluenostrum\PhpStan\Rule\NoEmptyRule
+    - Bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
+    - Bluenostrum\PhpStan\Rule\NoEvalRule
+    - Bluenostrum\PhpStan\Rule\NoExtractRule
+    - Bluenostrum\PhpStan\Rule\NoFuncGetArgsRule
+    - Bluenostrum\PhpStan\Rule\NoGlobalKeywordRule
+    - Bluenostrum\PhpStan\Rule\NoGotoRule
+    - Bluenostrum\PhpStan\Rule\NoHttpResponseHeaderRule
+    - Bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule
+    - Bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule
+    - Bluenostrum\PhpStan\Rule\NoIsNullRule
+    - Bluenostrum\PhpStan\Rule\NoIssetRule
+    - Bluenostrum\PhpStan\Rule\NoLegacyRandRule
+    - Bluenostrum\PhpStan\Rule\NoMagicMethodRule
+    - Bluenostrum\PhpStan\Rule\NoMysqliExecuteRule
+    - Bluenostrum\PhpStan\Rule\NoNonCanonicalCastRule
+    - Bluenostrum\PhpStan\Rule\NoNoopResourceCloseRule
+    - Bluenostrum\PhpStan\Rule\NoParseUrlRule
+    - Bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
+    - Bluenostrum\PhpStan\Rule\NoPrintRule
+    - Bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
+    - Bluenostrum\PhpStan\Rule\NoSetAccessibleRule
+    - Bluenostrum\PhpStan\Rule\NoShellExecutionRule
+    - Bluenostrum\PhpStan\Rule\NoSleepRule
+    - Bluenostrum\PhpStan\Rule\NoSocketSetTimeoutRule
+    - Bluenostrum\PhpStan\Rule\NoStaticPropertyRule
+    - Bluenostrum\PhpStan\Rule\NoStringInterpolationRule
+    - Bluenostrum\PhpStan\Rule\NoSuperglobalRule
+    - Bluenostrum\PhpStan\Rule\NoSwitchRule
+    - Bluenostrum\PhpStan\Rule\NoTriggerErrorRule
+    - Bluenostrum\PhpStan\Rule\NoUnserializeRule
+    - Bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule

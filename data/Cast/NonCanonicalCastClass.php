@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule\Data\Cast;
+namespace Bluenostrum\PhpStan\Tests\Rule\Data\Cast;
 
 final class NonCanonicalCastClass
 {

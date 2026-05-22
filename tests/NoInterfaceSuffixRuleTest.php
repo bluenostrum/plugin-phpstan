@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule;
+use Bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -22,7 +22,7 @@ final class NoInterfaceSuffixRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/Naming/InterfaceSuffixedInterface.php'], [
             [
-                "Interface 'bluenostrum\PhpStan\Tests\Rule\Data\Naming\ProcessorInterface' must not use the 'Interface' suffix.",
+                "Interface 'Bluenostrum\PhpStan\Tests\Rule\Data\Naming\ProcessorInterface' must not use the 'Interface' suffix.",
                 7,
             ],
         ]);

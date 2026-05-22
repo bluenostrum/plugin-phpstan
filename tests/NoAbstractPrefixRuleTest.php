@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\NoAbstractPrefixRule;
+use Bluenostrum\PhpStan\Rule\NoAbstractPrefixRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -22,7 +22,7 @@ final class NoAbstractPrefixRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/Naming/AbstractPrefixedClass.php'], [
             [
-                "Abstract class 'bluenostrum\PhpStan\Tests\Rule\Data\Naming\AbstractPrefixedClass' must not use the 'Abstract' prefix. The abstract keyword is sufficient.",
+                "Abstract class 'Bluenostrum\PhpStan\Tests\Rule\Data\Naming\AbstractPrefixedClass' must not use the 'Abstract' prefix. The abstract keyword is sufficient.",
                 7,
             ],
         ]);

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\FinalClassRule;
-use bluenostrum\PhpStan\Rule\InterfaceConstraintRule;
-use bluenostrum\PhpStan\Tests\Rule\Data\TestInterface;
+use Bluenostrum\PhpStan\Rule\FinalClassRule;
+use Bluenostrum\PhpStan\Rule\InterfaceConstraintRule;
+use Bluenostrum\PhpStan\Tests\Rule\Data\TestInterface;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -26,7 +26,7 @@ final class InterfaceConstraintRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalTestInterfaceImpl.php'], [
             [
-                "Class 'bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalTestInterfaceImpl' must be final.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalTestInterfaceImpl' must be final.",
                 9,
             ],
         ]);

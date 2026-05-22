@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace bluenostrum\PhpStan\Tests\Rule;
+namespace Bluenostrum\PhpStan\Tests\Rule;
 
-use bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule;
-use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeInterfaceUsage;
-use bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeUsage;
+use Bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule;
+use Bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeInterfaceUsage;
+use Bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeUsage;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
