@@ -39,8 +39,8 @@ jobs:
             memory_limit=2G
             xdebug.mode=off
 
-      # Auth for private dependency bluenostrum/core
-      # Requires repo secret: CORE_REPO_TOKEN (PAT with access to bluenostrum/core)
+      # Auth for private dependency bluenostrum/bluenostrum
+      # Requires repo secret: CORE_REPO_TOKEN (PAT with access to bluenostrum/bluenostrum)
       - name: Configure Composer auth for private GitHub repos
         env:
           TOKEN: ${{ secrets.CORE_REPO_TOKEN }}

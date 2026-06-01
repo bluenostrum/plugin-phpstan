@@ -4,7 +4,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 ## Overview
 
-This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing custom static analysis rules that enforce bluenostrum architectural patterns. It depends on `bluenostrum/core` for type references used in composed rules.
+This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing custom static analysis rules that enforce bluenostrum architectural patterns. It depends on `bluenostrum/bluenostrum` for type references used in composed rules.
 
 ## Common Development Commands
 
