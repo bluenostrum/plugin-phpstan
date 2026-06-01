@@ -28,6 +28,11 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
         ]);
     }
 
+    public function testIgnoresInheritedStaticProperties(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedStaticPropertyChild.php'], []);
+    }
+
     public function testAllowsInstanceProperties(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/NoStaticPropertyClass.php'], []);

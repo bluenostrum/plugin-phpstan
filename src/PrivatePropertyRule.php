@@ -51,6 +51,10 @@ final readonly class PrivatePropertyRule implements Rule
         $properties = $classReflection->getNativeReflection()->getProperties();
 
         foreach ($properties as $property) {
+            if ($property->getDeclaringClass()->getName() !== $classReflection->getName()) {
+                continue;
+            }
+
             if ($property->isPrivate()) {
                 continue;
             }

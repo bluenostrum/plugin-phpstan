@@ -52,9 +52,15 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
 
         $errors = [];
 
+        $className = $classReflection->getName();
+
         // Check properties using native reflection, then get PHPStan property
         $nativeProperties = $classReflection->getNativeReflection()->getProperties();
         foreach ($nativeProperties as $nativeProperty) {
+            if ($nativeProperty->getDeclaringClass()->getName() !== $className) {
+                continue;
+            }
+
             $propertyName = $nativeProperty->getName();
 
             // Try to get the PHPStan PropertyReflection
@@ -69,6 +75,10 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
         // Check methods using native reflection, then get PHPStan method
         $nativeMethods = $classReflection->getNativeReflection()->getMethods();
         foreach ($nativeMethods as $nativeMethod) {
+            if ($nativeMethod->getDeclaringClass()->getName() !== $className) {
+                continue;
+            }
+
             $methodName = $nativeMethod->getName();
 
             // Try to get the PHPStan MethodReflection

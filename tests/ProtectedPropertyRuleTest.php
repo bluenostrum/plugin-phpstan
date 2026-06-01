@@ -47,6 +47,11 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/BuildingBlock/ProtectedOnlyClass.php'], []);
     }
 
+    public function testIgnoresInheritedProperties(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedPublicPropertyChild.php'], []);
+    }
+
     public function testInterfaceIgnored(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);

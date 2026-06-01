@@ -76,6 +76,11 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/DateTime/UnrelatedTypes.php'], []);
     }
 
+    public function testIgnoresInheritedMethods(): void
+    {
+        $this->analyse([__DIR__ . '/../data/DateTime/InheritedDateTimeInterfaceUsage.php'], []);
+    }
+
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);

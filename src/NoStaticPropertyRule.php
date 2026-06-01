@@ -45,6 +45,10 @@ final readonly class NoStaticPropertyRule implements Rule
         $properties = $classReflection->getNativeReflection()->getProperties();
 
         foreach ($properties as $property) {
+            if ($property->getDeclaringClass()->getName() !== $classReflection->getName()) {
+                continue;
+            }
+
             if (! $property->isStatic()) {
                 continue;
             }
