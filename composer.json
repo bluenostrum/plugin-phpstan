@@ -21,10 +21,10 @@
     "require-dev": {
         "ext-xdebug": "*",
         "doctrine/coding-standard": "^14.0",
-        "ergebnis/composer-normalize": "^2.50",
+        "ergebnis/composer-normalize": "^2.52",
         "php-parallel-lint/php-parallel-lint": "^1.4",
-        "phpunit/phpunit": "^12.5",
-        "rector/rector": "^2.3",
+        "phpunit/phpunit": "^13.1",
+        "rector/rector": "^2.4",
         "squizlabs/php_codesniffer": "^4.0",
         "vimeo/psalm": "^6.16"
     },
