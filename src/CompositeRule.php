@@ -6,6 +6,7 @@ namespace Bluenostrum\PhpStan\Rule;
 
 use Override;
 use PhpParser\Node;
+use PHPStan\Analyser\CollectedDataEmitter;
 use PHPStan\Analyser\NodeCallbackInvoker;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
@@ -28,8 +29,8 @@ final readonly class CompositeRule implements Rule
     }
 
     /**
-     * @param InClassNode               $node
-     * @param Scope&NodeCallbackInvoker $scope
+     * @param InClassNode                                    $node
+     * @param CollectedDataEmitter&NodeCallbackInvoker&Scope $scope
      *
      * @return list<IdentifierRuleError>
      */
