@@ -4,7 +4,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 ## Overview
 
-This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing custom static analysis rules that enforce bluenostrum architectural patterns. It depends on `bluenostrum/bluenostrum` for type references used in composed rules.
+This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing custom static analysis rules that enforce bluenostrum architectural patterns. It has no runtime dependency on any other bluenostrum package: interface-constrained rules are generic building blocks that consumers wire to their own interfaces (by FQCN) in their `phpstan.neon`, so the rules stay decoupled from the framework.
 
 ## Common Development Commands
 
@@ -22,33 +22,32 @@ This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing cust
 - `src/` — Rule classes under `Bluenostrum\PhpStan\Rule` namespace
 - `tests/` — PHPStan `RuleTestCase` tests under `Bluenostrum\PhpStan\Tests\Rule`
 - `data/` — Test fixture PHP files used by rule tests (not autoloaded in production)
-- `extension.neon` — Auto-registered rules (composed rules that enforce core's architecture)
+- `extension.neon` — Auto-registered rules: the global rules plus the `ForbiddenAttributeRule` services (forbidden PHPUnit attributes), and `includes` for the upstream PHPStan extensions (deprecation, doctrine, phpunit, strict, webmozart-assert)
 
 ### Rule Categories
 
-1. **Building blocks** — Generic, parameterized rules (`FinalClassRule`, `ReadonlyClassRule`, `PrivatePropertyRule`, `ProtectedPropertyRule`, `ForbiddenSuffixRule`, `CompositeRule`, `InterfaceConstraintRule`)
-2. **Composed rules** — Combine building blocks with core interfaces (`MessageRule`, `EventRule`, `HandlerRule`, `EventHandlerRule`, `ResultRule`, `ExceptionRule`). These are registered in `extension.neon`.
-3. **Global rules** — Apply to all code unconditionally, registered in `extension.neon`:
-   - `DateTimeImmutableOnlyRule` — Enforces `DateTimeImmutable` over `DateTime`/`DateTimeInterface`
-   - `DeclareStrictTypesRule` — Requires `declare(strict_types=1)` in every file
-   - `EnumBackedTypeRule` — Requires enums to be backed by `string` or `int`
-   - `NoShellExecutionRule` — Forbids shell execution: backticks, `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen`
-   - `NoCompactRule` — Forbids `compact()`
-   - `NoDebugStatementRule` — Forbids `var_dump`, `print_r`, `dd`, `dump`, etc.
-   - `NoDieRule` — Forbids `die()` and `exit()`
-   - `NoEmptyCatchRule` — Forbids empty catch blocks
-   - `NoErrorSuppressionRule` — Forbids the `@` error suppression operator
-   - `NoEvalRule` — Forbids `eval()`
-   - `NoExtractRule` — Forbids `extract()`
-   - `NoGotoRule` — Forbids `goto`
-   - `NoMagicMethodRule` — Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset`
-   - `NoPhpcsSuppressionRule` — Forbids `phpcs:ignore`, `phpcs:disable`, `@phpcsSuppress`
-   - `NoPsalmSuppressionRule` — Forbids `@psalm-suppress`
-   - `NoSuperglobalRule` — Forbids `$_GET`, `$_POST`, `$_SERVER`, `$_ENV`, etc.
-   - `NoSwitchRule` — Forbids `switch` statements (use `match` instead)
-4. **Configurable rules** — Accept namespace patterns via constructor. Consumers configure these in their own `phpstan.neon`:
-   - `ClockUsageRule`, `UuidFactoryUsageRule`, `TransactionBoundaryRule`, `DeletionEventRecordingRule`, `MessageHandlerMappingRule`, `ReservedKeywordsRule`, `InterfaceImplementationRule`
-   - `NoPublicPropertyRule` — Forbids public properties in matched namespaces
+1. **Building blocks** — Generic, parameterized rules that are **not** auto-registered. Consumers (or composed configs) wire them in their own `phpstan.neon`, supplying an `identifier` and any other parameters:
+   - `FinalClassRule(identifier)` — requires matched classes to be `final`
+   - `ReadonlyClassRule(identifier)` — requires matched classes to be `readonly`
+   - `PrivatePropertyRule(identifier)` — requires properties to be `private`
+   - `ProtectedPropertyRule(identifier)` — requires properties to be `protected`
+   - `ForbiddenSuffixRule(forbiddenSuffixes, identifier)` — bans the given class-name suffixes
+   - `ForbiddenAttributeRule(attributeClass, identifier, message)` — bans a specific attribute (also used auto-registered — see category 3)
+   - `CompositeRule(rules)` — runs several class rules as one
+   - `InterfaceConstraintRule(innerRule, requiredInterface)` — applies `innerRule` only to classes implementing `requiredInterface`. This is the composition primitive: bind a generic building block to your own framework interface here rather than shipping a framework-coupled rule, which keeps this package free of any runtime bluenostrum/framework dependency.
+   - `NamespacePatternMatcher(patterns, excludePatterns)` — helper (not a `Rule`) for namespace include/exclude matching; currently standalone, not consumed by any shipped rule.
+2. **Auto-registered global rules** — Registered in `extension.neon` `rules:`, applied to all code with no configuration. The full set (49 rules):
+   - *Type & language safety*: `DateTimeImmutableOnlyRule` (`DateTimeImmutable` over `DateTime`/`DateTimeInterface`), `DeclareStrictTypesRule` (`declare(strict_types=1)` in every file), `EnumBackedTypeRule` (enums must be `string`/`int`-backed), `NoCastFunctionRule` (no `intval`/`strval`/… — use explicit casts), `NoCastToArrayRule` (no `(array)`), `NoCastToObjectRule` (no `(object)`), `NoNonCanonicalCastRule` (use canonical cast spelling), `NoIsNullRule` (use `=== null`), `NoIssetRule` (use explicit null comparisons), `NoEmptyRule` (use explicit comparisons)
+   - *Control flow*: `NoSwitchRule` (use `match`), `NoElseRule` / `NoElseIfRule` (use early returns), `NoGotoRule`
+   - *Forbidden constructs & functions*: `NoCompactRule`, `NoExtractRule`, `NoEvalRule`, `NoUnserializeRule` (use `json_decode`), `NoCallUserFuncRule` (use first-class callables), `NoFuncGetArgsRule` (use variadics), `NoArrayPushRule` (use `$a[] =`), `NoStringInterpolationRule` (use `sprintf`), `NoLegacyRandRule` (use `random_int`/`random_bytes`), `NoSleepRule`, `NoMagicMethodRule` (`__get`/`__set`/`__call`/…), `NoGlobalKeywordRule` (inject dependencies), `NoStaticPropertyRule`, `NoSuperglobalRule` (`$_GET`/`$_POST`/…), `NoSetAccessibleRule` (no-op since PHP 8.1)
+   - *Output & debug*: `NoEchoRule`, `NoPrintRule`, `NoDebugStatementRule` (`var_dump`/`print_r`/`dd`/`dump`), `NoDieRule` (`die`/`exit` — throw instead)
+   - *Error handling*: `NoEmptyCatchRule`, `NoErrorSuppressionRule` (`@`), `NoTriggerErrorRule` (throw instead)
+   - *Deprecated / legacy APIs*: `NoMysqliExecuteRule` (use `mysqli_stmt_execute`), `NoSocketSetTimeoutRule` (use `stream_set_timeout`), `NoParseUrlRule` (use `Uri\Rfc3986Uri`), `NoHttpResponseHeaderRule` (use an HTTP client), `NoUtf8EncodeDecodeRule` (use `mb_convert_encoding`), `NoNoopResourceCloseRule`
+   - *Shell / IO*: `NoShellExecutionRule` (backticks, `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen` — use the Process component)
+   - *Naming & shape*: `NoAbstractPrefixRule` (no `Abstract` prefix), `NoInterfaceSuffixRule` (no `Interface` suffix), `NoAnonymousClassRule` (use a named class)
+   - *Suppression bans*: `NoPhpcsSuppressionRule`, `NoPsalmSuppressionRule` (`@psalm-suppress`), `NoInfectionSuppressionRule` (`@infection-ignore`)
+3. **Auto-registered forbidden-attribute rules** — Registered in `extension.neon` `services:` as four `ForbiddenAttributeRule` instances banning PHPUnit escape hatches in tests: `AllowMockObjectsWithoutExpectations`, `IgnoreDeprecations`, `WithoutErrorHandler`, `DoesNotPerformAssertions`.
+4. **Bundled upstream extensions** — `extension.neon` sets `level: max` and `includes:` the upstream PHPStan extensions: `phpstan-deprecation-rules`, `phpstan-doctrine`, `phpstan-phpunit` (extension + rules), `phpstan-strict-rules`, and `phpstan-webmozart-assert`.
 
 ### Testing
 
