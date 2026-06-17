@@ -1,5 +1,11 @@
 parameters:
     level: max
+    type_coverage:
+        constant: 100
+        declare: 100
+        param: 100
+        property: 100
+        return: 100
 
 includes:
     - %rootDir%/../phpstan-deprecation-rules/rules.neon
@@ -8,6 +14,7 @@ includes:
     - %rootDir%/../phpstan-phpunit/rules.neon
     - %rootDir%/../phpstan-strict-rules/rules.neon
     - %rootDir%/../phpstan-webmozart-assert/extension.neon
+    - %rootDir%/../../tomasvotruba/type-coverage/config/extension.neon
 
 services:
     -
