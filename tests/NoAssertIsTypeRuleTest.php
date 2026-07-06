@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bluenostrum\PhpStan\Tests\Rule;
+
+use Bluenostrum\PhpStan\Rule\NoAssertIsTypeRule;
+use Override;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+/** @extends RuleTestCase<NoAssertIsTypeRule> */
+final class NoAssertIsTypeRuleTest extends RuleTestCase
+{
+    private bool $withExcludePatterns = false;
+
+    #[Override]
+    protected function getRule(): Rule
+    {
+        return new NoAssertIsTypeRule(
+            patterns: ['/Repository$/'],
+            excludePatterns: $this->withExcludePatterns
+                ? ['/\\\\ExcludedRepository$/']
+                : [],
+        );
+    }
+
+    public function testRule(): void
+    {
+        $message = 'Use Webmozart Assert:: (e.g. Assert::numeric/string/integer)'
+            . ' instead of assert(is_*()) on mixed-typed values'
+            . ' — assert() may be disabled in production.';
+
+        $this->analyse(
+            [__DIR__ . '/../data/Assert/NoAssertIsTypeFixture.php'],
+            [
+                [$message, 22],
+                [$message, 54],
+            ],
+        );
+    }
+
+    public function testExcludePatternSkipsMatchingClass(): void
+    {
+        $this->withExcludePatterns = true;
+
+        $this->analyse(
+            [__DIR__ . '/../data/Assert/ExcludedIsTypeRepositoryFixture.php'],
+            [],
+        );
+    }
+}

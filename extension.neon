@@ -54,6 +54,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoAbstractPrefixRule
     - Bluenostrum\PhpStan\Rule\NoAnonymousClassRule
     - Bluenostrum\PhpStan\Rule\NoArrayPushRule
+    - Bluenostrum\PhpStan\Rule\NoAssertInstanceofNarrowingRule
     - Bluenostrum\PhpStan\Rule\NoCallUserFuncRule
     - Bluenostrum\PhpStan\Rule\NoCastFunctionRule
     - Bluenostrum\PhpStan\Rule\NoCastToArrayRule

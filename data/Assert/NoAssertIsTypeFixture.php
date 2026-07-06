@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bluenostrum\PhpStan\Tests\Rule\Data\Assert;
+
+use Webmozart\Assert\Assert;
+
+use function assert;
+use function is_int;
+use function is_numeric;
+use function is_string;
+use function var_dump;
+
+// (a) POSITIVE: inside a matched class, assert(is_numeric($x)) where $x is mixed — flagged
+class FooRepository
+{
+    public function findCount(): int
+    {
+        /** @var mixed $result */
+        $result = null;
+        assert(is_numeric($result)); // error on this line
+
+        return (int) $result;
+    }
+
+    // (b) NEGATIVE: Webmozart Assert::numeric in a matched class — NOT flagged
+    public function findCountSafe(): int
+    {
+        /** @var mixed $result */
+        $result = null;
+        Assert::numeric($result); // no error
+
+        return (int) $result;
+    }
+
+    // (c) NEGATIVE: assert(is_string($x)) where $x is string, not mixed — NOT flagged
+    public function findName(): string
+    {
+        $name = 'hello';
+        assert(is_string($name)); // no error — $name is string, not mixed
+
+        return $name;
+    }
+}
+
+// (d) POSITIVE: second matched class, assert(is_int($x)) where $x is mixed — flagged
+class BarRepository
+{
+    public function findId(): int
+    {
+        /** @var mixed $value */
+        $value = null;
+        assert(is_int($value)); // error on this line
+
+        return (int) $value;
+    }
+}
+
+// (e) NEGATIVE: non-assert call wrapping a target function on mixed — NOT flagged
+// Kills the ReturnRemoval mutant on the `!== 'assert'` guard.
+class WrappedCallRepository
+{
+    public function processResult(): bool
+    {
+        /** @var mixed $result */
+        $result = null;
+        var_dump(is_numeric($result)); // no error — outer call is var_dump, not assert
+
+        return true;
+    }
+}
+
+// (f) NEGATIVE: assert(is_string($x)) in a class outside the configured patterns — NOT flagged
+class SomeService
+{
+    public function process(): string
+    {
+        /** @var mixed $data */
+        $data = null;
+        assert(is_string($data)); // no error — class not matched by patterns
+
+        return (string) $data;
+    }
+}

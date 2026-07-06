@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bluenostrum\PhpStan\Rule;
+
+use Override;
+use PhpParser\Node;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\Instanceof_;
+use PhpParser\Node\Name;
+use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ReflectionProvider;
+use PHPStan\Rules\IdentifierRuleError;
+use PHPStan\Rules\Rule;
+use PHPStan\Rules\RuleErrorBuilder;
+
+use function count;
+
+/** @implements Rule<FuncCall> */
+final readonly class NoAssertInstanceofNarrowingRule implements Rule
+{
+    public function __construct(
+        private ReflectionProvider $reflectionProvider,
+    ) {
+    }
+
+    #[Override]
+    public function getNodeType(): string
+    {
+        return FuncCall::class;
+    }
+
+    private function isProperAncestor(string $ancestorClass, string $childClass): bool
+    {
+        if (! $this->reflectionProvider->hasClass($childClass)) {
+            return false;
+        }
+
+        if (! $this->reflectionProvider->hasClass($ancestorClass)) {
+            return false;
+        }
+
+        $classReflection    = $this->reflectionProvider->getClass($childClass);
+        $ancestorReflection = $this->reflectionProvider->getClass($ancestorClass);
+
+        return $classReflection->isSubclassOfClass($ancestorReflection);
+    }
+
+    /**
+     * @param FuncCall $node
+     *
+     * @return list<IdentifierRuleError>
+     */
+    #[Override]
+    public function processNode(Node $node, Scope $scope): array
+    {
+        if (! $node->name instanceof Name) {
+            return [];
+        }
+
+        if ($node->name->toLowerString() !== 'assert') {
+            return [];
+        }
+
+        $args = $node->getArgs();
+        if (count($args) === 0) {
+            return [];
+        }
+
+        $firstArg = $args[0]->value;
+        if (! $firstArg instanceof Instanceof_) {
+            return [];
+        }
+
+        if (! $firstArg->class instanceof Name) {
+            return [];
+        }
+
+        $targetClassName = $scope->resolveName($firstArg->class);
+
+        $exprType         = $scope->getType($firstArg->expr);
+        $objectClassNames = $exprType->getObjectClassNames();
+
+        foreach ($objectClassNames as $objectClassName) {
+            if ($this->isProperAncestor($objectClassName, $targetClassName)) {
+                return [
+                    RuleErrorBuilder::message(
+                        'Do not use assert() to narrow a polymorphic value'
+                        . ' to a concrete subtype; use Assert::isInstanceOf()'
+                        . ' instead — assert() may be disabled in production.',
+                    )->identifier('bluenostrum.assert.instanceofNarrowing')->build(),
+                ];
+            }
+        }
+
+        return [];
+    }
+}
