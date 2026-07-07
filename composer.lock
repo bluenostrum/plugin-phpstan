@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0feef1c5ffb436a30e00f08e3fada97a",
+    "content-hash": "0bc9d5e8e0c5d54c0a5f688ea114be29",
     "packages": [
         {
             "name": "phar-io/version",
