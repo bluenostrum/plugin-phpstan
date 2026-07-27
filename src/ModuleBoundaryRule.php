@@ -16,10 +16,6 @@ use function array_key_exists;
 use function implode;
 use function in_array;
 use function sprintf;
-use function str_starts_with;
-use function strlen;
-use function strpos;
-use function substr;
 
 /**
  * Enforces a module dependency graph within a modular monolith.
@@ -42,16 +38,19 @@ use function substr;
  */
 final readonly class ModuleBoundaryRule implements Rule
 {
+    private ModuleResolver $moduleResolver;
+
     /**
      * @param non-empty-string                                $rootNamespace       e.g. 'App'
      * @param array<non-empty-string, list<non-empty-string>> $allowedDependencies module => allowed modules
      * @param array<non-empty-string, list<non-empty-string>> $exemptImports       module => known-debt FQCNs
      */
     public function __construct(
-        private string $rootNamespace,
+        string $rootNamespace,
         private array $allowedDependencies,
         private array $exemptImports = [],
     ) {
+        $this->moduleResolver = new ModuleResolver(rootNamespace: $rootNamespace);
     }
 
     #[Override]
@@ -74,7 +73,7 @@ final readonly class ModuleBoundaryRule implements Rule
             return [];
         }
 
-        $currentModule = $this->moduleOf($currentNamespace);
+        $currentModule = $this->moduleResolver->moduleOf($currentNamespace);
 
         if ($currentModule === null) {
             return [];
@@ -86,7 +85,7 @@ final readonly class ModuleBoundaryRule implements Rule
 
         $importedClass = $node->name->toString();
 
-        $importedModule = $this->moduleOf($importedClass);
+        $importedModule = $this->moduleResolver->moduleOf($importedClass);
 
         if ($importedModule === null) {
             return [];
@@ -129,24 +128,5 @@ final readonly class ModuleBoundaryRule implements Rule
         }
 
         return implode(', ', $allowedModules);
-    }
-
-    private function moduleOf(string $className): string|null
-    {
-        $prefix = $this->rootNamespace . '\\';
-
-        if (! str_starts_with($className, $prefix)) {
-            return null;
-        }
-
-        $remainder = substr($className, strlen($prefix));
-
-        $separatorPosition = strpos($remainder, '\\');
-
-        if ($separatorPosition === false) {
-            return null;
-        }
-
-        return substr($remainder, 0, $separatorPosition);
     }
 }

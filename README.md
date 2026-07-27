@@ -103,6 +103,13 @@ These rules are registered by `extension.neon` and apply to any project using th
 |------|-----------------|
 | `NoInheritedAssertCallRule` | Requires `PHPUnit\Framework\Assert::assertX()` — forbids calling assertions inherited from `Assert` via `$this->`, `self::`, `static::`, or `parent::`; assert-prefixed helpers declared elsewhere are unaffected |
 
+### Architecture boundaries (not auto-registered — wire with your own matrix)
+
+| Rule | What it enforces |
+|------|-----------------|
+| `ModuleBoundaryRule` | A module dependency graph within a modular monolith: a module (first namespace segment under the configured root) may import another governed module only along an explicitly allowed edge |
+| `VendorBoundaryRule` | Which vendor namespaces each module may import: prefixes match whole segments, dev namespaces (default segment `Tests`) additionally get the dev allowlists, known debt is exempted per FQCN |
+
 ### DI discipline
 
 | Rule | What it enforces |
