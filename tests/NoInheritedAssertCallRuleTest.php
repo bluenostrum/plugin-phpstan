@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bluenostrum\PhpStan\Tests\Rule;
+
+use Bluenostrum\PhpStan\Rule\NoInheritedAssertCallRule;
+use Override;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Assert;
+
+use function sprintf;
+
+/** @extends RuleTestCase<NoInheritedAssertCallRule> */
+final class NoInheritedAssertCallRuleTest extends RuleTestCase
+{
+    #[Override]
+    protected function getRule(): Rule
+    {
+        return new NoInheritedAssertCallRule(
+            reflectionProvider: $this->createReflectionProvider(),
+        );
+    }
+
+    public function testRule(): void
+    {
+        $this->analyse(
+            [__DIR__ . '/../data/Assert/NoInheritedAssertCallFixture.php'],
+            [
+                [$this->expectedMessage('assertSame'), 18],
+                [$this->expectedMessage('assertTrue'), 23],
+                [$this->expectedMessage('assertNotNull'), 28],
+                [$this->expectedMessage('assertFalse'), 33],
+                [$this->expectedMessage('assertInstanceOf'), 38],
+            ],
+        );
+    }
+
+    private function expectedMessage(string $methodName): string
+    {
+        return sprintf(
+            'Use ' . Assert::class . '::%1$s()'
+            . ' — never call %1$s() via $this->, self::, static::, or parent::.',
+            $methodName,
+        );
+    }
+}

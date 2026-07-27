@@ -97,6 +97,12 @@ These rules are registered by `extension.neon` and apply to any project using th
 | `NoPhpcsSuppressionRule` | Forbids `phpcs:ignore`, `phpcs:disable`, `@phpcsSuppress` |
 | `NoPsalmSuppressionRule` | Forbids `@psalm-suppress` annotations |
 
+### Test discipline
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoInheritedAssertCallRule` | Requires `PHPUnit\Framework\Assert::assertX()` — forbids calling assertions inherited from `Assert` via `$this->`, `self::`, `static::`, or `parent::`; assert-prefixed helpers declared elsewhere are unaffected |
+
 ### DI discipline
 
 | Rule | What it enforces |

@@ -75,6 +75,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoGotoRule
     - Bluenostrum\PhpStan\Rule\NoHttpResponseHeaderRule
     - Bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule
+    - Bluenostrum\PhpStan\Rule\NoInheritedAssertCallRule
     - Bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule
     - Bluenostrum\PhpStan\Rule\NoIsNullRule
     - Bluenostrum\PhpStan\Rule\NoIssetRule
