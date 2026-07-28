@@ -33,6 +33,7 @@ This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing cust
    - `ProtectedPropertyRule(identifier)` — requires properties to be `protected`
    - `ForbiddenSuffixRule(forbiddenSuffixes, identifier)` — bans the given class-name suffixes
    - `ForbiddenAttributeRule(attributeClass, identifier, message)` — bans a specific attribute (also used auto-registered — see category 3)
+   - `RequiredAttributeRule(attributeClass, identifier, message, excludePatterns)` — requires concrete classes to declare a specific attribute (interfaces, traits, abstract classes and excluded namespaces are exempt); compose with `InterfaceConstraintRule` to scope it to an interface's implementors
    - `CompositeRule(rules)` — runs several class rules as one
    - `InterfaceConstraintRule(innerRule, requiredInterface)` — applies `innerRule` only to classes implementing `requiredInterface`. This is the composition primitive: bind a generic building block to your own framework interface here rather than shipping a framework-coupled rule, which keeps this package free of any runtime bluenostrum/framework dependency.
    - `ModuleBoundaryRule(rootNamespace, allowedDependencies, exemptImports)` — enforces a module dependency graph within a modular monolith (module = first segment under the root namespace); consumers wire it with their own matrix, and may register several instances at different roots (e.g. one for the package root and one scoped to a sub-tree)
