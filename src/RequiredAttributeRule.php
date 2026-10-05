@@ -8,9 +8,11 @@ use Override;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use PHPStan\Type\ObjectType;
 
 use function preg_match;
 
@@ -21,6 +23,12 @@ use function preg_match;
  * targets instantiable classes only. Namespaces matching an exclude
  * pattern are exempt (e.g. test fixtures). The attribute must be declared
  * on the class itself; PHP attributes are not inherited.
+ *
+ * Attribute names are compared by their canonical class names, resolved
+ * through PHPStan's reflection: PHP class names are case-insensitive, so a
+ * miscased reference to the required attribute (`#[POLICYATTRIBUTE]`)
+ * satisfies the requirement. A reference to a class PHPStan cannot
+ * resolve is compared as written.
  *
  * Building block — compose with {@see InterfaceConstraintRule} to scope
  * the requirement to implementors of a specific interface.
@@ -71,8 +79,10 @@ final readonly class RequiredAttributeRule implements Rule
             }
         }
 
+        $requiredAttributeClass = $this->canonicalClassName($this->attributeClass);
+
         foreach ($classReflection->getNativeReflection()->getAttributes() as $attribute) {
-            if ($attribute->getName() === $this->attributeClass) {
+            if ($this->canonicalClassName($attribute->getName()) === $requiredAttributeClass) {
                 return [];
             }
         }
@@ -82,5 +92,16 @@ final readonly class RequiredAttributeRule implements Rule
                 ->identifier($this->identifier)
                 ->build(),
         ];
+    }
+
+    private function canonicalClassName(string $className): string
+    {
+        $classReflection = new ObjectType($className)->getClassReflection();
+
+        if (! $classReflection instanceof ClassReflection) {
+            return $className;
+        }
+
+        return $classReflection->getName();
     }
 }

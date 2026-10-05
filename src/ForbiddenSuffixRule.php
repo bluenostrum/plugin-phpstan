@@ -14,15 +14,38 @@ use PHPStan\Rules\RuleErrorBuilder;
 
 use function sprintf;
 use function str_ends_with;
+use function strtolower;
 
-/** @implements Rule<InClassNode> */
+/**
+ * Bans the given class-name suffixes.
+ *
+ * PHP class names are case-insensitive, so the comparison is too: a
+ * miscased suffix (`CreateUserHANDLER`) is reported just like the
+ * canonical spelling. The configured suffixes are lowered once at
+ * construction, so a miscased configuration entry matches as well.
+ *
+ * @implements Rule<InClassNode>
+ */
 final readonly class ForbiddenSuffixRule implements Rule
 {
+    /** @var list<array{lowered: string, original: non-empty-string}> */
+    private array $forbiddenSuffixes;
+
     /** @param list<non-empty-string> $forbiddenSuffixes */
     public function __construct(
-        private array $forbiddenSuffixes,
+        array $forbiddenSuffixes,
         private string $identifier,
     ) {
+        $normalisedSuffixes = [];
+
+        foreach ($forbiddenSuffixes as $forbiddenSuffix) {
+            $normalisedSuffixes[] = [
+                'lowered' => strtolower($forbiddenSuffix),
+                'original' => $forbiddenSuffix,
+            ];
+        }
+
+        $this->forbiddenSuffixes = $normalisedSuffixes;
     }
 
     #[Override]
@@ -47,15 +70,15 @@ final readonly class ForbiddenSuffixRule implements Rule
 
         $className = $classReflection->getDisplayName();
 
-        $shortClassName = $classReflection->getNativeReflection()->getShortName();
+        $loweredShortClassName = strtolower($classReflection->getNativeReflection()->getShortName());
 
         foreach ($this->forbiddenSuffixes as $forbiddenSuffix) {
-            if (str_ends_with($shortClassName, $forbiddenSuffix)) {
+            if (str_ends_with($loweredShortClassName, $forbiddenSuffix['lowered'])) {
                 return [
                     RuleErrorBuilder::message(sprintf(
                         "Class '%s' must not end with '%s' suffix.",
                         $className,
-                        $forbiddenSuffix,
+                        $forbiddenSuffix['original'],
                     ))->identifier($this->identifier)->build(),
                 ];
             }

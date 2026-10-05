@@ -126,7 +126,8 @@ These are parameterized rules not auto-registered — they are used to compose h
 | `ReadonlyClassRule` | Class must be `readonly` |
 | `PrivatePropertyRule` | All properties must be `private` |
 | `ProtectedPropertyRule` | No `public` properties allowed |
-| `ForbiddenSuffixRule` | Class name must not end with specific suffixes |
+| `ForbiddenSuffixRule` | Class name must not end with specific suffixes (compared case-insensitively, so `CreateUserHANDLER` is reported for `Handler`) |
+| `RequiredAttributeRule` | Concrete class must declare a specific attribute (matched by canonical class name via PHPStan reflection, so a miscased reference to the attribute satisfies it) |
 | `InterfaceConstraintRule` | Applies a rule only to classes implementing a specific interface |
 | `CompositeRule` | Combines multiple rules into one |
 

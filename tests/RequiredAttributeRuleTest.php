@@ -40,6 +40,19 @@ final class RequiredAttributeRuleTest extends RuleTestCase
         );
     }
 
+    public function testMiscasedAttributeReferencesResolveToTheirCanonicalClass(): void
+    {
+        // A miscased reference to the required attribute satisfies it; a
+        // miscased or unresolvable reference to anything else does not.
+        $this->analyse(
+            [__DIR__ . '/../data/RequiredAttribute/MiscasedAttributeFixture.php'],
+            [
+                [self::MESSAGE, 20],
+                [self::MESSAGE, 26],
+            ],
+        );
+    }
+
     public function testExcludedNamespacesAreExempt(): void
     {
         $this->analyse(
