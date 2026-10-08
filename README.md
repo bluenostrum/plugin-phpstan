@@ -102,6 +102,7 @@ These rules are registered by `extension.neon` and apply to any project using th
 | Rule | What it enforces |
 |------|-----------------|
 | `NoInheritedAssertCallRule` | Requires `PHPUnit\Framework\Assert::assertX()` — forbids calling assertions inherited from `Assert` via `$this->`, `self::`, `static::`, or `parent::`; assert-prefixed helpers declared elsewhere are unaffected |
+| `RequiredTestDoxRule` | Requires `#[TestDox]` with a non-empty sentence on every test method of a `TestCase` subclass (`test`-prefixed or `#[Test]`-marked, abstract bases included); a class-level `#[TestDox]` does not count, and nothing about the wording is enforced |
 
 ### Architecture boundaries (not auto-registered — wire with your own matrix)
 

@@ -98,3 +98,4 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoTriggerErrorRule
     - Bluenostrum\PhpStan\Rule\NoUnserializeRule
     - Bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule
+    - Bluenostrum\PhpStan\Rule\RequiredTestDoxRule
