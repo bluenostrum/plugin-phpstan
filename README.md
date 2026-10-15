@@ -97,6 +97,12 @@ These rules are registered by `extension.neon` and apply to any project using th
 | `NoPhpcsSuppressionRule` | Forbids `phpcs:ignore`, `phpcs:disable`, `@phpcsSuppress` |
 | `NoPsalmSuppressionRule` | Forbids `@psalm-suppress` annotations |
 
+### Doctrine mapping
+
+| Rule | What it enforces |
+|------|-----------------|
+| `RequiredIndexNameRule` | Requires a non-empty `name` on `#[Index]` and `#[UniqueConstraint]` (named argument or positional string) — Doctrine otherwise autogenerates a hash-based `IDX_`/`UNIQ_` name that changes with the table or columns, breaks schema diffs and cannot be referenced from code |
+
 ### Test discipline
 
 | Rule | What it enforces |
