@@ -98,6 +98,8 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoTriggerErrorRule
     - Bluenostrum\PhpStan\Rule\NoUnserializeRule
     - Bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule
+    - Bluenostrum\PhpStan\Rule\NoImplicitIndexRule
+    - Bluenostrum\PhpStan\Rule\NoOwningOneToOneRule
     - Bluenostrum\PhpStan\Rule\RequiredForeignKeyIndexRule
     - Bluenostrum\PhpStan\Rule\RequiredForeignKeyNameRule
     - Bluenostrum\PhpStan\Rule\RequiredIndexNameRule

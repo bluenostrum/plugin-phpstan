@@ -14,7 +14,6 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\New_;
-use PhpParser\Node\Identifier;
 use PhpParser\NodeFinder;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\ClassPropertyNode;
@@ -71,14 +70,17 @@ final readonly class RequiredForeignKeyNameRule implements Rule
         'inverseForeignKeyName' => 'inverseJoinColumns',
     ];
 
+    private AttributeReader $attributeReader;
+
     private NonBlankName $nonBlankName;
 
     private NodeFinder $nodeFinder;
 
     public function __construct()
     {
-        $this->nonBlankName = new NonBlankName();
-        $this->nodeFinder   = new NodeFinder();
+        $this->attributeReader = new AttributeReader();
+        $this->nonBlankName    = new NonBlankName();
+        $this->nodeFinder      = new NodeFinder();
     }
 
     #[Override]
@@ -95,27 +97,13 @@ final readonly class RequiredForeignKeyNameRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        $attributes = $this->attributesByClass($node, $scope);
+        $attributes = $this->attributeReader->byClass($node->getAttrGroups(), $scope);
         $property   = '$' . $node->getName();
 
         return [
             ...$this->checkJoinColumns($attributes, $property, $scope),
             ...$this->checkJoinTable($attributes, $property, $scope),
         ];
-    }
-
-    /** @return array<string, non-empty-list<Attribute>> attributes keyed by lowercased resolved class name */
-    private function attributesByClass(ClassPropertyNode $classPropertyNode, Scope $scope): array
-    {
-        $attributes = [];
-
-        foreach ($classPropertyNode->getAttrGroups() as $attributeGroup) {
-            foreach ($attributeGroup->attrs as $attribute) {
-                $attributes[strtolower($scope->resolveName($attribute->name))][] = $attribute;
-            }
-        }
-
-        return $attributes;
     }
 
     /**
@@ -225,7 +213,7 @@ final readonly class RequiredForeignKeyNameRule implements Rule
             return true;
         }
 
-        $joinColumns = $this->findNamedArgument($attribute->args, $columns);
+        $joinColumns = $this->attributeReader->named($attribute->args, $columns);
 
         if (! $joinColumns instanceof Arg) {
             return false;
@@ -257,8 +245,8 @@ final readonly class RequiredForeignKeyNameRule implements Rule
 
     private function hasMappedBy(Attribute $attribute, Scope $scope): bool
     {
-        $mappedBy = $this->findNamedArgument($attribute->args, 'mappedBy')
-            ?? $this->findPositionalArgument($attribute->args, self::MAPPED_BY_POSITION);
+        $mappedBy = $this->attributeReader->named($attribute->args, 'mappedBy')
+            ?? $this->attributeReader->positional($attribute->args, self::MAPPED_BY_POSITION);
 
         return $mappedBy instanceof Arg && ! $scope->getType($mappedBy->value)->isNull()->yes();
     }
@@ -266,29 +254,9 @@ final readonly class RequiredForeignKeyNameRule implements Rule
     /** @param array<Node> $args */
     private function hasNonBlankName(array $args, string $name, Scope $scope): bool
     {
-        $argument = $this->findNamedArgument($args, $name);
+        $argument = $this->attributeReader->named($args, $name);
 
         return $argument instanceof Arg && $this->nonBlankName->isSatisfiedBy($scope->getType($argument->value));
-    }
-
-    /** @param array<Node> $args */
-    private function findNamedArgument(array $args, string $name): Arg|null
-    {
-        foreach ($args as $arg) {
-            if ($arg instanceof Arg && $arg->name instanceof Identifier && $arg->name->toString() === $name) {
-                return $arg;
-            }
-        }
-
-        return null;
-    }
-
-    /** @param list<Arg> $args */
-    private function findPositionalArgument(array $args, int $position): Arg|null
-    {
-        $arg = $args[$position] ?? null;
-
-        return $arg instanceof Arg && ! $arg->name instanceof Identifier ? $arg : null;
     }
 
     private function error(Attribute $attribute, string $message): IdentifierRuleError
