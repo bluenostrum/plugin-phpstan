@@ -15,14 +15,10 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
-use PHPStan\Type\Constant\ConstantStringType;
-use PHPStan\Type\Type;
 
-use function array_all;
 use function array_any;
 use function sprintf;
 use function strtolower;
-use function trim;
 
 /**
  * Requires Doctrine ORM #[Index] and #[UniqueConstraint] to carry an explicit name.
@@ -49,6 +45,13 @@ final readonly class RequiredIndexNameRule implements Rule
     private const string IDENTIFIER = 'bluenostrum.doctrine.indexName';
 
     private const array ATTRIBUTES = [Index::class, UniqueConstraint::class];
+
+    private NonBlankName $nonBlankName;
+
+    public function __construct()
+    {
+        $this->nonBlankName = new NonBlankName();
+    }
 
     #[Override]
     public function getNodeType(): string
@@ -77,7 +80,7 @@ final readonly class RequiredIndexNameRule implements Rule
 
         $name = $this->findNameArgument($node, $scope);
 
-        if ($name instanceof Arg && $this->isNonBlankName($scope->getType($name->value))) {
+        if ($name instanceof Arg && $this->nonBlankName->isSatisfiedBy($scope->getType($name->value))) {
             return [];
         }
 
@@ -107,24 +110,5 @@ final readonly class RequiredIndexNameRule implements Rule
         }
 
         return null;
-    }
-
-    private function isNonBlankName(Type $type): bool
-    {
-        if ($type->isNull()->yes()) {
-            return false;
-        }
-
-        $constantStrings = $type->getConstantStrings();
-
-        if ($constantStrings === []) {
-            // Not resolvable to a literal: give the benefit of the doubt.
-            return true;
-        }
-
-        return array_all(
-            $constantStrings,
-            static fn (ConstantStringType $constantStringType): bool => trim($constantStringType->getValue()) !== '',
-        );
     }
 }

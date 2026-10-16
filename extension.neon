@@ -98,5 +98,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoTriggerErrorRule
     - Bluenostrum\PhpStan\Rule\NoUnserializeRule
     - Bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule
+    - Bluenostrum\PhpStan\Rule\RequiredForeignKeyIndexRule
+    - Bluenostrum\PhpStan\Rule\RequiredForeignKeyNameRule
     - Bluenostrum\PhpStan\Rule\RequiredIndexNameRule
     - Bluenostrum\PhpStan\Rule\RequiredTestDoxRule
