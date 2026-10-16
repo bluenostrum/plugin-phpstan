@@ -25,13 +25,21 @@ final class NoOwningOneToOneRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/Doctrine/OneToOneSides.php'], []);
     }
 
-    public function testOwningSingleColumnOneToOnesAreFlagged(): void
+    public function testOneToOnesSpannedByADeclaredUniqueConstraintPass(): void
+    {
+        $this->analyse([
+            __DIR__ . '/../data/Doctrine/CoveredOneToOne.php',
+            __DIR__ . '/../data/Doctrine/CoveredOneToOneBase.php',
+        ], []);
+    }
+
+    public function testOwningSingleColumnOneToOnesWithoutASpanningConstraintAreFlagged(): void
     {
         $this->analyse([__DIR__ . '/../data/Doctrine/OwningOneToOne.php'], [
-            [$this->message('OneToOne', '$settings'), 17],
-            [$this->message('onetoone', '$avatar'), 20],
-            [$this->message('OneToOne', '$cover'), 24],
-            [$this->message('OneToOne', '$banner'), 28],
+            [$this->message('OneToOne', '$settings', 'settings_id'), 24],
+            [$this->message('onetoone', '$avatar', 'avatar_id'), 28],
+            [$this->message('OneToOne', '$cover', 'cover_id'), 33],
+            [$this->message('OneToOne', '$banner', 'banner_id'), 38],
         ]);
     }
 
@@ -40,13 +48,15 @@ final class NoOwningOneToOneRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
     }
 
-    private function message(string $attribute, string $property): string
+    private function message(string $attribute, string $property, string $column): string
     {
         return sprintf(
-            '#[%s] on %s owns a single join column, which Doctrine backs with a UNIQ_<hash> index it names itself;'
-            . ' map it as #[ManyToOne] with a named #[UniqueConstraint] on the column instead.',
+            '#[%s] on %s owns a single join column that no declared #[UniqueConstraint] spans,'
+            . ' so Doctrine backs it with a UNIQ_<hash> index it names itself;'
+            . " declare a named #[UniqueConstraint] on '%s' alone, or map it as #[ManyToOne] under one.",
             $attribute,
             $property,
+            $column,
         );
     }
 }
