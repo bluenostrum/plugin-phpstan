@@ -78,6 +78,7 @@ These rules are registered by `extension.neon` and apply to any project using th
 | `EnumBackedTypeRule` | Requires all enums to be backed by `string` or `int` |
 | `NoMagicMethodRule` | Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset`, `__sleep`, `__wakeup` |
 | `NoStaticPropertyRule` | Forbids static properties — avoid mutable shared state |
+| `RequiredDollarEndOnlyRule` | Requires the `D` modifier on constant regexes ending in an unescaped `$` — passed to `preg_match()`/`preg_match_all()`/`preg_grep()`, to Webmozart `Assert::regex()` (and its `nullOr`/`all` variants), or declared as a `PATTERN`/`*_PATTERN` class constant. Without `D`, `$` also matches before a trailing newline, so `/^\d+$/` accepts `"123\n"`; add `D` or anchor with `\z`. Patterns with the `m` modifier are exempt |
 
 ### PHP 8.5 deprecation enforcement
 
