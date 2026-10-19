@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bluenostrum\PhpStan\Tests\Rule;
+
+use Bluenostrum\PhpStan\Rule\AttributeTargetRule;
+use Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\AccessControl;
+use Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\Authenticated;
+use Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\Message;
+use Override;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+
+use function sprintf;
+
+/** @extends RuleTestCase<AttributeTargetRule> */
+final class AttributeTargetRuleTest extends RuleTestCase
+{
+    private const string DATA_NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\\';
+
+    /** @var class-string */
+    private string $attributeClass = AccessControl::class;
+
+    #[Override]
+    protected function getRule(): Rule
+    {
+        return new AttributeTargetRule(
+            reflectionProvider: $this->createReflectionProvider(),
+            attributeClass: $this->attributeClass,
+            requiredInterface: Message::class,
+        );
+    }
+
+    public function testClassesImplementingTheInterfaceMayCarryTheAttribute(): void
+    {
+        // Direct and inherited (sub-interface) implementations both qualify;
+        // unrelated attributes and unannotated classes are ignored.
+        $this->analyse(
+            [
+                $this->fixture('AuthenticatedMessage'),
+                $this->fixture('AnonymousCommand'),
+                $this->fixture('UnrelatedService'),
+                $this->fixture('PlainService'),
+            ],
+            [],
+        );
+    }
+
+    public function testAParentTypeRestrictsEveryAttributeExtendingIt(): void
+    {
+        // A miscased reference is reported under its canonical name, and each
+        // matching attribute on a class is reported separately.
+        $this->analyse(
+            [
+                $this->fixture('AuthenticatedService'),
+                $this->fixture('MiscasedService'),
+                $this->fixture('DoublyAnnotatedService'),
+            ],
+            [
+                [$this->notImplementing('Authenticated', 'AuthenticatedService'), 7],
+                [$this->notImplementing('Anonymous', 'MiscasedService'), 7],
+                [$this->notImplementing('Authenticated', 'DoublyAnnotatedService'), 7],
+                [$this->notImplementing('Anonymous', 'DoublyAnnotatedService'), 7],
+            ],
+        );
+    }
+
+    public function testAnAttributeClassRestrictsOnlyItself(): void
+    {
+        $this->attributeClass = Authenticated::class;
+
+        $this->analyse(
+            [
+                $this->fixture('MiscasedService'),
+                $this->fixture('DoublyAnnotatedService'),
+            ],
+            [
+                [$this->notImplementing('Authenticated', 'DoublyAnnotatedService'), 7],
+            ],
+        );
+    }
+
+    public function testNonConcreteDeclarationsCarryingTheAttributeAreFlagged(): void
+    {
+        // Attributes are not inherited, so even an abstract class or interface
+        // extending the required interface is a misplaced target.
+        $this->analyse(
+            [
+                $this->fixture('AbstractMessage'),
+                $this->fixture('AuthenticatedContract'),
+                $this->fixture('AuthenticatedBehaviour'),
+            ],
+            [
+                [$this->notConcrete('AbstractMessage', 'abstract'), 7],
+                [$this->notConcrete('AuthenticatedContract', 'an interface'), 7],
+                [$this->notConcrete('AuthenticatedBehaviour', 'a trait'), 7],
+            ],
+        );
+    }
+
+    private function fixture(string $class): string
+    {
+        return __DIR__ . '/../data/AttributeTarget/' . $class . '.php';
+    }
+
+    private function notImplementing(string $attribute, string $class): string
+    {
+        return sprintf(
+            '#[%s] may only be declared on a class implementing %s; %s%s does not.',
+            $attribute,
+            Message::class,
+            self::DATA_NAMESPACE,
+            $class,
+        );
+    }
+
+    private function notConcrete(string $class, string $kind): string
+    {
+        return sprintf(
+            '#[Authenticated] may only be declared on a concrete class implementing %s; %s%s is %s.',
+            Message::class,
+            self::DATA_NAMESPACE,
+            $class,
+            $kind,
+        );
+    }
+}
