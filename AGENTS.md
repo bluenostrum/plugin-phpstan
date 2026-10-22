@@ -62,7 +62,7 @@ All rules are tested using PHPStan's `RuleTestCase`. Test data fixtures live in 
 
 ## Development Standards
 
-- PHP 8.5+ with strict types
+- PHP 8.5.12+ with strict types
 - Doctrine Coding Standard compliance
 - PHPStan level max, Psalm level 1
 - All rule methods must use `#[Override]` attribute

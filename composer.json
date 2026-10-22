@@ -10,7 +10,7 @@
         }
     ],
     "require": {
-        "php": "^8.5",
+        "php": "^8.5.12",
         "phpstan/phpstan": "^2.3",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-doctrine": "^2.0",
