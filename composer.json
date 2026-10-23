@@ -1,5 +1,5 @@
 {
-    "name": "bluenostrum/phpstan-rules",
+    "name": "bluenostrum/plugin-phpstan",
     "description": "Custom PHPStan rules for bluenostrum architecture enforcement",
     "license": "proprietary",
     "type": "phpstan-extension",

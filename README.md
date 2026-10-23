@@ -1,11 +1,11 @@
-# bluenostrum/phpstan-rules
+# bluenostrum/plugin-phpstan
 
 Custom PHPStan rules for enforcing bluenostrum architectural patterns: CQRS message immutability, handler structure, clock/UUID abstraction, transaction boundaries, and more.
 
 ## Installation
 
 ```bash
-composer require --dev bluenostrum/phpstan-rules
+composer require --dev bluenostrum/plugin-phpstan
 ```
 
 The extension is auto-registered via PHPStan's `composer.json` `extra.phpstan.includes`.

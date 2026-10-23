@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Overview
 
-This is a PHPStan extension package (`bluenostrum/phpstan-rules`) providing custom static analysis rules that enforce bluenostrum architectural patterns. It has no runtime dependency on any other bluenostrum package: interface-constrained rules are generic building blocks that consumers wire to their own interfaces (by FQCN) in their `phpstan.neon`, so the rules stay decoupled from the framework.
+This is a PHPStan extension package (`bluenostrum/plugin-phpstan`) providing custom static analysis rules that enforce bluenostrum architectural patterns. It has no runtime dependency on any other bluenostrum package: interface-constrained rules are generic building blocks that consumers wire to their own interfaces (by FQCN) in their `phpstan.neon`, so the rules stay decoupled from the framework.
 
 ## Common Development Commands
 
