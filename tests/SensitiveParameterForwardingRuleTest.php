@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\SensitiveParameterForwardingRule;
+use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\EndpointMetadata;
+use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\MessageDispatcher;
 use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\SensitiveParameterForwardingFixture;
+use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\SensitiveParameterPassedDownFixture;
 use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\Vault;
 use Override;
 use PHPStan\Rules\Rule;
@@ -19,6 +22,10 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
     private const string VAULT = Vault::class;
 
     private const string FIXTURE = SensitiveParameterForwardingFixture::class;
+
+    private const string PASSED_DOWN_FIXTURE = SensitiveParameterPassedDownFixture::class;
+
+    private const string METADATA = EndpointMetadata::class;
 
     #[Override]
     protected function getRule(): Rule
@@ -51,7 +58,42 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
                 [$this->message('password', self::FIXTURE . '::forwardsIntoInheritedBuiltInMethod()', 'password', 'PDO::connect()'), 85],
                 [$this->message('password', self::FIXTURE . '::forwardsIntoUserSubclassOfBuiltIn()', 'password', 'PDO::__construct()'), 90],
                 [$this->message('password', self::FIXTURE . '::forwardsIntoBuiltInOfAnUnloadedExtension()', 'password', 'ldap_bind()'), 105],
-                [$this->message('token', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\forwardsFromFunction()', 'secret', self::VAULT . '::store()'), 111],
+                [$this->message('secrets', self::FIXTURE . '::spreadsUnmarkedIntoSensitive()', 'secret', self::VAULT . '::store()'), 111],
+                [$this->message('token', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\forwardsFromFunction()', 'secret', self::VAULT . '::store()'), 117],
+            ],
+        );
+    }
+
+    public function testSensitiveParametersPassedIntoUnmarkedParametersAreFlagged(): void
+    {
+        // Static, method, function and constructor calls are covered, by
+        // position, by name, into a variadic and spread, where every
+        // parameter from the spread's position on is reached. Built-ins and
+        // callees declared under vendor/ pass, since the application cannot
+        // mark them, as do a derived value, a copy and a closure's own
+        // parameter.
+        $this->analyse(
+            [__DIR__ . '/../data/Sensitive/SensitiveParameterPassedDownFixture.php'],
+            [
+                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedStaticVariadic()', 'values', self::METADATA . '::describe()'), 17],
+                [$this->passedDownMessage('parameters', self::PASSED_DOWN_FIXTURE . '::passesByNameIntoUnmarked()', 'parameters', self::METADATA . '::getHydrationSource()'), 24],
+                [$this->passedDownMessage('parameters', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedConstructor()', 'defaults', self::METADATA . '::__construct()'), 29],
+                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\record()'), 34],
+                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesFromArrowFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\record()'), 39],
+                [$this->passedDownMessage('secrets', self::PASSED_DOWN_FIXTURE . '::spreadsIntoPartlyMarked()', 'label', self::VAULT . '::store()'), 45],
+            ],
+        );
+    }
+
+    public function testTheHydrationSourceLeakIsFlagged(): void
+    {
+        // A reproduction of the framework's MessageDispatcher::dispatch(),
+        // which handed its marked $parameters to an unmarked
+        // EndpointMetadata::getHydrationSource().
+        $this->analyse(
+            [__DIR__ . '/../data/Sensitive/MessageDispatcher.php'],
+            [
+                [$this->passedDownMessage('parameters', MessageDispatcher::class . '::dispatch()', 'parameters', self::METADATA . '::getHydrationSource()'), 22],
             ],
         );
     }
@@ -61,6 +103,18 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         return sprintf(
             'Parameter $%s of %s is passed to the sensitive parameter $%s of %s'
             . ' and must be marked #[\SensitiveParameter].',
+            $parameter,
+            $caller,
+            $target,
+            $callee,
+        );
+    }
+
+    private function passedDownMessage(string $parameter, string $caller, string $target, string $callee): string
+    {
+        return sprintf(
+            'Sensitive parameter $%s of %s is passed to the parameter $%s of %s,'
+            . ' which must be marked #[\SensitiveParameter].',
             $parameter,
             $caller,
             $target,

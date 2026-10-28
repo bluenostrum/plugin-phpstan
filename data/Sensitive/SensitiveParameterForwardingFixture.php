@@ -104,6 +104,12 @@ final class SensitiveParameterForwardingFixture
     {
         return ldap_bind($ldap, $dn, $password);
     }
+
+    /** @param list<string> $secrets */
+    public function spreadsUnmarkedIntoSensitive(Vault $vault, array $secrets): void
+    {
+        $vault->store(...$secrets);
+    }
 }
 
 function forwardsFromFunction(Vault $vault, string $token): void

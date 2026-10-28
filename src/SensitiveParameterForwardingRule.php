@@ -30,19 +30,25 @@ use PHPStan\Type\ClosureType;
 use function array_any;
 use function array_key_exists;
 use function array_key_last;
+use function array_slice;
 use function array_values;
 use function is_string;
 use function sprintf;
+use function str_contains;
 
 /**
  * Requires a parameter passed as is into a #[\SensitiveParameter] parameter
- * to be marked too: PHP redacts a trace argument per frame, so an unmarked
- * caller still exposes the value in every trace that runs through it.
+ * to be marked too, and a marked parameter to be passed only into marked
+ * parameters: PHP redacts a trace argument per frame, so an unmarked frame on
+ * either side still exposes the value in every trace that runs through it.
  *
  * Only a parameter variable passed directly is followed; a copy, an element
  * or a value derived from it is not. A closure's own parameters are skipped.
+ * A spread argument reaches every parameter from its position on.
  * PHPStan describes built-in callees without attributes, so their marks are
  * looked up in BuiltInSensitiveParameters by declaring function or method.
+ * A marked parameter passed into a built-in or a callee declared under vendor/
+ * is not reported, since the application cannot mark those parameters.
  *
  * @implements Rule<CallLike>
  */
@@ -92,27 +98,51 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         foreach (array_values($node->getArgs()) as $position => $arg) {
             $callerParameter = $this->forwardedParameter($arg, $caller, $scope);
 
-            if (
-                ! $callerParameter instanceof ParameterReflection
-                || $this->sensitiveParameterMarker->isMarked($callerParameter)
-            ) {
+            if (! $callerParameter instanceof ParameterReflection) {
                 continue;
             }
 
-            $calleeParameter = $this->sensitiveTarget($callee, $arg, $position);
+            $targets = $this->targetParameters($callee, $arg, $position);
 
-            if (! $calleeParameter instanceof ParameterReflection) {
+            if (! $this->sensitiveParameterMarker->isMarked($callerParameter)) {
+                foreach ($targets as [$calleeParameter, $sensitive]) {
+                    if (! $sensitive) {
+                        continue;
+                    }
+
+                    $errors[] = RuleErrorBuilder::message(sprintf(
+                        'Parameter $%s of %s is passed to the sensitive parameter $%s of %s'
+                        . ' and must be marked #[\SensitiveParameter].',
+                        $callerParameter->getName(),
+                        $this->describe($caller),
+                        $calleeParameter->getName(),
+                        $this->describe($callee),
+                    ))->identifier(self::IDENTIFIER)->build();
+
+                    break;
+                }
+
                 continue;
             }
 
-            $errors[] = RuleErrorBuilder::message(sprintf(
-                'Parameter $%s of %s is passed to the sensitive parameter $%s of %s'
-                . ' and must be marked #[\SensitiveParameter].',
-                $callerParameter->getName(),
-                $this->describe($caller),
-                $calleeParameter->getName(),
-                $this->describe($callee),
-            ))->identifier(self::IDENTIFIER)->build();
+            if ($this->isOutOfReach($callee)) {
+                continue;
+            }
+
+            foreach ($targets as [$calleeParameter, $sensitive]) {
+                if ($sensitive) {
+                    continue;
+                }
+
+                $errors[] = RuleErrorBuilder::message(sprintf(
+                    'Sensitive parameter $%s of %s is passed to the parameter $%s of %s,'
+                    . ' which must be marked #[\SensitiveParameter].',
+                    $callerParameter->getName(),
+                    $this->describe($caller),
+                    $calleeParameter->getName(),
+                    $this->describe($callee),
+                ))->identifier(self::IDENTIFIER)->build();
+            }
         }
 
         return $errors;
@@ -217,25 +247,48 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         );
     }
 
-    /** A callee with several signatures counts as sensitive when any of them marks the parameter. */
-    private function sensitiveTarget(
+    /**
+     * The callee parameters the argument lands in, keyed by name; a callee
+     * with several signatures counts a parameter as sensitive when any of
+     * them marks it.
+     *
+     * @return array<string, array{ParameterReflection, bool}>
+     */
+    private function targetParameters(
         ExtendedMethodReflection|FunctionReflection $callee,
         Arg $arg,
         int $position,
-    ): ParameterReflection|null {
+    ): array {
+        $targets = [];
+
         foreach ($callee->getVariants() as $extendedParametersAcceptor) {
-            $parameter = $this->parameterFor($extendedParametersAcceptor->getParameters(), $arg, $position);
+            $parameters = $this->parametersFor($extendedParametersAcceptor->getParameters(), $arg, $position);
 
-            if (! $parameter instanceof ParameterReflection) {
-                continue;
-            }
+            foreach ($parameters as $parameter) {
+                $name      = $parameter->getName();
+                $sensitive = $this->isSensitive($callee, $parameter)
+                    || (array_key_exists($name, $targets) && $targets[$name][1]);
 
-            if ($this->isSensitive($callee, $parameter)) {
-                return $parameter;
+                $targets[$name] = [$parameter, $sensitive];
             }
         }
 
-        return null;
+        return $targets;
+    }
+
+    /** Built-in and vendor/ parameters cannot be marked by the application. */
+    private function isOutOfReach(ExtendedMethodReflection|FunctionReflection $callee): bool
+    {
+        if ($callee instanceof FunctionReflection) {
+            $isBuiltin = $callee->isBuiltin();
+            $fileName  = $callee->getFileName();
+        } else {
+            $declaringClass = $callee->getDeclaringClass();
+            $isBuiltin      = $declaringClass->isBuiltin();
+            $fileName       = $declaringClass->getFileName();
+        }
+
+        return $isBuiltin || ($fileName !== null && str_contains($fileName, '/vendor/'));
     }
 
     private function isSensitive(
@@ -260,30 +313,34 @@ final readonly class SensitiveParameterForwardingRule implements Rule
             );
     }
 
-    /** @param list<ParameterReflection> $parameters */
-    private function parameterFor(array $parameters, Arg $arg, int $position): ParameterReflection|null
+    /**
+     * @param list<ParameterReflection> $parameters
+     *
+     * @return list<ParameterReflection>
+     */
+    private function parametersFor(array $parameters, Arg $arg, int $position): array
     {
         if ($arg->name instanceof Identifier) {
             foreach ($parameters as $parameter) {
                 if ($parameter->getName() === $arg->name->toString()) {
-                    return $parameter;
+                    return [$parameter];
                 }
             }
 
-            return null;
+            return [];
         }
 
         if (array_key_exists($position, $parameters)) {
-            return $parameters[$position];
+            return $arg->unpack ? array_slice($parameters, $position) : [$parameters[$position]];
         }
 
         $last = array_key_last($parameters);
 
         if ($last === null || ! $parameters[$last]->isVariadic()) {
-            return null;
+            return [];
         }
 
-        return $parameters[$last];
+        return [$parameters[$last]];
     }
 
     private function describe(ExtendedMethodReflection|FunctionReflection $reflection): string
