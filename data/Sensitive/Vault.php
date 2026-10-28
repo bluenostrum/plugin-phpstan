@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive;
+
+use SensitiveParameter;
+
+final class Vault
+{
+    public function __construct(#[SensitiveParameter] string $secret)
+    {
+    }
+
+    public function store(string $label, #[SensitiveParameter] string $secret): void
+    {
+    }
+
+    public static function seal(#[SensitiveParameter] string ...$secrets): void
+    {
+    }
+}

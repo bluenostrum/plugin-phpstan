@@ -107,3 +107,5 @@ rules:
     - Bluenostrum\PhpStan\Rule\RequiredForeignKeyNameRule
     - Bluenostrum\PhpStan\Rule\RequiredIndexNameRule
     - Bluenostrum\PhpStan\Rule\RequiredTestDoxRule
+    - Bluenostrum\PhpStan\Rule\SensitiveParameterForwardingRule
+    - Bluenostrum\PhpStan\Rule\SensitiveParameterInheritanceRule
