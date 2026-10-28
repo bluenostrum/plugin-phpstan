@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule\Data\Exception;
 
+use Doctrine\ORM\EntityNotFoundException;
 use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
@@ -194,6 +195,15 @@ final class RequirePreviousExceptionPassFixture
     public function throwsOutsideACatch(): void
     {
         throw new UrlException('Invalid URL');
+    }
+
+    public function callsAVendorFactoryWithoutACauseParameter(): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw EntityNotFoundException::noIdentifierFound(self::class);
+        }
     }
 
     private function parse(): string

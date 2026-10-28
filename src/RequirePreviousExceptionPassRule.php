@@ -23,10 +23,13 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Catch_;
 use PhpParser\NodeTraverser;
 use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ExtendedMethodReflection;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use PHPStan\Type\ObjectType;
+use Throwable;
 
 use function array_any;
 use function array_map;
@@ -34,6 +37,7 @@ use function array_merge;
 use function implode;
 use function is_string;
 use function sprintf;
+use function str_contains;
 
 /**
  * Requires an exception thrown from a catch block to receive the caught
@@ -43,6 +47,9 @@ use function sprintf;
  *
  * Throws nested in the catch's statements are checked, including ternary and
  * match branches; closures, functions, classes and nested catches are not.
+ * A constructor or factory declared under vendor/ with no parameter that can
+ * take a Throwable is exempt: it cannot be given the cause, while project code
+ * can gain a parameter for it.
  *
  * @implements Rule<Catch_>
  */
@@ -73,7 +80,7 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
         $errors       = [];
 
         foreach ($this->throwsIn($node->stmts) as $throw) {
-            foreach ($this->unchainedCalls($throw->expr, $variableName) as $callLike) {
+            foreach ($this->unchainedCalls($throw->expr, $variableName, $scope) as $callLike) {
                 $errors[] = RuleErrorBuilder::message($this->message($node, $variableName, $callLike, $scope))
                     ->line($throw->getStartLine())
                     ->identifier(self::IDENTIFIER)
@@ -104,12 +111,12 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
      *
      * @return list<CallLike>
      */
-    private function unchainedCalls(Expr $expr, string|null $variableName): array
+    private function unchainedCalls(Expr $expr, string|null $variableName, Scope $scope): array
     {
         if ($expr instanceof Ternary) {
             return array_merge(
-                $this->unchainedCalls($expr->if ?? $expr->cond, $variableName),
-                $this->unchainedCalls($expr->else, $variableName),
+                $this->unchainedCalls($expr->if ?? $expr->cond, $variableName, $scope),
+                $this->unchainedCalls($expr->else, $variableName, $scope),
             );
         }
 
@@ -117,7 +124,7 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
             $calls = [];
 
             foreach ($expr->arms as $matchArm) {
-                $calls = array_merge($calls, $this->unchainedCalls($matchArm->body, $variableName));
+                $calls = array_merge($calls, $this->unchainedCalls($matchArm->body, $variableName, $scope));
             }
 
             return $calls;
@@ -131,7 +138,79 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
             return [];
         }
 
+        if ($this->isVendorCallWithoutCauseParameter($expr, $scope)) {
+            return [];
+        }
+
         return [$expr];
+    }
+
+    private function isVendorCallWithoutCauseParameter(CallLike $callLike, Scope $scope): bool
+    {
+        $callee = $this->resolveCallee($callLike, $scope);
+
+        if (! $callee instanceof ExtendedMethodReflection) {
+            return false;
+        }
+
+        $fileName = $callee->getDeclaringClass()->getFileName();
+
+        if ($fileName === null || ! str_contains($fileName, '/vendor/')) {
+            return false;
+        }
+
+        $throwable = new ObjectType(Throwable::class);
+
+        foreach ($callee->getVariants() as $variant) {
+            foreach ($variant->getParameters() as $parameter) {
+                if (! $parameter->getType()->isSuperTypeOf($throwable)->no()) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private function resolveCallee(CallLike $callLike, Scope $scope): ExtendedMethodReflection|null
+    {
+        if ($callLike instanceof New_) {
+            return $this->resolveMethod($callLike->class, '__construct', $scope);
+        }
+
+        if ($callLike instanceof StaticCall && $callLike->name instanceof Identifier) {
+            return $this->resolveMethod($callLike->class, $callLike->name->toString(), $scope);
+        }
+
+        if (
+            ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall)
+            && $callLike->name instanceof Identifier
+        ) {
+            return $scope->getMethodReflection($scope->getType($callLike->var), $callLike->name->toString());
+        }
+
+        return null;
+    }
+
+    private function resolveMethod(Node $class, string $methodName, Scope $scope): ExtendedMethodReflection|null
+    {
+        if (! $class instanceof Name) {
+            return null;
+        }
+
+        $className = $scope->resolveName($class);
+
+        if (! $this->reflectionProvider->hasClass($className)) {
+            return null;
+        }
+
+        $classReflection = $this->reflectionProvider->getClass($className);
+
+        if (! $classReflection->hasMethod($methodName)) {
+            return null;
+        }
+
+        return $classReflection->getMethod($methodName, $scope);
     }
 
     private function receives(CallLike $callLike, string $variableName): bool
