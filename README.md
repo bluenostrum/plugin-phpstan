@@ -108,6 +108,13 @@ These rules are registered by `extension.neon` and apply to any project using th
 | `RequiredForeignKeyNameRule` | Requires a non-empty `foreignKeyName` on one `#[JoinColumn]` of every owning `#[ManyToOne]`/`#[OneToOne]`, and `foreignKeyName` plus `inverseForeignKeyName` on every `#[JoinTable]` (on the attribute or on a nested `new JoinColumn(...)`); an owning association without its `#[JoinColumn]`/`#[JoinTable]` is flagged too, `mappedBy` sides are ignored — Doctrine otherwise autogenerates a hash-based `FK_` name with the same drawbacks |
 | `RequiredIndexNameRule` | Requires a non-empty `name` on `#[Index]` and `#[UniqueConstraint]` (named argument or positional string) — Doctrine otherwise autogenerates a hash-based `IDX_`/`UNIQ_` name that changes with the table or columns, breaks schema diffs and cannot be referenced from code |
 
+### Secrets
+
+| Rule | What it enforces |
+|------|-----------------|
+| `SensitiveParameterForwardingRule` | Requires `#[\SensitiveParameter]` on a parameter passed as is into a `#[\SensitiveParameter]` parameter — PHP redacts trace arguments per frame, so an unmarked caller leaks the value. Only a parameter variable passed directly is followed; closure parameters are skipped. Built-in callees are matched against what PHP core marks (e.g. `password_hash($password)`, `hash_hmac($key)`, `PDO::__construct($password)`), including inherited methods and user subclasses |
+| `SensitiveParameterInheritanceRule` | Requires a method to keep `#[\SensitiveParameter]` on every parameter its parent class or an interface marks, matched by position — PHP does not inherit the attribute. Constructors are compared with interfaces only; private parent methods are skipped |
+
 ### Test discipline
 
 | Rule | What it enforces |
