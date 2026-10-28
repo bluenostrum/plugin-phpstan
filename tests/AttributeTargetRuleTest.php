@@ -50,9 +50,12 @@ final class AttributeTargetRuleTest extends RuleTestCase
     public function testAParentTypeRestrictsEveryAttributeExtendingIt(): void
     {
         // A miscased reference is reported under its canonical name, and each
-        // matching attribute on a class is reported separately.
+        // matching attribute on a class is reported separately. The attribute
+        // file is analysed so the miscased name resolves as in a real run: the
+        // PSR-4 autoloader the test falls back to is case-sensitive.
         $this->analyse(
             [
+                $this->fixture('Anonymous'),
                 $this->fixture('AuthenticatedService'),
                 $this->fixture('MiscasedService'),
                 $this->fixture('DoublyAnnotatedService'),
@@ -72,6 +75,7 @@ final class AttributeTargetRuleTest extends RuleTestCase
 
         $this->analyse(
             [
+                $this->fixture('Anonymous'),
                 $this->fixture('MiscasedService'),
                 $this->fixture('DoublyAnnotatedService'),
             ],
