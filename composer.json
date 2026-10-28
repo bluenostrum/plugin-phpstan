@@ -28,7 +28,7 @@
         "doctrine/orm": "^3.7",
         "ergebnis/composer-normalize": "^2.52",
         "php-parallel-lint/php-parallel-lint": "^1.4",
-        "phpunit/phpunit": "^13.1",
+        "phpunit/phpunit": "^13.4.4",
         "ramsey/conventional-commits": "^1.7",
         "rector/rector": "^2.5",
         "roave/security-advisories": "dev-latest",
