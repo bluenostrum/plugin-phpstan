@@ -102,6 +102,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule
     - Bluenostrum\PhpStan\Rule\NoImplicitIndexRule
     - Bluenostrum\PhpStan\Rule\NoOwningOneToOneRule
+    - Bluenostrum\PhpStan\Rule\RequirePreviousExceptionPassRule
     - Bluenostrum\PhpStan\Rule\RequiredDollarEndOnlyRule
     - Bluenostrum\PhpStan\Rule\RequiredForeignKeyIndexRule
     - Bluenostrum\PhpStan\Rule\RequiredForeignKeyNameRule
