@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive;
 
+use LDAP\Connection as LdapConnection;
+use PDO;
+use Pdo\Mysql;
 use SensitiveParameter;
 
 final class SensitiveParameterForwardingFixture
@@ -65,6 +68,41 @@ final class SensitiveParameterForwardingFixture
     public function forwardsAsFirstClassCallable(Vault $vault): callable
     {
         return $vault->store(...);
+    }
+
+    public function forwardsIntoBuiltInByName(string $data, string $key): string
+    {
+        return hash_hmac(algo: 'sha256', data: $data, key: $key);
+    }
+
+    public function forwardsIntoBuiltInConstructor(string $dsn, string $user, string $password): PDO
+    {
+        return new PDO($dsn, $user, $password);
+    }
+
+    public function forwardsIntoInheritedBuiltInMethod(string $dsn, string $user, string $password): PDO
+    {
+        return Mysql::connect($dsn, $user, $password);
+    }
+
+    public function forwardsIntoUserSubclassOfBuiltIn(string $dsn, string $user, string $password): Connection
+    {
+        return new Connection($dsn, $user, $password);
+    }
+
+    public function forwardsIntoUnmarkedBuiltIn(string $data): string
+    {
+        return hash('sha256', $data);
+    }
+
+    public function forwardsMarkedIntoBuiltIn(#[SensitiveParameter] string $password, string $hash): bool
+    {
+        return password_verify($password, $hash);
+    }
+
+    public function forwardsIntoBuiltInOfAnUnloadedExtension(LdapConnection $ldap, string $dn, string $password): bool
+    {
+        return ldap_bind($ldap, $dn, $password);
     }
 }
 

@@ -41,7 +41,8 @@ use function sprintf;
  *
  * Only a parameter variable passed directly is followed; a copy, an element
  * or a value derived from it is not. A closure's own parameters are skipped.
- * Built-in callees never match: PHPStan describes them without attributes.
+ * PHPStan describes built-in callees without attributes, so their marks are
+ * looked up in BuiltInSensitiveParameters by declaring function or method.
  *
  * @implements Rule<CallLike>
  */
@@ -51,10 +52,13 @@ final readonly class SensitiveParameterForwardingRule implements Rule
 
     private SensitiveParameterMarker $sensitiveParameterMarker;
 
+    private BuiltInSensitiveParameters $builtInSensitiveParameters;
+
     public function __construct(
         private ReflectionProvider $reflectionProvider,
     ) {
-        $this->sensitiveParameterMarker = new SensitiveParameterMarker();
+        $this->sensitiveParameterMarker   = new SensitiveParameterMarker();
+        $this->builtInSensitiveParameters = new BuiltInSensitiveParameters();
     }
 
     #[Override]
@@ -226,12 +230,34 @@ final readonly class SensitiveParameterForwardingRule implements Rule
                 continue;
             }
 
-            if ($this->sensitiveParameterMarker->isMarked($parameter)) {
+            if ($this->isSensitive($callee, $parameter)) {
                 return $parameter;
             }
         }
 
         return null;
+    }
+
+    private function isSensitive(
+        ExtendedMethodReflection|FunctionReflection $callee,
+        ParameterReflection $parameter,
+    ): bool {
+        if ($this->sensitiveParameterMarker->isMarked($parameter)) {
+            return true;
+        }
+
+        if ($callee instanceof FunctionReflection) {
+            return $callee->isBuiltin()
+                && $this->builtInSensitiveParameters->isSensitive($callee->getName(), $parameter->getName());
+        }
+
+        $declaringClass = $callee->getDeclaringClass();
+
+        return $declaringClass->isBuiltin()
+            && $this->builtInSensitiveParameters->isSensitive(
+                $declaringClass->getName() . '::' . $callee->getName(),
+                $parameter->getName(),
+            );
     }
 
     /** @param list<ParameterReflection> $parameters */
