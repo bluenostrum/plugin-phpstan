@@ -19,4 +19,12 @@ final class Vault
     public static function seal(#[SensitiveParameter] string ...$secrets): void
     {
     }
+
+    public function rotate(#[SensitiveParameter] string $old, #[SensitiveParameter] string $new): void
+    {
+    }
+
+    public function annotate(#[SensitiveParameter] string $secret, string $note): void
+    {
+    }
 }

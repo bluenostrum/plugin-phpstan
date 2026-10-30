@@ -110,6 +110,29 @@ final class SensitiveParameterForwardingFixture
     {
         $vault->store(...$secrets);
     }
+
+    /** @param list<string> $secrets */
+    public function spreadsUnmarkedIntoSeveralSensitive(Vault $vault, array $secrets): void
+    {
+        $vault->rotate(...$secrets);
+    }
+
+    public function forwardsAVariableVariable(Vault $vault, string $name): void
+    {
+        $vault->store('label', $$name);
+    }
+
+    public function forwardsAShadowingClosureParameter(Vault $vault, string $password): callable
+    {
+        return static function (string $password) use ($vault): void {
+            $vault->store('label', $password);
+        };
+    }
+
+    public function forwardsUnmarkedAfterMarkedIntoBuiltIn(#[SensitiveParameter] string $data, string $key): string
+    {
+        return hash_hmac('sha256', $data, $key);
+    }
 }
 
 function forwardsFromFunction(Vault $vault, string $token): void

@@ -22,6 +22,10 @@ final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
 {
     private const string NEW_URL_EXCEPTION = 'new ' . UrlException::class . '()';
 
+    private const string URL_EXCEPTION_INVALID = UrlException::class . '::invalid()';
+
+    private const string UNDESCRIBED = 'the thrown expression';
+
     #[Override]
     protected function getRule(): Rule
     {
@@ -45,20 +49,23 @@ final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
         // Chaining by position, by name or through a factory passes, as do a
         // rethrow, another variable, a closure's throw, a nested catch that
         // chains its own exception, a throw outside any catch and a vendor
-        // factory with no parameter for the cause; a project factory without
-        // one is still flagged, since it can gain one.
+        // constructor, factory or method with no parameter for the cause; a
+        // project factory or method without one is still flagged, since it can
+        // gain one. Every branch of a ternary or match is judged on its own.
+        // A call is named in the message unless its class, method or function
+        // is dynamic.
         $this->analyse(
             [__DIR__ . '/../data/Exception/RequirePreviousExceptionPassFixture.php'],
             [
-                [$this->message('e', self::NEW_URL_EXCEPTION), 19],
-                [$this->message('e', self::NEW_URL_EXCEPTION), 28],
-                [$this->message('e', UrlException::class . '::invalid()'), 37],
-                [$this->message('e', self::NEW_URL_EXCEPTION), 46],
-                [$this->message('e', self::NEW_URL_EXCEPTION), 56],
-                [$this->message('e', self::NEW_URL_EXCEPTION), 66],
-                [$this->message('e', self::NEW_URL_EXCEPTION), 75],
-                [$this->message('e', self::NEW_URL_EXCEPTION), 87],
-                [$this->message('e', self::NEW_URL_EXCEPTION), 97],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 21],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 30],
+                [$this->message('e', self::URL_EXCEPTION_INVALID), 39],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 48],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 58],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 68],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 77],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 89],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 99],
                 [
                     sprintf(
                         'Caught %s|%s is not passed as previous to %s; capture it in a variable and pass it'
@@ -67,9 +74,23 @@ final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
                         LogicException::class,
                         self::NEW_URL_EXCEPTION,
                     ),
-                    109,
+                    111,
                 ],
-                [$this->message('inner', self::NEW_URL_EXCEPTION), 121],
+                [$this->message('inner', self::NEW_URL_EXCEPTION), 123],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 216],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 225],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 237],
+                [$this->message('e', self::URL_EXCEPTION_INVALID), 237],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 250],
+                [$this->message('e', self::URL_EXCEPTION_INVALID), 253],
+                [$this->message('e', self::NEW_URL_EXCEPTION), 262],
+                [$this->message('e', 'failure()'), 271],
+                [$this->message('e', self::UNDESCRIBED), 281],
+                [$this->message('e', 'Bluenostrum\PhpStan\Tests\Rule\Data\Exception\url_exception()'), 317],
+                [$this->message('e', 'unknown_url_exception()'), 326],
+                [$this->message('e', self::UNDESCRIBED), 336],
+                [$this->message('e', self::UNDESCRIBED), 345],
+                [$this->message('e', self::UNDESCRIBED), 354],
             ],
         );
     }

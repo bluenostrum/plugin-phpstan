@@ -37,6 +37,26 @@ final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('Every interface and parent declaring the method is searched for a mark')]
+    public function testEveryInterfaceAndParentDeclaringTheMethodIsSearchedForAMark(): void
+    {
+        // Labelled declares neither hash() nor a marked constructor, and
+        // KeyRing::verify() leaves $key unmarked where Signer::verify() marks
+        // it: the search goes on past each of them. Every unmarked parameter is
+        // reported, also after a marked one.
+        $this->analyse(
+            [__DIR__ . '/../data/Sensitive/SensitiveParameterKeyRingFixture.php'],
+            [
+                [$this->message('secret', 'SensitiveParameterKeyRingFixture', '__construct', 'KeyRing'), 11],
+                [$this->message('input', 'SensitiveParameterKeyRingFixture', 'hash', 'Hasher'), 15],
+                [$this->message('key', 'SensitiveParameterKeyRingFixture', 'verify', 'Signer'), 20],
+                [$this->message('new', 'SensitiveParameterKeyRingFixture', 'exchange', 'KeyRing'), 25],
+                [$this->message('old', 'SensitiveParameterKeyRingFixture', 'rekey', 'KeyRing'), 29],
+                [$this->message('new', 'SensitiveParameterKeyRingFixture', 'rekey', 'KeyRing'), 29],
+            ],
+        );
+    }
+
     #[TestDox('Overrides dropping an inherited mark are flagged')]
     public function testOverridesDroppingAnInheritedMarkAreFlagged(): void
     {

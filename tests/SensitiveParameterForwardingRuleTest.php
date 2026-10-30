@@ -65,8 +65,11 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
     #[TestDox('Parameters forwarded unmarked into sensitive parameters are flagged')]
     public function testParametersForwardedUnmarkedIntoSensitiveParametersAreFlagged(): void
     {
-        // A marked caller, an unmarked target, a local, a closure's own
-        // parameter and a first-class callable pass. Built-ins are matched
+        // A marked caller, an unmarked target, a local, a variable variable,
+        // a closure's own parameter, also one shadowing the method's, and a
+        // first-class callable pass. An argument reaching several sensitive
+        // parameters is reported once, and an argument after a marked one
+        // passed into a built-in is still checked. Built-ins are matched
         // by the marks php-src's stubs declare, whether or not the running
         // PHP loads the extension (ldap is not loaded here), and inherited
         // methods by their declaring class; an unmarked built-in such as
@@ -87,7 +90,9 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
                 [$this->message('password', self::FIXTURE . '::forwardsIntoUserSubclassOfBuiltIn()', 'password', 'PDO::__construct()'), 90],
                 [$this->message('password', self::FIXTURE . '::forwardsIntoBuiltInOfAnUnloadedExtension()', 'password', 'ldap_bind()'), 105],
                 [$this->message('secrets', self::FIXTURE . '::spreadsUnmarkedIntoSensitive()', 'secret', self::VAULT . '::store()'), 111],
-                [$this->message('token', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\forwardsFromFunction()', 'secret', self::VAULT . '::store()'), 117],
+                [$this->message('secrets', self::FIXTURE . '::spreadsUnmarkedIntoSeveralSensitive()', 'old', self::VAULT . '::rotate()'), 117],
+                [$this->message('key', self::FIXTURE . '::forwardsUnmarkedAfterMarkedIntoBuiltIn()', 'key', 'hash_hmac()'), 134],
+                [$this->message('token', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\forwardsFromFunction()', 'secret', self::VAULT . '::store()'), 140],
             ],
         );
     }
@@ -97,7 +102,9 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
     {
         // Static, method, function and constructor calls are covered, by
         // position, by name, into a variadic and spread, where every
-        // parameter from the spread's position on is reached. Built-ins and
+        // parameter from the spread's position on is reached, and none
+        // before it. An argument beyond the last parameter of a callee that
+        // is not variadic reaches nothing. Built-ins and
         // callees declared under vendor/ pass, since the application cannot
         // mark them, as do a derived value, a copy and a closure's own
         // parameter.
@@ -110,6 +117,7 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
                 [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\record()'), 34],
                 [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesFromArrowFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\record()'), 39],
                 [$this->passedDownMessage('secrets', self::PASSED_DOWN_FIXTURE . '::spreadsIntoPartlyMarked()', 'label', self::VAULT . '::store()'), 45],
+                [$this->passedDownMessage('secrets', self::PASSED_DOWN_FIXTURE . '::spreadsIntoMarkedThenUnmarked()', 'note', self::VAULT . '::annotate()'), 57],
             ],
         );
     }

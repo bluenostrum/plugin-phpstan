@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule\Data\Exception;
 
 use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\NoResultException;
 use InvalidArgumentException;
 use LogicException;
+use PHPStan\PhpDocParser\Ast\Type\InvalidTypeNode;
 use RuntimeException;
 
 final class RequirePreviousExceptionPassFixture
@@ -206,8 +208,165 @@ final class RequirePreviousExceptionPassFixture
         }
     }
 
+    public function dropsTheCauseInTheFirstTernaryBranch(bool $strict): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw $strict ? new UrlException('Strict') : new UrlException('Lenient', 0, $e);
+        }
+    }
+
+    public function dropsTheCauseInTheFirstMatchArm(bool $strict): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw match ($strict) {
+                true => new UrlException('Strict'),
+                false => new UrlException('Lenient', previous: $e),
+            };
+        }
+    }
+
+    public function dropsTheCauseInEveryMatchArm(bool $strict): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw match ($strict) {
+                true => new UrlException('Strict'),
+                false => UrlException::invalid(),
+            };
+        }
+    }
+
+    public function dropsTheCauseTwice(bool $strict): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            if ($strict) {
+                throw new UrlException('Strict');
+            }
+
+            throw UrlException::invalid();
+        }
+    }
+
+    public function passesAnotherVariableAsPrevious(RuntimeException $failure): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw new UrlException('Invalid URL', 0, $failure);
+        }
+    }
+
+    public function callsAProjectMethodWithoutTheCause(): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw $this->failure();
+        }
+    }
+
+    /** @param class-string<UrlException> $exceptionClass */
+    public function callsADynamicFactoryWithoutTheCause(string $exceptionClass): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw $exceptionClass::invalid();
+        }
+    }
+
+    public function callsAVendorConstructorWithoutACauseParameter(): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw new NoResultException();
+        }
+    }
+
+    public function callsAVendorMethodWithoutACauseParameter(InvalidTypeNode $invalidType): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw $invalidType->getException();
+        }
+    }
+
+    public function callsANullsafeVendorMethodWithoutACauseParameter(InvalidTypeNode $invalidType): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw $invalidType?->getException();
+        }
+    }
+
+    public function callsAFunctionWithoutTheCause(): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw url_exception();
+        }
+    }
+
+    public function callsAnUnknownFunctionWithoutTheCause(): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw unknown_url_exception();
+        }
+    }
+
+    /** @param callable(): UrlException $factory */
+    public function callsADynamicFunctionWithoutTheCause(callable $factory): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw $factory();
+        }
+    }
+
+    public function callsADynamicMethodWithoutTheCause(string $method): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw $this->$method();
+        }
+    }
+
+    public function callsADynamicStaticMethodWithoutTheCause(string $method): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw UrlException::$method();
+        }
+    }
+
+    private function failure(): UrlException
+    {
+        return new UrlException('Invalid URL');
+    }
+
     private function parse(): string
     {
         return 'parsed';
     }
+}
+
+function url_exception(): UrlException
+{
+    return new UrlException('Invalid URL');
 }

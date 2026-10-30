@@ -45,6 +45,23 @@ final class SensitiveParameterPassedDownFixture
         $vault->store(...$secrets);
     }
 
+    /** @param list<string> $secrets */
+    public function spreadsFromAMarkedPosition(Vault $vault, #[SensitiveParameter] array $secrets): void
+    {
+        $vault->store('label', ...$secrets);
+    }
+
+    /** @param list<string> $secrets */
+    public function spreadsIntoMarkedThenUnmarked(Vault $vault, #[SensitiveParameter] array $secrets): void
+    {
+        $vault->annotate(...$secrets);
+    }
+
+    public function passesBeyondTheLastParameter(#[SensitiveParameter] string $password): void
+    {
+        record('label', $password);
+    }
+
     public function passesIntoUnmarkedBuiltIn(#[SensitiveParameter] string $password): int
     {
         return strlen(hash('sha256', $password));
