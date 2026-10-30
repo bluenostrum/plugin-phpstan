@@ -9,6 +9,7 @@ use Composer\InstalledVersions;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\JoinTable;
 use Doctrine\ORM\Mapping\ManyToMany;
+use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToOne;
 use Override;
 use PHPStan\Rules\Rule;
@@ -62,6 +63,7 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
         yield 'JoinTable joinColumns' => [JoinTable::class, 'joinColumns', 2];
         yield 'JoinTable inverseJoinColumns' => [JoinTable::class, 'inverseJoinColumns', 3];
         yield 'ManyToMany mappedBy' => [ManyToMany::class, 'mappedBy', 1];
+        yield 'ManyToOne cascade, where the others take mappedBy' => [ManyToOne::class, 'cascade', 1];
         yield 'OneToOne mappedBy' => [OneToOne::class, 'mappedBy', 1];
     }
 
@@ -81,7 +83,8 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
             [$this->unnamedJoinTable('$labels', 'inverseForeignKeyName', 'inverseJoinColumns'), 48],
             [$this->unnamedJoinTable('$boxes', 'inverseForeignKeyName', 'inverseJoinColumns'), 53],
             [$this->unnamedJoinTable('$pallets', 'foreignKeyName', 'joinColumns'), 58],
-            [$this->missingJoinColumn('ManyToOne', '$warehouse'), 66],
+            [$this->missingJoinColumn('ManyToOne', '$parcel'), 65],
+            [$this->missingJoinColumn('ManyToOne', '$warehouse'), 69],
         ]);
     }
 

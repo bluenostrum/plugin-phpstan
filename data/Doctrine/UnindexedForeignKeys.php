@@ -50,6 +50,9 @@ final class UnindexedForeignKeys
     #[ORM\OneToOne(inversedBy: 'receipt')]
     public UnindexedForeignKeys|null $invoice = null;
 
+    #[ORM\ManyToOne(UnindexedForeignKeys::class, ['persist'])]
+    public UnindexedForeignKeys|null $parcel = null;
+
     public function __construct(
         #[ORM\ManyToOne]
         public UnindexedForeignKeys|null $issuer = null,

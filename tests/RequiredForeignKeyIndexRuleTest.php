@@ -109,7 +109,8 @@ final class RequiredForeignKeyIndexRuleTest extends RuleTestCase
             ],
             [$this->unindexed('ManyToOne', '$ledger', "'ledger_id'"), 45],
             [$this->unindexed('OneToOne', '$invoice', "'invoice_id'"), 50],
-            [$this->unindexed('ManyToOne', '$issuer', "'issuer_id'"), 54],
+            [$this->unindexed('ManyToOne', '$parcel', "'parcel_id'"), 53],
+            [$this->unindexed('ManyToOne', '$issuer', "'issuer_id'"), 57],
         ]);
     }
 

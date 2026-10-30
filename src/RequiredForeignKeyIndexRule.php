@@ -70,8 +70,9 @@ use function strtolower;
  * attributes.
  *
  * Attributes are read through reflection, so constants resolve. `columns`,
- * `fields` and `mappedBy` are accepted as named arguments or at their ORM 3
- * position; `name` and `unique` of #[JoinColumn] as named arguments or, for
+ * `fields` and the #[OneToOne] `mappedBy` are accepted as named arguments or at
+ * their ORM 3 position; #[ManyToOne] has no `mappedBy` and always owns its join
+ * columns. `name` and `unique` of #[JoinColumn] as named arguments or, for
  * `name`, as the first positional one. An attribute whose arguments cannot be
  * evaluated statically is ignored.
  *
@@ -279,7 +280,13 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
             foreach ($this->attributes($reflectionProperty, $associationClass) as $association) {
                 $arguments = $this->arguments($association);
 
-                if ($arguments !== null && $this->attributeReader->argumentValue($arguments, 'mappedBy', 1) === null) {
+                if (
+                    $arguments !== null
+                    && (
+                        $associationClass === ManyToOne::class
+                        || $this->attributeReader->argumentValue($arguments, 'mappedBy', 1) === null
+                    )
+                ) {
                     return $association;
                 }
             }

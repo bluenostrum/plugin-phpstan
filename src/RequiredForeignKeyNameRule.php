@@ -47,7 +47,9 @@ use function strtolower;
  * parameter lists, so a positional spelling is not a realistic form. The value
  * must resolve to constant strings none of which is blank; a value PHPStan
  * cannot resolve is accepted. `mappedBy` is recognised as the named argument or
- * as the second positional one, where both association attributes declare it.
+ * as the second positional one, where #[OneToOne] and #[ManyToMany] declare it;
+ * #[ManyToOne] has no `mappedBy`, always owns its foreign key, and takes
+ * `cascade` second.
  *
  * Attribute names are compared case-insensitively on their resolved class
  * name, so aliased imports (`#[ORM\JoinColumn]`) are matched. The comparison is
@@ -236,7 +238,7 @@ final readonly class RequiredForeignKeyNameRule implements Rule
     {
         foreach ($associationClasses as $associationClass) {
             foreach ($attributes[strtolower($associationClass)] ?? [] as $association) {
-                if (! $this->hasMappedBy($association, $scope)) {
+                if ($associationClass === ManyToOne::class || ! $this->hasMappedBy($association, $scope)) {
                     return $association;
                 }
             }

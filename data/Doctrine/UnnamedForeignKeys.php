@@ -62,6 +62,9 @@ final class UnnamedForeignKeys
     )]
     public array $pallets = [];
 
+    #[ORM\ManyToOne(UnnamedForeignKeys::class, ['persist'])]
+    public UnnamedForeignKeys|null $parcel = null;
+
     public function __construct(
         #[ORM\ManyToOne]
         public UnnamedForeignKeys|null $warehouse = null,
