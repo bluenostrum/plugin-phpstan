@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5a8e7f8f344e14342318d66335a6f16b",
+    "content-hash": "5d5a61829e0758ca3e58cfbff3475077",
     "packages": [
         {
             "name": "entropy/entropy",
@@ -1511,16 +1511,16 @@
         },
         {
             "name": "bluenostrum/plugin-captainhook",
-            "version": "1.0.2",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:bluenostrum/plugin-captainhook.git",
-                "reference": "fb57f8ae139e57f18f751d1ff705d40b7a39ba7b"
+                "reference": "573b39197b92d23385433fb1b85cf81a5a1cc974"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bluenostrum/plugin-captainhook/zipball/fb57f8ae139e57f18f751d1ff705d40b7a39ba7b",
-                "reference": "fb57f8ae139e57f18f751d1ff705d40b7a39ba7b",
+                "url": "https://api.github.com/repos/bluenostrum/plugin-captainhook/zipball/573b39197b92d23385433fb1b85cf81a5a1cc974",
+                "reference": "573b39197b92d23385433fb1b85cf81a5a1cc974",
                 "shasum": ""
             },
             "require": {
@@ -1549,7 +1549,7 @@
                         "composer phpunit"
                     ],
                     "watch": [
-                        "lib/",
+                        "src/",
                         "captainhook.json",
                         "captainhook.dev.json"
                     ]
@@ -1566,8 +1566,8 @@
             "scripts": {
                 "lint": [
                     "@putenv XDEBUG_MODE=off",
-                    "for script in bin/bluenostrum-dev bin/hook-block-self-credit lib/pipeline.sh; do bash -n \"$script\" || exit; done",
-                    "php -l lib/config.php"
+                    "for script in bin/bluenostrum-dev bin/hook-block-self-credit src/pipeline.sh; do bash -n \"$script\" || exit; done",
+                    "php -l src/config.php"
                 ],
                 "phpunit": [
                     "@putenv XDEBUG_MODE=off",
@@ -1585,23 +1585,23 @@
             ],
             "description": "Shared git hooks and check, ci, pre-commit and pre-push pipelines for bluenostrum repositories",
             "support": {
-                "source": "https://github.com/bluenostrum/plugin-captainhook/tree/1.0.2",
+                "source": "https://github.com/bluenostrum/plugin-captainhook/tree/1.1.0",
                 "issues": "https://github.com/bluenostrum/plugin-captainhook/issues"
             },
-            "time": "2026-10-30T09:54:06+00:00"
+            "time": "2026-10-30T16:21:07+00:00"
         },
         {
             "name": "bluenostrum/plugin-infection",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:bluenostrum/plugin-infection.git",
-                "reference": "ea3adbb85fb4b0b94397deeb15af214f4f4d14a1"
+                "reference": "3a14d6fd54932eb66d3acbbf3117fde973b4074c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bluenostrum/plugin-infection/zipball/ea3adbb85fb4b0b94397deeb15af214f4f4d14a1",
-                "reference": "ea3adbb85fb4b0b94397deeb15af214f4f4d14a1",
+                "url": "https://api.github.com/repos/bluenostrum/plugin-infection/zipball/3a14d6fd54932eb66d3acbbf3117fde973b4074c",
+                "reference": "3a14d6fd54932eb66d3acbbf3117fde973b4074c",
                 "shasum": ""
             },
             "require": {
@@ -1648,23 +1648,23 @@
             ],
             "description": "The bluenostrum Infection standard, shipped as the configuration every repository runs Infection with",
             "support": {
-                "source": "https://github.com/bluenostrum/plugin-infection/tree/1.0.0",
+                "source": "https://github.com/bluenostrum/plugin-infection/tree/1.1.0",
                 "issues": "https://github.com/bluenostrum/plugin-infection/issues"
             },
-            "time": "2026-10-30T14:10:54+00:00"
+            "time": "2026-10-30T15:58:00+00:00"
         },
         {
             "name": "bluenostrum/plugin-phpcs",
-            "version": "1.11.0",
+            "version": "1.12.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:bluenostrum/plugin-phpcs.git",
-                "reference": "15df8f154f801c1971143cb87ecfa0c73db1ec5f"
+                "reference": "6c6a3c226f68b128c4a4bbb381bee6a8f8d33ca9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bluenostrum/plugin-phpcs/zipball/15df8f154f801c1971143cb87ecfa0c73db1ec5f",
-                "reference": "15df8f154f801c1971143cb87ecfa0c73db1ec5f",
+                "url": "https://api.github.com/repos/bluenostrum/plugin-phpcs/zipball/6c6a3c226f68b128c4a4bbb381bee6a8f8d33ca9",
+                "reference": "6c6a3c226f68b128c4a4bbb381bee6a8f8d33ca9",
                 "shasum": ""
             },
             "require": {
@@ -1681,9 +1681,7 @@
                 "ergebnis/composer-normalize": "^2.56.0",
                 "ext-xdebug": "*",
                 "php-parallel-lint/php-parallel-lint": "^1.4",
-                "phpstan/phpstan": "^2.3.4",
                 "phpunit/phpunit": "^13.4.5",
-                "rector/rector": "^2.8.3",
                 "roave/security-advisories": "dev-latest",
                 "shipmonk/composer-dependency-analyser": "^1.8",
                 "vimeo/psalm": "^6.20.4",
@@ -1788,23 +1786,23 @@
             ],
             "description": "Custom PHP_CodeSniffer rules for bluenostrum architecture enforcement",
             "support": {
-                "source": "https://github.com/bluenostrum/plugin-phpcs/tree/1.11.0",
+                "source": "https://github.com/bluenostrum/plugin-phpcs/tree/1.12.0",
                 "issues": "https://github.com/bluenostrum/plugin-phpcs/issues"
             },
-            "time": "2026-10-30T14:31:07+00:00"
+            "time": "2026-10-30T16:01:59+00:00"
         },
         {
             "name": "bluenostrum/plugin-rector",
-            "version": "1.2.0",
+            "version": "1.2.1",
             "source": {
                 "type": "git",
                 "url": "git@github.com:bluenostrum/plugin-rector.git",
-                "reference": "9781bfddfcfb1a4f44f72be7b17122ddbe29ea54"
+                "reference": "c65b1d4626b8648fa05f9ccf3387dfa1dca8141a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bluenostrum/plugin-rector/zipball/9781bfddfcfb1a4f44f72be7b17122ddbe29ea54",
-                "reference": "9781bfddfcfb1a4f44f72be7b17122ddbe29ea54",
+                "url": "https://api.github.com/repos/bluenostrum/plugin-rector/zipball/c65b1d4626b8648fa05f9ccf3387dfa1dca8141a",
+                "reference": "c65b1d4626b8648fa05f9ccf3387dfa1dca8141a",
                 "shasum": ""
             },
             "require": {
@@ -1814,22 +1812,35 @@
             },
             "require-dev": {
                 "bluenostrum/plugin-captainhook": "^1.0.2",
-                "bluenostrum/plugin-phpcs": "^1.10",
+                "bluenostrum/plugin-infection": "^1.0",
+                "bluenostrum/plugin-phpcs": "^1.11",
                 "bluenostrum/plugin-phpstan": "^1.27",
-                "doctrine/coding-standard": "^14.0",
                 "ergebnis/composer-normalize": "^2.55",
                 "ext-xdebug": "*",
                 "php-parallel-lint/php-parallel-lint": "^1.4",
                 "phpunit/phpunit": "^13.4.4",
                 "roave/security-advisories": "dev-latest",
                 "shipmonk/composer-dependency-analyser": "^1.8",
-                "squizlabs/php_codesniffer": "^4.0",
-                "tomasvotruba/type-coverage": "^2.5",
                 "vimeo/psalm": "^6.20",
                 "webmozart/assert": "^2.5"
             },
             "type": "library",
             "extra": {
+                "bluenostrum-dev": {
+                    "ci": [
+                        "composer audit",
+                        "composer validate --strict",
+                        "composer normalize --dry-run",
+                        "composer lint",
+                        "composer deps",
+                        "composer phpcs",
+                        "composer rector",
+                        "composer phpstan",
+                        "composer psalm",
+                        "composer phpunit",
+                        "composer infection"
+                    ]
+                },
                 "captainhook": {
                     "config": "vendor/bluenostrum/plugin-captainhook/captainhook.json",
                     "force-install": true
@@ -1858,6 +1869,15 @@
                     "@putenv XDEBUG_MODE=off",
                     "rector process",
                     "@phpcbf"
+                ],
+                "infection": [
+                    "@putenv XDEBUG_MODE=coverage",
+                    "php -d memory_limit=2G -d opcache.enable_cli=1 vendor/bin/infection --configuration=vendor/bluenostrum/plugin-infection/infection.json --threads=max --show-mutations=0 --no-progress"
+                ],
+                "infection-diff": [
+                    "@putenv XDEBUG_MODE=coverage",
+                    "git add --intent-to-add --all -- src",
+                    "php -d memory_limit=2G -d opcache.enable_cli=1 vendor/bin/infection --configuration=vendor/bluenostrum/plugin-infection/infection.json --threads=max --show-mutations=0 --no-progress --git-diff-filter=AM --git-diff-base=origin/main --ignore-msi-with-no-mutations"
                 ],
                 "lint": [
                     "@putenv XDEBUG_MODE=off",
@@ -1899,10 +1919,10 @@
             ],
             "description": "Shared Rector preset and custom Rector rules for bluenostrum repositories",
             "support": {
-                "source": "https://github.com/bluenostrum/plugin-rector/tree/1.2.0",
+                "source": "https://github.com/bluenostrum/plugin-rector/tree/1.2.1",
                 "issues": "https://github.com/bluenostrum/plugin-rector/issues"
             },
-            "time": "2026-10-30T11:09:12+00:00"
+            "time": "2026-10-30T16:02:32+00:00"
         },
         {
             "name": "captainhook/captainhook",
