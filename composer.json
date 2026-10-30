@@ -22,7 +22,7 @@
     },
     "require-dev": {
         "ext-xdebug": "*",
-        "bluenostrum/plugin-captainhook": "^1.0.1",
+        "bluenostrum/plugin-captainhook": "^1.0.2",
         "doctrine/coding-standard": "^14.0",
         "doctrine/orm": "^3.7",
         "ergebnis/composer-normalize": "^2.52",
