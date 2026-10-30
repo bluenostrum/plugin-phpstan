@@ -63,7 +63,9 @@ final class NoOwningOneToOneRuleTest extends RuleTestCase
             [$this->message('OneToOne', '$settings', 'settings_id'), 24],
             [$this->message('onetoone', '$avatar', 'avatar_id'), 28],
             [$this->message('OneToOne', '$cover', 'cover_id'), 33],
-            [$this->message('OneToOne', '$banner', 'banner_id'), 38],
+            [$this->message('OneToOne', '$twin', 'twin_id'), 36],
+            [$this->message('OneToOne', '$twin', 'twin_id'), 37],
+            [$this->message('OneToOne', '$banner', 'banner_id'), 42],
         ]);
     }
 }

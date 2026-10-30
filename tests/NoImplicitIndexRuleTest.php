@@ -92,6 +92,7 @@ final class NoImplicitIndexRuleTest extends RuleTestCase
             [$this->column('Column'), 26],
             [$this->column('column'), 29],
             [$this->table('indexes'), 34],
+            [$this->table('uniqueConstraints'), 43],
         ]);
     }
 }

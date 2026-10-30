@@ -6,6 +6,7 @@ namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\RequiredForeignKeyIndexRule;
 use Bluenostrum\PhpStan\Tests\Rule\Data\Doctrine\AuditedBase;
+use Bluenostrum\PhpStan\Tests\Rule\Data\Doctrine\ReviewedBase;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -25,6 +26,41 @@ final class RequiredForeignKeyIndexRuleTest extends RuleTestCase
     protected function getRule(): Rule
     {
         return new RequiredForeignKeyIndexRule();
+    }
+
+    #[TestDox('Association inherited from another entity is checked on that entity only')]
+    public function testAssociationInheritedFromAnotherEntityIsCheckedOnThatEntityOnly(): void
+    {
+        $editor = sprintf('$editor (inherited from %s)', ReviewedBase::class);
+
+        $this->analyse([
+            __DIR__ . '/../data/Doctrine/ReviewedBase.php',
+            __DIR__ . '/../data/Doctrine/ReviewedEntity.php',
+            __DIR__ . '/../data/Doctrine/ReviewedChild.php',
+        ], [
+            [$this->unindexed('ManyToOne', $editor, "'editor_id'"), 9],
+            [$this->unindexed('ManyToOne', '$reviewer', "'reviewer_id'"), 18],
+            [$this->unindexed('ManyToOne', $editor, "'editor_id'"), 9],
+            [$this->unindexed('ManyToOne', '$approver', "'approver_id'"), 13],
+        ]);
+    }
+
+    #[TestDox('Every unindexed association is flagged among covered ones')]
+    public function testEveryUnindexedAssociationIsFlaggedAmongCoveredOnes(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Doctrine/PartlyIndexedForeignKeys.php'], [
+            [$this->unindexed('ManyToOne', '$courier', "'courier_id'"), 20],
+            [$this->unindexed('OneToOne', '$driver', "'driver_id'"), 33],
+        ]);
+    }
+
+    #[TestDox('Index declared on a mapped superclass covers the entity')]
+    public function testIndexDeclaredOnAMappedSuperclassCoversTheEntity(): void
+    {
+        $this->analyse([
+            __DIR__ . '/../data/Doctrine/ApprovedBase.php',
+            __DIR__ . '/../data/Doctrine/ApprovedEntity.php',
+        ], []);
     }
 
     #[TestDox('Indexed foreign keys pass')]

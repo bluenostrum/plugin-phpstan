@@ -16,6 +16,7 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
 #[ORM\UniqueConstraint(name: '   ', columns: ['token'])]
 #[ORM\Index(name: null, columns: ['status'])]
 #[ORM\Index(columns: ['shipped_at'], name: UnnamedIndexes::BLANK)]
+#[ORM\Index(['archived_at'])]
 final class UnnamedIndexes
 {
     public const string BLANK = '';

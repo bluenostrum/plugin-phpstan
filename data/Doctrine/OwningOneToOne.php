@@ -33,6 +33,10 @@ final class OwningOneToOne
     #[ORM\OneToOne(OwningOneToOne::class, null)]
     public OwningOneToOne|null $cover = null;
 
+    #[ORM\OneToOne]
+    #[ORM\OneToOne(inversedBy: 'twin')]
+    public OwningOneToOne|null $twin = null;
+
     public function __construct(
         // Named among other fields only.
         #[ORM\OneToOne]

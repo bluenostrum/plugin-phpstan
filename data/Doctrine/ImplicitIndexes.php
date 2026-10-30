@@ -38,3 +38,12 @@ final class ImplicitIndexesPositional
     #[ORM\Column]
     public int $id = 0;
 }
+
+#[ORM\Entity]
+#[ORM\Table(name: 'legacy_constraints', uniqueConstraints: [new ORM\UniqueConstraint(name: 'uniq_legacy_constraints_code', columns: ['code'])])]
+final class ImplicitConstraints
+{
+    #[ORM\Id]
+    #[ORM\Column]
+    public int $id = 0;
+}

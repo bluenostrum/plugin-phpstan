@@ -83,6 +83,7 @@ final class RequiredIndexNameRuleTest extends RuleTestCase
             [$this->message('UniqueConstraint'), 16],
             [$this->message('Index'), 17],
             [$this->message('Index'), 18],
+            [$this->message('Index'), 19],
         ]);
     }
 

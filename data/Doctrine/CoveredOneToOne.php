@@ -14,6 +14,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'uniq_identities_card', fields: ['card'])]
 #[ORM\UniqueConstraint('uniq_identities_licence', [self::LICENCE_COLUMN])]
 #[ORM\UniqueConstraint(name: 'uniq_identities_residence', columns: ['`residence_id`'])]
+#[ORM\UniqueConstraint(name: 'uniq_identities_permit', columns: ['"permit_ref"'])]
+#[ORM\UniqueConstraint(name: 'uniq_identities_badge', columns: ['badgeId'])]
 final class CoveredOneToOne extends CoveredOneToOneBase
 {
     private const string LICENCE_COLUMN = 'licence_id';
@@ -39,6 +41,13 @@ final class CoveredOneToOne extends CoveredOneToOneBase
     // Inherited from the mapped superclass; the join column defaults to visa_id.
     #[ORM\OneToOne]
     public CoveredOneToOne|null $visa = null;
+
+    #[ORM\OneToOne]
+    #[ORM\JoinColumn(name: 'permit_ref')]
+    public CoveredOneToOne|null $permit = null;
+
+    #[ORM\OneToOne]
+    public CoveredOneToOne|null $badge = null;
 
     public function __construct(
         // Quoted column name on the constraint, promoted property.
