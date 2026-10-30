@@ -28,9 +28,10 @@ use function rtrim;
 use function sprintf;
 use function str_contains;
 use function str_ends_with;
-use function strlen;
 use function strpbrk;
+use function strrev;
 use function strrpos;
+use function strspn;
 use function substr;
 
 /**
@@ -174,15 +175,15 @@ final readonly class RequiredDollarEndOnlyRule implements Rule
             return false;
         }
 
-        $modifiers = substr($pattern, $end + 1);
+        $delimiterAndModifiers = substr($pattern, $end);
 
-        if (strpbrk($modifiers, 'Dm') !== false) {
+        if (strpbrk($delimiterAndModifiers, 'Dm') !== false) {
             return false;
         }
 
         $body = substr($pattern, 1, $end - 1);
 
-        if (str_contains($modifiers, 'x')) {
+        if (str_contains($delimiterAndModifiers, 'x')) {
             $body = rtrim($body);
         }
 
@@ -190,8 +191,7 @@ final readonly class RequiredDollarEndOnlyRule implements Rule
             return false;
         }
 
-        $beforeDollar = substr($body, 0, -1);
-        $backslashes  = strlen($beforeDollar) - strlen(rtrim($beforeDollar, '\\'));
+        $backslashes = strspn(strrev(substr($body, 0, -1)), '\\');
 
         return $backslashes % 2 === 0;
     }

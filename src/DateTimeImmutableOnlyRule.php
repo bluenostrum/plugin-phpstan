@@ -31,6 +31,19 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
     }
 
     /** @return list<IdentifierRuleError> */
+    private function checkDeclaredMethod(
+        ClassReflection $classReflection,
+        string $declaringClass,
+        string $methodName,
+    ): array {
+        if ($declaringClass !== $classReflection->getName() || ! $classReflection->hasNativeMethod($methodName)) {
+            return [];
+        }
+
+        return $this->checkMethodTypes($classReflection->getNativeMethod($methodName), $classReflection);
+    }
+
+    /** @return list<IdentifierRuleError> */
     private function checkMethodTypes(MethodReflection $methodReflection, ClassReflection $classReflection): array
     {
         $errors = [];
@@ -57,23 +70,10 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
                 )->identifier($this->identifier)->build();
             }
 
-            // Check return type
-            $returnType    = $parametersAcceptor->getReturnType();
-            $forbiddenType = $this->findForbiddenDateTimeType($returnType);
-
-            if ($forbiddenType === null) {
-                continue;
-            }
-
-            $errors[] = RuleErrorBuilder::message(
-                sprintf(
-                    "Method '%s::%s()' return type uses '%s' but only DateTimeImmutable " .
-                    '(or classes extending it) are allowed.',
-                    $classReflection->getDisplayName(),
-                    $methodReflection->getName(),
-                    $forbiddenType,
-                ),
-            )->identifier($this->identifier)->build();
+            $errors = [
+                ...$errors,
+                ...$this->checkReturnType($parametersAcceptor->getReturnType(), $methodReflection, $classReflection),
+            ];
         }
 
         return $errors;
@@ -103,6 +103,31 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
         ];
     }
 
+    /** @return list<IdentifierRuleError> */
+    private function checkReturnType(
+        Type $returnType,
+        MethodReflection $methodReflection,
+        ClassReflection $classReflection,
+    ): array {
+        $forbiddenType = $this->findForbiddenDateTimeType($returnType);
+
+        if ($forbiddenType === null) {
+            return [];
+        }
+
+        return [
+            RuleErrorBuilder::message(
+                sprintf(
+                    "Method '%s::%s()' return type uses '%s' but only DateTimeImmutable " .
+                    '(or classes extending it) are allowed.',
+                    $classReflection->getDisplayName(),
+                    $methodReflection->getName(),
+                    $forbiddenType,
+                ),
+            )->identifier($this->identifier)->build(),
+        ];
+    }
+
     /**
      * Finds forbidden DateTime types. Returns the type name if found, null otherwise.
      */
@@ -117,11 +142,6 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
                 }
             }
 
-            return null;
-        }
-
-        // Check if it's an object type
-        if (! $type->isObject()->yes()) {
             return null;
         }
 
@@ -203,19 +223,14 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
         // Check methods using native reflection, then get PHPStan method
         $nativeMethods = $classReflection->getNativeReflection()->getMethods();
         foreach ($nativeMethods as $nativeMethod) {
-            if ($nativeMethod->getDeclaringClass()->getName() !== $className) {
-                continue;
-            }
-
-            $methodName = $nativeMethod->getName();
-
-            // Try to get the PHPStan MethodReflection
-            if (! $classReflection->hasNativeMethod($methodName)) {
-                continue;
-            }
-
-            $method = $classReflection->getNativeMethod($methodName);
-            $errors = [...$errors, ...$this->checkMethodTypes($method, $classReflection)];
+            $errors = [
+                ...$errors,
+                ...$this->checkDeclaredMethod(
+                    $classReflection,
+                    $nativeMethod->getDeclaringClass()->getName(),
+                    $nativeMethod->getName(),
+                ),
+            ];
         }
 
         return $errors;

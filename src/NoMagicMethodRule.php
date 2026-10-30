@@ -50,10 +50,6 @@ final readonly class NoMagicMethodRule implements Rule
             return [];
         }
 
-        if ($classReflection->isInterface() || $classReflection->isTrait()) {
-            return [];
-        }
-
         $classLike = $node->getOriginalNode();
 
         if (! $classLike instanceof Class_) {

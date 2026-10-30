@@ -34,10 +34,6 @@ final readonly class NoStaticPropertyRule implements Rule
     {
         $classReflection = $node->getClassReflection();
 
-        if ($classReflection->isInterface() || $classReflection->isTrait()) {
-            return [];
-        }
-
         $className = $classReflection->getDisplayName();
         $errors    = [];
 

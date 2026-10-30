@@ -38,10 +38,6 @@ final readonly class EnumBackedTypeRule implements Rule
             return [];
         }
 
-        if (! $classReflection->isEnum()) {
-            return [];
-        }
-
         $classLike = $node->getOriginalNode();
 
         if (! $classLike instanceof Enum_) {
