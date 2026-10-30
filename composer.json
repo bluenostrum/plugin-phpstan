@@ -24,7 +24,7 @@
         "ext-xdebug": "*",
         "bluenostrum/plugin-captainhook": "^1.0.2",
         "bluenostrum/plugin-phpcs": "^1.10",
-        "bluenostrum/plugin-rector": "^1.1",
+        "bluenostrum/plugin-rector": "^1.2",
         "doctrine/coding-standard": "^14.0",
         "doctrine/orm": "^3.7",
         "ergebnis/composer-normalize": "^2.52",
