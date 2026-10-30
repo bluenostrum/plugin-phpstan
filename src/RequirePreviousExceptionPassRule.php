@@ -32,8 +32,8 @@ use PHPStan\Type\ObjectType;
 use Throwable;
 
 use function array_any;
-use function array_map;
 use function array_merge;
+use function assert;
 use function implode;
 use function is_string;
 use function sprintf;
@@ -57,6 +57,8 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
 {
     private const string IDENTIFIER = 'bluenostrum.exception.unchainedCause';
 
+    private const string UNDESCRIBED = 'the thrown expression';
+
     public function __construct(
         private ReflectionProvider $reflectionProvider,
     ) {
@@ -64,33 +66,59 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
 
     private function describe(CallLike $callLike, Scope $scope): string
     {
-        if ($callLike instanceof New_ && $callLike->class instanceof Name) {
-            return sprintf('new %s()', $scope->resolveName($callLike->class));
+        if ($callLike instanceof New_ || $callLike instanceof StaticCall) {
+            return $this->describeClassCall($callLike, $scope);
         }
 
-        if (
-            $callLike instanceof StaticCall
-            && $callLike->class instanceof Name
-            && $callLike->name instanceof Identifier
-        ) {
-            return sprintf('%s::%s()', $scope->resolveName($callLike->class), $callLike->name->toString());
+        if ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall) {
+            return $this->describeMethodCall($callLike);
         }
 
-        if (
-            ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall)
-            && $callLike->name instanceof Identifier
-        ) {
+        if ($callLike instanceof FuncCall) {
+            return $this->describeFunctionCall($callLike, $scope);
+        }
+
+        return self::UNDESCRIBED;
+    }
+
+    private function describeClassCall(New_|StaticCall $callLike, Scope $scope): string
+    {
+        if (! $callLike->class instanceof Name) {
+            return self::UNDESCRIBED;
+        }
+
+        $className = $scope->resolveName($callLike->class);
+
+        if ($callLike instanceof New_) {
+            return sprintf('new %s()', $className);
+        }
+
+        if ($callLike->name instanceof Identifier) {
+            return sprintf('%s::%s()', $className, $callLike->name->toString());
+        }
+
+        return self::UNDESCRIBED;
+    }
+
+    private function describeFunctionCall(FuncCall $funcCall, Scope $scope): string
+    {
+        if (! $funcCall->name instanceof Name) {
+            return self::UNDESCRIBED;
+        }
+
+        return sprintf(
+            '%s()',
+            $this->reflectionProvider->resolveFunctionName($funcCall->name, $scope) ?? $funcCall->name->toString(),
+        );
+    }
+
+    private function describeMethodCall(MethodCall|NullsafeMethodCall $callLike): string
+    {
+        if ($callLike->name instanceof Identifier) {
             return sprintf('%s()', $callLike->name->toString());
         }
 
-        if ($callLike instanceof FuncCall && $callLike->name instanceof Name) {
-            return sprintf(
-                '%s()',
-                $this->reflectionProvider->resolveFunctionName($callLike->name, $scope) ?? $callLike->name->toString(),
-            );
-        }
-
-        return 'the thrown expression';
+        return self::UNDESCRIBED;
     }
 
     #[Override]
@@ -139,7 +167,7 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
         return sprintf(
             'Caught %s is not passed as previous to %s; capture it in a variable and pass it'
             . ' so the cause is not lost.',
-            implode('|', array_map($scope->resolveName(...), $catch->types)),
+            implode('|', $catch->types),
             $this->describe($callLike, $scope),
         );
     }
@@ -152,8 +180,10 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        $variableName = $node->var instanceof Variable && is_string($node->var->name) ? $node->var->name : null;
+        $variableName = $node->var instanceof Variable ? $node->var->name : null;
         $errors       = [];
+
+        assert($variableName === null || is_string($variableName));
 
         foreach ($this->throwsIn($node->stmts) as $throw) {
             foreach ($this->unchainedCalls($throw->expr, $variableName, $scope) as $callLike) {
@@ -185,14 +215,22 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
             return $this->resolveMethod($callLike->class, $callLike->name->toString(), $scope);
         }
 
-        if (
-            ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall)
-            && $callLike->name instanceof Identifier
-        ) {
-            return $scope->getMethodReflection($scope->getType($callLike->var), $callLike->name->toString());
+        if ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall) {
+            return $this->resolveInstanceMethod($callLike, $scope);
         }
 
         return null;
+    }
+
+    private function resolveInstanceMethod(
+        MethodCall|NullsafeMethodCall $callLike,
+        Scope $scope,
+    ): ExtendedMethodReflection|null {
+        if (! $callLike->name instanceof Identifier) {
+            return null;
+        }
+
+        return $scope->getMethodReflection($scope->getType($callLike->var), $callLike->name->toString());
     }
 
     private function resolveMethod(Node $class, string $methodName, Scope $scope): ExtendedMethodReflection|null

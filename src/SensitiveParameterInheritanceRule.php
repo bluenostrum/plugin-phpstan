@@ -14,7 +14,9 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
+use function array_filter;
 use function array_key_exists;
+use function array_map;
 use function sprintf;
 
 /**
@@ -55,21 +57,21 @@ final readonly class SensitiveParameterInheritanceRule implements Rule
             return $ancestors;
         }
 
-        foreach ($classReflection->getParents() as $parent) {
-            if (! $parent->hasNativeMethod($methodName)) {
-                continue;
-            }
+        $parentMethods = array_map(
+            static fn (ClassReflection $parent): ExtendedMethodReflection => $parent->getNativeMethod($methodName),
+            array_filter(
+                $classReflection->getParents(),
+                static fn (ClassReflection $parent): bool => $parent->hasNativeMethod($methodName),
+            ),
+        );
 
-            $parentMethod = $parent->getNativeMethod($methodName);
-
-            if ($parentMethod->isPrivate()) {
-                continue;
-            }
-
-            $ancestors[] = $parentMethod;
-        }
-
-        return $ancestors;
+        return [
+            ...$ancestors,
+            ...array_filter(
+                $parentMethods,
+                static fn (ExtendedMethodReflection $parentMethod): bool => ! $parentMethod->isPrivate(),
+            ),
+        ];
     }
 
     #[Override]
@@ -110,10 +112,6 @@ final readonly class SensitiveParameterInheritanceRule implements Rule
             $node->getClassReflection(),
             $phpMethodFromParserNodeReflection->getName(),
         );
-
-        if ($ancestors === []) {
-            return [];
-        }
 
         $paramNodes = $node->getOriginalNode()->params;
         $errors     = [];

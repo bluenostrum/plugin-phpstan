@@ -31,7 +31,8 @@ use function array_any;
 use function array_key_exists;
 use function array_key_last;
 use function array_slice;
-use function array_values;
+use function assert;
+use function is_int;
 use function is_string;
 use function sprintf;
 use function str_contains;
@@ -194,7 +195,7 @@ final readonly class SensitiveParameterForwardingRule implements Rule
     {
         $caller = $scope->getFunction();
 
-        if (! $caller instanceof PhpFunctionFromParserNodeReflection || $node->isFirstClassCallable()) {
+        if (! $caller instanceof PhpFunctionFromParserNodeReflection) {
             return [];
         }
 
@@ -206,7 +207,9 @@ final readonly class SensitiveParameterForwardingRule implements Rule
 
         $errors = [];
 
-        foreach (array_values($node->getArgs()) as $position => $arg) {
+        foreach ($node->getArgs() as $position => $arg) {
+            assert(is_int($position));
+
             $callerParameter = $this->forwardedParameter($arg, $caller, $scope);
 
             if (! $callerParameter instanceof ParameterReflection) {
@@ -318,9 +321,10 @@ final readonly class SensitiveParameterForwardingRule implements Rule
     }
 
     /**
-     * The callee parameters the argument lands in, keyed by name; a callee
-     * with several signatures counts a parameter as sensitive when any of
-     * them marks it.
+     * The callee parameters the argument lands in, keyed by name, so a callee
+     * with several signatures reports each parameter once. Only a built-in
+     * has several, and its marks are looked up by name, so every signature
+     * gives the same answer.
      *
      * @return array<string, array{ParameterReflection, bool}>
      */
@@ -335,11 +339,7 @@ final readonly class SensitiveParameterForwardingRule implements Rule
             $parameters = $this->parametersFor($extendedParametersAcceptor->getParameters(), $arg, $position);
 
             foreach ($parameters as $parameter) {
-                $name      = $parameter->getName();
-                $sensitive = $this->isSensitive($callee, $parameter)
-                    || (array_key_exists($name, $targets) && $targets[$name][1]);
-
-                $targets[$name] = [$parameter, $sensitive];
+                $targets[$parameter->getName()] = [$parameter, $this->isSensitive($callee, $parameter)];
             }
         }
 
