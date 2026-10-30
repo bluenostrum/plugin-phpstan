@@ -6,8 +6,10 @@ namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\FinalClassRule;
 use Bluenostrum\PhpStan\Rule\InterfaceConstraintRule;
+use Bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule;
 use Bluenostrum\PhpStan\Tests\Rule\Data\TestInterface;
 use Override;
+use PHPStan\Node\InClassNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -17,12 +19,16 @@ use PHPUnit\Framework\Attributes\TestDox;
 #[CoversClass(InterfaceConstraintRule::class)]
 final class InterfaceConstraintRuleTest extends RuleTestCase
 {
+    /** @var Rule<InClassNode>|null */
+    private Rule|null $innerRule = null;
+
     #[Override]
     protected function getRule(): Rule
     {
-        $finalClassRule = new FinalClassRule('test.final');
-
-        return new InterfaceConstraintRule($finalClassRule, TestInterface::class);
+        return new InterfaceConstraintRule(
+            $this->innerRule ?? new FinalClassRule('test.final'),
+            TestInterface::class,
+        );
     }
 
     #[TestDox('Applies rule to class implementing interface')]
@@ -46,6 +52,14 @@ final class InterfaceConstraintRuleTest extends RuleTestCase
     public function testIgnoresInterface(): void
     {
         $this->analyse([__DIR__ . '/../data/TestInterface.php'], []);
+    }
+
+    #[TestDox('Ignores an interface extending the required interface, even for an inner rule that checks interfaces')]
+    public function testIgnoresInterfaceExtendingRequiredInterface(): void
+    {
+        $this->innerRule = new NoInterfaceSuffixRule();
+
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/ExtendedTestInterface.php'], []);
     }
 
     #[TestDox('Ignores trait')]

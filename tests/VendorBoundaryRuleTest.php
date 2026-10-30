@@ -38,10 +38,10 @@ final class VendorBoundaryRuleTest extends RuleTestCase
                 'Billing' => ['AcmeVendor\Payments'],
                 'Ghost' => [],
             ],
-            alwaysAllowed: ['SharedVendor\Assert'],
-            alwaysAllowedInDev: ['TestVendor\TestKit'],
+            alwaysAllowed: ['SharedVendor\Assert', 'SharedVendor\Log'],
+            alwaysAllowedInDev: ['TestVendor\TestKit', 'TestVendor\Faker'],
             allowedDevVendors: [
-                'Billing' => ['AcmeVendor\Cache'],
+                'Billing' => ['AcmeVendor\Cache', 'AcmeVendor\Clock'],
             ],
             exemptImports: [
                 'Billing' => ['AcmeVendor\Legacy\OldClient'],
@@ -52,7 +52,7 @@ final class VendorBoundaryRuleTest extends RuleTestCase
     #[TestDox('Dev namespace gets dev vendors but not forbidden ones')]
     public function testDevNamespaceGetsDevVendorsButNotForbiddenOnes(): void
     {
-        $allowed = 'SharedVendor\Assert, AcmeVendor\Payments, TestVendor\TestKit, AcmeVendor\Cache';
+        $allowed = 'SharedVendor\Assert, SharedVendor\Log, AcmeVendor\Payments, TestVendor\TestKit, TestVendor\Faker, AcmeVendor\Cache, AcmeVendor\Clock';
 
         $this->analyse(
             [__DIR__ . '/../data/VendorBoundary/Billing/Tests/PaymentGatewayTest.php'],
@@ -68,7 +68,7 @@ final class VendorBoundaryRuleTest extends RuleTestCase
         $this->analyse(
             [__DIR__ . '/../data/VendorBoundary/Ghost/Service/GhostService.php'],
             [
-                [$this->forbiddenMessage('Ghost', 'AcmeVendor\Anything\Thing', 'SharedVendor\Assert'), 7],
+                [$this->forbiddenMessage('Ghost', 'AcmeVendor\Anything\Thing', 'SharedVendor\Assert, SharedVendor\Log'), 7],
             ],
         );
     }
@@ -88,7 +88,7 @@ final class VendorBoundaryRuleTest extends RuleTestCase
         // Allowed, exempt, internal and global imports stay silent; the
         // forbidden vendor, the segment-boundary near-miss and the dev-only
         // vendor are reported.
-        $allowed = 'SharedVendor\Assert, AcmeVendor\Payments';
+        $allowed = 'SharedVendor\Assert, SharedVendor\Log, AcmeVendor\Payments';
 
         $this->analyse(
             [__DIR__ . '/../data/VendorBoundary/Billing/Service/PaymentGateway.php'],

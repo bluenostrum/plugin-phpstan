@@ -43,4 +43,19 @@ final class NoPhpcsSuppressionRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
     }
+
+    #[TestDox('Reports each line holding a PHPCS suppression once, past unrelated comments')]
+    public function testReportsEverySuppressionOnce(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Suppression/MultiplePhpcsSuppressions.php'], [
+            [
+                'Suppressing PHPCS errors is not allowed.',
+                10,
+            ],
+            [
+                'Suppressing PHPCS errors is not allowed.',
+                13,
+            ],
+        ]);
+    }
 }

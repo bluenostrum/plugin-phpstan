@@ -27,6 +27,18 @@ final class NoAbstractPrefixRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/Naming/ValidAbstractClass.php'], []);
     }
 
+    #[TestDox('Allows the prefix on a concrete class')]
+    public function testAllowsPrefixOnConcreteClass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Naming/AbstractPrefixedConcreteClass.php'], []);
+    }
+
+    #[TestDox('Allows the prefix on an interface declaring methods')]
+    public function testAllowsPrefixOnInterface(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Naming/AbstractPrefixedInterface.php'], []);
+    }
+
     #[TestDox('Forbids abstract prefix')]
     public function testForbidsAbstractPrefix(): void
     {

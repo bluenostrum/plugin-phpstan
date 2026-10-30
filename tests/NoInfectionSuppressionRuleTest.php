@@ -43,4 +43,19 @@ final class NoInfectionSuppressionRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
     }
+
+    #[TestDox('Reports each line holding a Infection suppression once, past unrelated comments')]
+    public function testReportsEverySuppressionOnce(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Suppression/MultipleInfectionSuppressions.php'], [
+            [
+                'Suppressing Infection mutations with @infection-ignore is not allowed.',
+                10,
+            ],
+            [
+                'Suppressing Infection mutations with @infection-ignore is not allowed.',
+                13,
+            ],
+        ]);
+    }
 }

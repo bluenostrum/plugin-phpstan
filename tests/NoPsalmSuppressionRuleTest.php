@@ -43,4 +43,19 @@ final class NoPsalmSuppressionRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
     }
+
+    #[TestDox('Reports each line holding a psalm suppression once, past unrelated comments')]
+    public function testReportsEverySuppressionOnce(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Suppression/MultiplePsalmSuppressions.php'], [
+            [
+                'Suppressing Psalm errors with @psalm-suppress is not allowed.',
+                10,
+            ],
+            [
+                'Suppressing Psalm errors with @psalm-suppress is not allowed.',
+                13,
+            ],
+        ]);
+    }
 }

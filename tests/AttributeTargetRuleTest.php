@@ -62,6 +62,17 @@ final class AttributeTargetRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('A matching attribute declared after an unrelated one is still checked')]
+    public function testAMatchingAttributeDeclaredAfterAnUnrelatedOneIsStillChecked(): void
+    {
+        $this->analyse(
+            [$this->fixture('UnrelatedFirstService')],
+            [
+                [$this->notImplementing('Authenticated', 'UnrelatedFirstService'), 7],
+            ],
+        );
+    }
+
     #[TestDox('An attribute class restricts only itself')]
     public function testAnAttributeClassRestrictsOnlyItself(): void
     {
@@ -77,6 +88,12 @@ final class AttributeTargetRuleTest extends RuleTestCase
                 [$this->notImplementing('Authenticated', 'DoublyAnnotatedService'), 7],
             ],
         );
+    }
+
+    #[TestDox('Anonymous classes carrying the attribute are not checked')]
+    public function testAnonymousClassesCarryingTheAttributeAreNotChecked(): void
+    {
+        $this->analyse([$this->fixture('AnonymousClassFactory')], []);
     }
 
     #[TestDox('A parent type restricts every attribute extending it')]

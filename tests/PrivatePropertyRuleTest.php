@@ -33,6 +33,12 @@ final class PrivatePropertyRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
     }
 
+    #[TestDox('An interface declaring a hooked property is ignored')]
+    public function testInterfaceWithHookedPropertyIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/HookedPropertyInterface.php'], []);
+    }
+
     #[TestDox('Mixed visibility reports all non-private properties')]
     public function testMixedVisibilityReportsAllNonPrivateProperties(): void
     {
@@ -58,6 +64,17 @@ final class PrivatePropertyRuleTest extends RuleTestCase
             ],
             [
                 "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
+                7,
+            ],
+        ]);
+    }
+
+    #[TestDox('Reports own properties declared after inherited ones')]
+    public function testReportsOwnPropertiesNextToInheritedOnes(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedAndOwnPublicPropertyChild.php'], [
+            [
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\InheritedAndOwnPublicPropertyChild' property '\$ownProp' is public but must be private.",
                 7,
             ],
         ]);
