@@ -10,4 +10,4 @@ parameters:
         return: 100
 
 includes:
-    - vendor/tomasvotruba/type-coverage/config/extension.neon
+    - extension.neon

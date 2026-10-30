@@ -73,8 +73,10 @@ All rules are tested using PHPStan's `RuleTestCase`. Test data fixtures live in 
 ## Development Standards
 
 - PHP 8.5.12+ with strict types
-- Doctrine Coding Standard compliance
-- PHPStan level max, Psalm level 1
+- The `Bluenostrum` coding standard of `bluenostrum/plugin-phpcs`
+- PHPStan level max with this package's own rules: `phpstan.neon` includes `extension.neon` from source, which also brings the type-coverage extension, so a rule change is checked against this repository at once. Psalm level 1
+- Rector from the `bluenostrum/plugin-rector` preset
+- Every test method declares `#[TestDox]` with a sentence, as `RequiredTestDoxRule` demands of every consumer
 - All rule methods must use `#[Override]` attribute
 - Pattern parameters must be typed as `list<non-empty-string>`
 - All `processNode()` methods must have `@param` and `@return` PHPDoc annotations

@@ -23,6 +23,8 @@
     "require-dev": {
         "ext-xdebug": "*",
         "bluenostrum/plugin-captainhook": "^1.0.2",
+        "bluenostrum/plugin-phpcs": "^1.10",
+        "bluenostrum/plugin-rector": "^1.1",
         "doctrine/coding-standard": "^14.0",
         "doctrine/orm": "^3.7",
         "ergebnis/composer-normalize": "^2.52",
@@ -36,6 +38,16 @@
         "vimeo/psalm": "^6.19"
     },
     "repositories": [
+        {
+            "name": "plugin-rector",
+            "type": "vcs",
+            "url": "https://github.com/bluenostrum/plugin-rector"
+        },
+        {
+            "name": "plugin-phpcs",
+            "type": "vcs",
+            "url": "https://github.com/bluenostrum/plugin-phpcs"
+        },
         {
             "name": "plugin-captainhook",
             "type": "vcs",

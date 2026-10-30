@@ -2,27 +2,16 @@
 
 declare(strict_types=1);
 
-use Rector\Config\RectorConfig;
+use Bluenostrum\Rector\Preset;
 use Rector\CodingStyle\Rector\String_\UseClassKeywordForClassNameResolutionRector;
-use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 
-return RectorConfig::configure()
+return Preset::configure()
     ->withPaths([
         __DIR__ . '/src',
         __DIR__ . '/tests',
     ])
     ->withRootFiles()
-    ->withPhpSets()
-    ->withPreparedSets(
-        deadCode: true,
-        codeQuality: true,
-        codingStyle: true,
-        typeDeclarations: true,
-        privatization: true,
-    )
-    ->withRules([
-        FinalizeTestCaseClassRector::class,
-    ])
+    ->withCache(__DIR__ . '/var/rector')
     ->withSkip([
         __DIR__ . '/data/*',
         // Generated lookup keys are lowercased Class::method strings, not class references.
