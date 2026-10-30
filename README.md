@@ -10,7 +10,7 @@ composer require --dev bluenostrum/plugin-phpstan
 
 The extension is auto-registered via PHPStan's `composer.json` `extra.phpstan.includes`.
 
-`extension.neon` sets `level: max`, analyses `src/` and `tests/` (php-pds/skeleton) and keeps its
+`extension.neon` sets `level: max`, analyses `src/` and `tests/` and keeps its
 cache in `var/phpstan/`, all against the working directory, so run PHPStan from the project root.
 A project's `phpstan.neon` lists only the other paths it analyses (`bin`, `public`,
 `resources/migrations`): PHPStan appends them, and listing `src` or `tests` again analyses them
@@ -125,7 +125,7 @@ These rules are registered by `extension.neon` and apply to any project using th
 
 | Rule | What it enforces |
 |------|-----------------|
-| `NoTestImportRule` | Forbids production code (outside a `Tests` namespace segment) from `use`-importing test code (a name with a `Tests` segment, which php-pds/skeleton's `tests/` maps to) |
+| `NoTestImportRule` | Forbids production code (outside a `Tests` namespace segment) from `use`-importing test code (a name with a `Tests` segment, the namespace `tests/` maps to) |
 | `NoInheritedAssertCallRule` | Requires `PHPUnit\Framework\Assert::assertX()` — forbids calling assertions inherited from `Assert` via `$this->`, `self::`, `static::`, or `parent::`; assert-prefixed helpers declared elsewhere are unaffected |
 | `RequiredTestDoxRule` | Requires `#[TestDox]` with a non-empty sentence on every test method of a `TestCase` subclass (`test`-prefixed or `#[Test]`-marked, abstract bases included); a class-level `#[TestDox]` does not count, and nothing about the wording is enforced |
 

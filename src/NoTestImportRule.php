@@ -18,7 +18,7 @@ use function sprintf;
 
 /**
  * Production code never imports test code. Test code is any name with a
- * `Tests` namespace segment, the namespace php-pds/skeleton's tests/ maps to;
+ * `Tests` namespace segment, the namespace tests/ maps to;
  * code in such a namespace may import anything.
  *
  * The rule inspects `use` imports, which is complete when the coding standard
