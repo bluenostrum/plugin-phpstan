@@ -8,11 +8,13 @@ use Bluenostrum\PhpStan\Rule\SensitiveParameterInheritanceRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<SensitiveParameterInheritanceRule> */
+#[CoversClass(SensitiveParameterInheritanceRule::class)]
 final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
 {
     private const string NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\\';

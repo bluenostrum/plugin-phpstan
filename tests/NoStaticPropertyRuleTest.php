@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoStaticPropertyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoStaticPropertyRule> */
+#[CoversClass(NoStaticPropertyRule::class)]
 final class NoStaticPropertyRuleTest extends RuleTestCase
 {
     #[Override]

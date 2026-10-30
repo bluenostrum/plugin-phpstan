@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoArrayPushRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoArrayPushRule> */
+#[CoversClass(NoArrayPushRule::class)]
 final class NoArrayPushRuleTest extends RuleTestCase
 {
     #[Override]

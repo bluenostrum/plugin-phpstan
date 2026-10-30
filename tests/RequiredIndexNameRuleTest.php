@@ -11,6 +11,7 @@ use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use ReflectionIntersectionType;
@@ -27,6 +28,7 @@ use function in_array;
 use function sprintf;
 
 /** @extends RuleTestCase<RequiredIndexNameRule> */
+#[CoversClass(RequiredIndexNameRule::class)]
 final class RequiredIndexNameRuleTest extends RuleTestCase
 {
     private function acceptsString(ReflectionParameter $reflectionParameter): bool

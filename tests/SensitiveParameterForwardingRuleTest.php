@@ -13,11 +13,13 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\Vault;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<SensitiveParameterForwardingRule> */
+#[CoversClass(SensitiveParameterForwardingRule::class)]
 final class SensitiveParameterForwardingRuleTest extends RuleTestCase
 {
     private const string VAULT = Vault::class;

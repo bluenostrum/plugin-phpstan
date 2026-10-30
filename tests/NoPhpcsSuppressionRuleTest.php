@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoPhpcsSuppressionRule> */
+#[CoversClass(NoPhpcsSuppressionRule::class)]
 final class NoPhpcsSuppressionRuleTest extends RuleTestCase
 {
     #[Override]

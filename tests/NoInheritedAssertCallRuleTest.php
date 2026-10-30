@@ -9,11 +9,13 @@ use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<NoInheritedAssertCallRule> */
+#[CoversClass(NoInheritedAssertCallRule::class)]
 final class NoInheritedAssertCallRuleTest extends RuleTestCase
 {
     private function expectedMessage(string $methodName): string

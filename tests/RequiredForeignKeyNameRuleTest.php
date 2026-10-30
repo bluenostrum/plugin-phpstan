@@ -14,6 +14,7 @@ use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use ReflectionMethod;
@@ -22,6 +23,7 @@ use function sprintf;
 use function version_compare;
 
 /** @extends RuleTestCase<RequiredForeignKeyNameRule> */
+#[CoversClass(RequiredForeignKeyNameRule::class)]
 final class RequiredForeignKeyNameRuleTest extends RuleTestCase
 {
     private const string REASON = ' Doctrine otherwise autogenerates a hash-based FK_ name'

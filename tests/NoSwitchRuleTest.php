@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoSwitchRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoSwitchRule> */
+#[CoversClass(NoSwitchRule::class)]
 final class NoSwitchRuleTest extends RuleTestCase
 {
     #[Override]

@@ -9,9 +9,11 @@ use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<ForbiddenAttributeRule> */
+#[CoversClass(ForbiddenAttributeRule::class)]
 final class ForbiddenAttributeRuleTest extends RuleTestCase
 {
     #[Override]

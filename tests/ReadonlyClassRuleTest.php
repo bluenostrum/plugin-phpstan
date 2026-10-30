@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\ReadonlyClassRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<ReadonlyClassRule> */
+#[CoversClass(ReadonlyClassRule::class)]
 final class ReadonlyClassRuleTest extends RuleTestCase
 {
     #[Override]

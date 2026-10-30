@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\EnumBackedTypeRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<EnumBackedTypeRule> */
+#[CoversClass(EnumBackedTypeRule::class)]
 final class EnumBackedTypeRuleTest extends RuleTestCase
 {
     #[Override]

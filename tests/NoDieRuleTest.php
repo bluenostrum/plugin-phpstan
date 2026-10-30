@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoDieRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoDieRule> */
+#[CoversClass(NoDieRule::class)]
 final class NoDieRuleTest extends RuleTestCase
 {
     #[Override]

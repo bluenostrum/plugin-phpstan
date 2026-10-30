@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\PrivatePropertyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<PrivatePropertyRule> */
+#[CoversClass(PrivatePropertyRule::class)]
 final class PrivatePropertyRuleTest extends RuleTestCase
 {
     #[Override]

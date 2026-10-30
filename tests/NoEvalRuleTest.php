@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoEvalRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoEvalRule> */
+#[CoversClass(NoEvalRule::class)]
 final class NoEvalRuleTest extends RuleTestCase
 {
     #[Override]

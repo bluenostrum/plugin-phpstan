@@ -11,11 +11,13 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\Message;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<AttributeTargetRule> */
+#[CoversClass(AttributeTargetRule::class)]
 final class AttributeTargetRuleTest extends RuleTestCase
 {
     private const string DATA_NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\\';

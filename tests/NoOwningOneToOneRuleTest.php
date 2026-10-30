@@ -8,11 +8,13 @@ use Bluenostrum\PhpStan\Rule\NoOwningOneToOneRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<NoOwningOneToOneRule> */
+#[CoversClass(NoOwningOneToOneRule::class)]
 final class NoOwningOneToOneRuleTest extends RuleTestCase
 {
     #[Override]

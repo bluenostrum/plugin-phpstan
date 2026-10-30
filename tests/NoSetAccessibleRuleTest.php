@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoSetAccessibleRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoSetAccessibleRule> */
+#[CoversClass(NoSetAccessibleRule::class)]
 final class NoSetAccessibleRuleTest extends RuleTestCase
 {
     #[Override]

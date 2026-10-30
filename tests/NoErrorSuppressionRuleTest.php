@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoErrorSuppressionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoErrorSuppressionRule> */
+#[CoversClass(NoErrorSuppressionRule::class)]
 final class NoErrorSuppressionRuleTest extends RuleTestCase
 {
     #[Override]

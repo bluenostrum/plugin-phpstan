@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoMysqliExecuteRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoMysqliExecuteRule> */
+#[CoversClass(NoMysqliExecuteRule::class)]
 final class NoMysqliExecuteRuleTest extends RuleTestCase
 {
     #[Override]

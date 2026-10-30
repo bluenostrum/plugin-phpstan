@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoCastToArrayRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoCastToArrayRule> */
+#[CoversClass(NoCastToArrayRule::class)]
 final class NoCastToArrayRuleTest extends RuleTestCase
 {
     #[Override]

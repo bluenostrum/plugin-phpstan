@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoLegacyRandRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoLegacyRandRule> */
+#[CoversClass(NoLegacyRandRule::class)]
 final class NoLegacyRandRuleTest extends RuleTestCase
 {
     #[Override]

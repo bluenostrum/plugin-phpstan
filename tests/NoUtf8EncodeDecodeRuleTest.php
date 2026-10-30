@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoUtf8EncodeDecodeRule> */
+#[CoversClass(NoUtf8EncodeDecodeRule::class)]
 final class NoUtf8EncodeDecodeRuleTest extends RuleTestCase
 {
     #[Override]

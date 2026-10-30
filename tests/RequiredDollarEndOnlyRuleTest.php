@@ -8,11 +8,13 @@ use Bluenostrum\PhpStan\Rule\RequiredDollarEndOnlyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<RequiredDollarEndOnlyRule> */
+#[CoversClass(RequiredDollarEndOnlyRule::class)]
 final class RequiredDollarEndOnlyRuleTest extends RuleTestCase
 {
     #[Override]

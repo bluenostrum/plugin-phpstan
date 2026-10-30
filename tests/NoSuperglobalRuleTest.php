@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoSuperglobalRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoSuperglobalRule> */
+#[CoversClass(NoSuperglobalRule::class)]
 final class NoSuperglobalRuleTest extends RuleTestCase
 {
     #[Override]

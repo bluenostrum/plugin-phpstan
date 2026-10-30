@@ -6,6 +6,7 @@ namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\BuiltInSensitiveParameters;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -19,6 +20,7 @@ use function get_declared_interfaces;
 use function get_defined_functions;
 use function sprintf;
 
+#[CoversClass(BuiltInSensitiveParameters::class)]
 final class BuiltInSensitiveParametersTest extends TestCase
 {
     private function builtInSensitiveParameters(): BuiltInSensitiveParameters

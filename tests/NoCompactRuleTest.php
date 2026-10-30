@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoCompactRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoCompactRule> */
+#[CoversClass(NoCompactRule::class)]
 final class NoCompactRuleTest extends RuleTestCase
 {
     #[Override]

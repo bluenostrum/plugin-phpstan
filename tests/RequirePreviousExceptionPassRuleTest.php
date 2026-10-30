@@ -11,11 +11,13 @@ use LogicException;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<RequirePreviousExceptionPassRule> */
+#[CoversClass(RequirePreviousExceptionPassRule::class)]
 final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
 {
     private const string NEW_URL_EXCEPTION = 'new ' . UrlException::class . '()';

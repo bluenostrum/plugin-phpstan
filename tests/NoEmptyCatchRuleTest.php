@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoEmptyCatchRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoEmptyCatchRule> */
+#[CoversClass(NoEmptyCatchRule::class)]
 final class NoEmptyCatchRuleTest extends RuleTestCase
 {
     #[Override]

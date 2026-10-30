@@ -10,9 +10,11 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\TestInterface;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<InterfaceConstraintRule> */
+#[CoversClass(InterfaceConstraintRule::class)]
 final class InterfaceConstraintRuleTest extends RuleTestCase
 {
     #[Override]

@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\DeclareStrictTypesRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<DeclareStrictTypesRule> */
+#[CoversClass(DeclareStrictTypesRule::class)]
 final class DeclareStrictTypesRuleTest extends RuleTestCase
 {
     #[Override]

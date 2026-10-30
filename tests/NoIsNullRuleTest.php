@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoIsNullRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoIsNullRule> */
+#[CoversClass(NoIsNullRule::class)]
 final class NoIsNullRuleTest extends RuleTestCase
 {
     #[Override]

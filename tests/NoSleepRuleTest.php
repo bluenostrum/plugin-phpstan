@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoSleepRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoSleepRule> */
+#[CoversClass(NoSleepRule::class)]
 final class NoSleepRuleTest extends RuleTestCase
 {
     #[Override]

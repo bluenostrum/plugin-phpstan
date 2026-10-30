@@ -8,11 +8,13 @@ use Bluenostrum\PhpStan\Rule\ModuleBoundaryRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<ModuleBoundaryRule> */
+#[CoversClass(ModuleBoundaryRule::class)]
 final class ModuleBoundaryRuleTest extends RuleTestCase
 {
     private const string ROOT = 'Bluenostrum\PhpStan\Tests\Rule\Data\ModuleBoundary';

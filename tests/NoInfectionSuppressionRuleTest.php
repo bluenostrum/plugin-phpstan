@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoInfectionSuppressionRule> */
+#[CoversClass(NoInfectionSuppressionRule::class)]
 final class NoInfectionSuppressionRuleTest extends RuleTestCase
 {
     #[Override]

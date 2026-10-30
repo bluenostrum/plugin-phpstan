@@ -9,11 +9,13 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\Doctrine\AuditedBase;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<RequiredForeignKeyIndexRule> */
+#[CoversClass(RequiredForeignKeyIndexRule::class)]
 final class RequiredForeignKeyIndexRuleTest extends RuleTestCase
 {
     private const string REASON = ' Doctrine otherwise adds an IDX_<hash> index on the join column'

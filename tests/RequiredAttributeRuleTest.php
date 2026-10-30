@@ -9,9 +9,11 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\RequiredAttribute\PolicyAttribute;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<RequiredAttributeRule> */
+#[CoversClass(RequiredAttributeRule::class)]
 final class RequiredAttributeRuleTest extends RuleTestCase
 {
     private const string MESSAGE = 'Declare the #[PolicyAttribute] attribute.';

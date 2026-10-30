@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoParseUrlRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoParseUrlRule> */
+#[CoversClass(NoParseUrlRule::class)]
 final class NoParseUrlRuleTest extends RuleTestCase
 {
     #[Override]

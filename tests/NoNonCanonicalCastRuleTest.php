@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoNonCanonicalCastRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoNonCanonicalCastRule> */
+#[CoversClass(NoNonCanonicalCastRule::class)]
 final class NoNonCanonicalCastRuleTest extends RuleTestCase
 {
     #[Override]

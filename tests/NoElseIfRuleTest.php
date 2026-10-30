@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoElseIfRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoElseIfRule> */
+#[CoversClass(NoElseIfRule::class)]
 final class NoElseIfRuleTest extends RuleTestCase
 {
     #[Override]

@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoFuncGetArgsRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoFuncGetArgsRule> */
+#[CoversClass(NoFuncGetArgsRule::class)]
 final class NoFuncGetArgsRuleTest extends RuleTestCase
 {
     #[Override]

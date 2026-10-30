@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoAssertIsTypeRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoAssertIsTypeRule> */
+#[CoversClass(NoAssertIsTypeRule::class)]
 final class NoAssertIsTypeRuleTest extends RuleTestCase
 {
     private bool $withExcludePatterns = false;

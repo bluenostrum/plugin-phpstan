@@ -6,9 +6,11 @@ namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\ModuleResolver;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(ModuleResolver::class)]
 final class ModuleResolverTest extends TestCase
 {
     private function moduleResolver(): ModuleResolver

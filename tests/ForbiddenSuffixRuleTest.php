@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\ForbiddenSuffixRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<ForbiddenSuffixRule> */
+#[CoversClass(ForbiddenSuffixRule::class)]
 final class ForbiddenSuffixRuleTest extends RuleTestCase
 {
     #[Override]

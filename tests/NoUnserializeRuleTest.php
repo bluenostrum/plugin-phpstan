@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoUnserializeRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoUnserializeRule> */
+#[CoversClass(NoUnserializeRule::class)]
 final class NoUnserializeRuleTest extends RuleTestCase
 {
     #[Override]

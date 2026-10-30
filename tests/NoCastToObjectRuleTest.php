@@ -8,9 +8,11 @@ use Bluenostrum\PhpStan\Rule\NoCastToObjectRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoCastToObjectRule> */
+#[CoversClass(NoCastToObjectRule::class)]
 final class NoCastToObjectRuleTest extends RuleTestCase
 {
     #[Override]
