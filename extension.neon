@@ -104,6 +104,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoStringInterpolationRule
     - Bluenostrum\PhpStan\Rule\NoSuperglobalRule
     - Bluenostrum\PhpStan\Rule\NoSwitchRule
+    - Bluenostrum\PhpStan\Rule\NoTestImportRule
     - Bluenostrum\PhpStan\Rule\NoTriggerErrorRule
     - Bluenostrum\PhpStan\Rule\NoUnserializeRule
     - Bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule
