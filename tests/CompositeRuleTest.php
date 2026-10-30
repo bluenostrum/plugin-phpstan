@@ -10,6 +10,7 @@ use Bluenostrum\PhpStan\Rule\ReadonlyClassRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<CompositeRule> */
 final class CompositeRuleTest extends RuleTestCase
@@ -23,6 +24,7 @@ final class CompositeRuleTest extends RuleTestCase
         ]);
     }
 
+    #[TestDox('Combines multiple rule errors')]
     public function testCombinesMultipleRuleErrors(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalNonReadonlyClass.php'], [
@@ -37,6 +39,7 @@ final class CompositeRuleTest extends RuleTestCase
         ]);
     }
 
+    #[TestDox('A class satisfying every combined rule passes')]
     public function testValidClass(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/CompositeTestValidClass.php'], []);

@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoAnonymousClassRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoAnonymousClassRule> */
 final class NoAnonymousClassRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoAnonymousClassRuleTest extends RuleTestCase
         return new NoAnonymousClassRule();
     }
 
+    #[TestDox('Allows named classes')]
+    public function testAllowsNamedClasses(): void
+    {
+        $this->analyse([__DIR__ . '/../data/AnonymousClass/NamedClassUsage.php'], []);
+    }
+
+    #[TestDox('Forbids anonymous classes')]
     public function testForbidsAnonymousClasses(): void
     {
         $this->analyse([__DIR__ . '/../data/AnonymousClass/AnonymousClassUsage.php'], [
@@ -26,10 +34,5 @@ final class NoAnonymousClassRuleTest extends RuleTestCase
                 13,
             ],
         ]);
-    }
-
-    public function testAllowsNamedClasses(): void
-    {
-        $this->analyse([__DIR__ . '/../data/AnonymousClass/NamedClassUsage.php'], []);
     }
 }

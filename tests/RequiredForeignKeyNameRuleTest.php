@@ -15,6 +15,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
 use ReflectionMethod;
 
 use function sprintf;
@@ -32,11 +33,37 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
         return new RequiredForeignKeyNameRule();
     }
 
-    public function testNamedForeignKeysAndInverseSidesPass(): void
+    private function missingJoinColumn(string $association, string $property): string
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/NamedForeignKeys.php'], []);
+        return sprintf(
+            '#[%s] on %s must declare a #[JoinColumn] with a non-empty foreignKeyName;',
+            $association,
+            $property,
+        ) . self::REASON;
     }
 
+    private function missingJoinTable(string $property): string
+    {
+        return sprintf(
+            '#[ManyToMany] on %s owns the association and must declare a #[JoinTable]'
+            . ' with a non-empty foreignKeyName and inverseForeignKeyName;',
+            $property,
+        ) . self::REASON;
+    }
+
+    /** @return iterable<string, array{class-string, string, int}> */
+    public static function provideParameters(): iterable
+    {
+        yield 'JoinColumn foreignKeyName' => [JoinColumn::class, 'foreignKeyName', 8];
+        yield 'JoinTable foreignKeyName' => [JoinTable::class, 'foreignKeyName', 4];
+        yield 'JoinTable inverseForeignKeyName' => [JoinTable::class, 'inverseForeignKeyName', 5];
+        yield 'JoinTable joinColumns' => [JoinTable::class, 'joinColumns', 2];
+        yield 'JoinTable inverseJoinColumns' => [JoinTable::class, 'inverseJoinColumns', 3];
+        yield 'ManyToMany mappedBy' => [ManyToMany::class, 'mappedBy', 1];
+        yield 'OneToOne mappedBy' => [OneToOne::class, 'mappedBy', 1];
+    }
+
+    #[TestDox('Missing and blank names are flagged')]
     public function testMissingAndBlankNamesAreFlagged(): void
     {
         $this->analyse([__DIR__ . '/../data/Doctrine/UnnamedForeignKeys.php'], [
@@ -56,21 +83,29 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testOtherAttributesAndHomonymsAreIgnored(): void
+    #[TestDox('Named foreign keys and inverse sides pass')]
+    public function testNamedForeignKeysAndInverseSidesPass(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
+        $this->analyse([__DIR__ . '/../data/Doctrine/NamedForeignKeys.php'], []);
     }
 
     /**
      * `foreignKeyName` does not exist in ORM 2, so the rule cannot be satisfied
      * there: ORM 3 is the floor, and the fixtures assume it.
      */
+    #[TestDox('ORM 3 is the oldest version the rule supports')]
     public function testOrmThreeIsTheFloor(): void
     {
         $version = InstalledVersions::getVersion('doctrine/orm');
 
         Assert::assertNotNull($version);
         Assert::assertTrue(version_compare($version, '3.0.0', '>='), sprintf('doctrine/orm %s is below 3.0', $version));
+    }
+
+    #[TestDox('Other attributes and homonyms are ignored')]
+    public function testOtherAttributesAndHomonymsAreIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
     }
 
     /**
@@ -82,6 +117,7 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
      * @param class-string $attributeClass
      */
     #[DataProvider('provideParameters')]
+    #[TestDox('Parameter is where the rule expects it')]
     public function testParameterIsWhereTheRuleExpectsIt(string $attributeClass, string $parameter, int $position): void
     {
         $parameters = new ReflectionMethod($attributeClass, '__construct')->getParameters();
@@ -90,40 +126,10 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
         Assert::assertSame($parameter, $parameters[$position]->getName());
     }
 
-    /** @return iterable<string, array{class-string, string, int}> */
-    public static function provideParameters(): iterable
-    {
-        yield 'JoinColumn foreignKeyName' => [JoinColumn::class, 'foreignKeyName', 8];
-        yield 'JoinTable foreignKeyName' => [JoinTable::class, 'foreignKeyName', 4];
-        yield 'JoinTable inverseForeignKeyName' => [JoinTable::class, 'inverseForeignKeyName', 5];
-        yield 'JoinTable joinColumns' => [JoinTable::class, 'joinColumns', 2];
-        yield 'JoinTable inverseJoinColumns' => [JoinTable::class, 'inverseJoinColumns', 3];
-        yield 'ManyToMany mappedBy' => [ManyToMany::class, 'mappedBy', 1];
-        yield 'OneToOne mappedBy' => [OneToOne::class, 'mappedBy', 1];
-    }
-
-    private function missingJoinColumn(string $association, string $property): string
-    {
-        return sprintf(
-            '#[%s] on %s must declare a #[JoinColumn] with a non-empty foreignKeyName;',
-            $association,
-            $property,
-        ) . self::REASON;
-    }
-
     private function unnamedJoinColumn(string $property): string
     {
         return sprintf(
             '#[JoinColumn] on %s must declare a non-empty foreignKeyName on one of its join columns;',
-            $property,
-        ) . self::REASON;
-    }
-
-    private function missingJoinTable(string $property): string
-    {
-        return sprintf(
-            '#[ManyToMany] on %s owns the association and must declare a #[JoinTable]'
-            . ' with a non-empty foreignKeyName and inverseForeignKeyName;',
             $property,
         ) . self::REASON;
     }

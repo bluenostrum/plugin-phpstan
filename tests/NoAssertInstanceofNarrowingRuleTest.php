@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoAssertInstanceofNarrowingRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoAssertInstanceofNarrowingRule> */
 final class NoAssertInstanceofNarrowingRuleTest extends RuleTestCase
@@ -20,6 +21,7 @@ final class NoAssertInstanceofNarrowingRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('assert() narrowing a polymorphic value to a subtype is reported')]
     public function testRule(): void
     {
         $this->analyse(

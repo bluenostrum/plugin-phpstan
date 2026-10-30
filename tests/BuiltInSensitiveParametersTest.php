@@ -6,6 +6,7 @@ namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\BuiltInSensitiveParameters;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionFunction;
@@ -20,31 +21,13 @@ use function sprintf;
 
 final class BuiltInSensitiveParametersTest extends TestCase
 {
-    public function testIsSensitiveMatchesMarkedFunctionAndMethodParameters(): void
+    private function builtInSensitiveParameters(): BuiltInSensitiveParameters
     {
-        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('password_hash', 'password'));
-        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('PDO::__construct', 'password'));
-    }
-
-    public function testIsSensitiveIgnoresTheCaseOfTheCallable(): void
-    {
-        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('Password_Hash', 'password'));
-        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('pdo::__CONSTRUCT', 'password'));
-    }
-
-    public function testIsSensitiveRejectsUnmarkedParametersAndUnknownCallables(): void
-    {
-        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('password_hash', 'algo'));
-        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('hash', 'data'));
-        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('PDO::__construct', 'dsn'));
-    }
-
-    public function testParameterNamesAreMatchedExactly(): void
-    {
-        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('password_hash', 'Password'));
+        return new BuiltInSensitiveParameters();
     }
 
     /** Fails when the running PHP marks a parameter the generated map lacks: bump the generator's refs and rerun it. */
+    #[TestDox('Every parameter the running PHP marks is listed')]
     public function testEveryParameterTheRunningPhpMarksIsListed(): void
     {
         $missing = [];
@@ -77,6 +60,34 @@ final class BuiltInSensitiveParametersTest extends TestCase
         Assert::assertSame([], $missing);
     }
 
+    #[TestDox('isSensitive() ignores the case of the callable')]
+    public function testIsSensitiveIgnoresTheCaseOfTheCallable(): void
+    {
+        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('Password_Hash', 'password'));
+        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('pdo::__CONSTRUCT', 'password'));
+    }
+
+    #[TestDox('isSensitive() matches marked function and method parameters')]
+    public function testIsSensitiveMatchesMarkedFunctionAndMethodParameters(): void
+    {
+        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('password_hash', 'password'));
+        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('PDO::__construct', 'password'));
+    }
+
+    #[TestDox('isSensitive() rejects unmarked parameters and unknown callables')]
+    public function testIsSensitiveRejectsUnmarkedParametersAndUnknownCallables(): void
+    {
+        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('password_hash', 'algo'));
+        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('hash', 'data'));
+        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('PDO::__construct', 'dsn'));
+    }
+
+    #[TestDox('Parameter names are matched exactly')]
+    public function testParameterNamesAreMatchedExactly(): void
+    {
+        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('password_hash', 'Password'));
+    }
+
     /** @return list<string> */
     private function unlisted(string $callable, ReflectionFunctionAbstract $reflectionFunctionAbstract): array
     {
@@ -94,10 +105,5 @@ final class BuiltInSensitiveParametersTest extends TestCase
         }
 
         return $unlisted;
-    }
-
-    private function builtInSensitiveParameters(): BuiltInSensitiveParameters
-    {
-        return new BuiltInSensitiveParameters();
     }
 }

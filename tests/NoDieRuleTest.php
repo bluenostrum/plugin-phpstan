@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoDieRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoDieRule> */
 final class NoDieRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoDieRuleTest extends RuleTestCase
         return new NoDieRule();
     }
 
+    #[TestDox('Allows exceptions')]
+    public function testAllowsExceptions(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoDieClass.php'], []);
+    }
+
+    #[TestDox('die and exit are reported')]
     public function testForbidsDieAndExit(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/DieClass.php'], [
@@ -30,10 +38,5 @@ final class NoDieRuleTest extends RuleTestCase
                 16,
             ],
         ]);
-    }
-
-    public function testAllowsExceptions(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoDieClass.php'], []);
     }
 }

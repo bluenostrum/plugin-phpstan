@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\ReadonlyClassRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<ReadonlyClassRule> */
 final class ReadonlyClassRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class ReadonlyClassRuleTest extends RuleTestCase
         return new ReadonlyClassRule('test.readonly');
     }
 
+    #[TestDox('Interface ignored')]
+    public function testInterfaceIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+    }
+
+    #[TestDox('A non-readonly class is reported')]
     public function testNonReadonlyClass(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalNonReadonlyClass.php'], [
@@ -28,18 +36,15 @@ final class ReadonlyClassRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testValidReadonlyClass(): void
-    {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/ReadonlyTestValidClass.php'], []);
-    }
-
-    public function testInterfaceIgnored(): void
-    {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
-    }
-
+    #[TestDox('Trait ignored')]
     public function testTraitIgnored(): void
     {
         $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);
+    }
+
+    #[TestDox('A readonly class passes')]
+    public function testValidReadonlyClass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/ReadonlyTestValidClass.php'], []);
     }
 }

@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoSocketSetTimeoutRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoSocketSetTimeoutRule> */
 final class NoSocketSetTimeoutRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoSocketSetTimeoutRuleTest extends RuleTestCase
         return new NoSocketSetTimeoutRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('socket_set_timeout() is reported')]
     public function testForbidsSocketSetTimeout(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/SocketSetTimeoutClass.php'], [
@@ -26,10 +34,5 @@ final class NoSocketSetTimeoutRuleTest extends RuleTestCase
                 12,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

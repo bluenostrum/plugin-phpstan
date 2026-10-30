@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\ProtectedPropertyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<ProtectedPropertyRule> */
 final class ProtectedPropertyRuleTest extends RuleTestCase
@@ -18,16 +19,19 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
         return new ProtectedPropertyRule('test.protected');
     }
 
-    public function testPublicProperties(): void
+    #[TestDox('Ignores inherited properties')]
+    public function testIgnoresInheritedProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
-            [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be protected or private.",
-                7,
-            ],
-        ]);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedPublicPropertyChild.php'], []);
     }
 
+    #[TestDox('Interface ignored')]
+    public function testInterfaceIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+    }
+
+    #[TestDox('Mixed visibility reports all public properties')]
     public function testMixedVisibilityReportsAllPublicProperties(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/MixedVisibilityForProtectedRule.php'], [
@@ -42,23 +46,26 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testValidProtectedClass(): void
+    #[TestDox('Public properties are reported')]
+    public function testPublicProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/ProtectedOnlyClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
+            [
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be protected or private.",
+                7,
+            ],
+        ]);
     }
 
-    public function testIgnoresInheritedProperties(): void
-    {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedPublicPropertyChild.php'], []);
-    }
-
-    public function testInterfaceIgnored(): void
-    {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
-    }
-
+    #[TestDox('Trait ignored')]
     public function testTraitIgnored(): void
     {
         $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);
+    }
+
+    #[TestDox('A class with only protected properties passes')]
+    public function testValidProtectedClass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/ProtectedOnlyClass.php'], []);
     }
 }

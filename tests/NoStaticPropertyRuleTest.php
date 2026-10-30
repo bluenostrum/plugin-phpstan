@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoStaticPropertyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoStaticPropertyRule> */
 final class NoStaticPropertyRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
         return new NoStaticPropertyRule();
     }
 
+    #[TestDox('Allows instance properties')]
+    public function testAllowsInstanceProperties(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/NoStaticPropertyClass.php'], []);
+    }
+
+    #[TestDox('Forbids static properties')]
     public function testForbidsStaticProperties(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/StaticPropertyClass.php'], [
@@ -28,13 +36,9 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
         ]);
     }
 
+    #[TestDox('Ignores inherited static properties')]
     public function testIgnoresInheritedStaticProperties(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedStaticPropertyChild.php'], []);
-    }
-
-    public function testAllowsInstanceProperties(): void
-    {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/NoStaticPropertyClass.php'], []);
     }
 }

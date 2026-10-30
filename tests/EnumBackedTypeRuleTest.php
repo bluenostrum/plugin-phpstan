@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\EnumBackedTypeRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<EnumBackedTypeRule> */
 final class EnumBackedTypeRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
         return new EnumBackedTypeRule();
     }
 
+    #[TestDox('Allows backed enum')]
+    public function testAllowsBackedEnum(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Enum/BackedEnum.php'], []);
+    }
+
+    #[TestDox('Forbids unit enum')]
     public function testForbidsUnitEnum(): void
     {
         $this->analyse([__DIR__ . '/../data/Enum/UnitEnum.php'], [
@@ -28,11 +36,7 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testAllowsBackedEnum(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Enum/BackedEnum.php'], []);
-    }
-
+    #[TestDox('Ignores regular classes')]
     public function testIgnoresRegularClasses(): void
     {
         $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);

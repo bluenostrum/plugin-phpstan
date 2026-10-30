@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoPsalmSuppressionRule> */
 final class NoPsalmSuppressionRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoPsalmSuppressionRuleTest extends RuleTestCase
         return new NoPsalmSuppressionRule();
     }
 
+    #[TestDox('Allows class without suppression')]
+    public function testAllowsClassWithoutSuppression(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NoSuppressionClass.php'], []);
+    }
+
+    #[TestDox('Forbids psalm suppression')]
     public function testForbidsPsalmSuppression(): void
     {
         $this->analyse([__DIR__ . '/../data/Suppression/PsalmSuppressionClass.php'], [
@@ -28,11 +36,7 @@ final class NoPsalmSuppressionRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testAllowsClassWithoutSuppression(): void
-    {
-        $this->analyse([__DIR__ . '/../data/NoSuppressionClass.php'], []);
-    }
-
+    #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);

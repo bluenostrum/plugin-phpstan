@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoGlobalKeywordRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoGlobalKeywordRule> */
 final class NoGlobalKeywordRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoGlobalKeywordRuleTest extends RuleTestCase
         return new NoGlobalKeywordRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('Forbids global keyword')]
     public function testForbidsGlobalKeyword(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/GlobalKeywordClass.php'], [
@@ -26,10 +34,5 @@ final class NoGlobalKeywordRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoElseRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoElseRule> */
 final class NoElseRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoElseRuleTest extends RuleTestCase
         return new NoElseRule();
     }
 
+    #[TestDox('Allows early returns')]
+    public function testAllowsEarlyReturns(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Else/EarlyReturnUsage.php'], []);
+    }
+
+    #[TestDox('else is reported')]
     public function testForbidsElse(): void
     {
         $this->analyse([__DIR__ . '/../data/Else/ElseUsage.php'], [
@@ -26,10 +34,5 @@ final class NoElseRuleTest extends RuleTestCase
                 13,
             ],
         ]);
-    }
-
-    public function testAllowsEarlyReturns(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Else/EarlyReturnUsage.php'], []);
     }
 }

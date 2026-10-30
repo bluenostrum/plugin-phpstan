@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoDebugStatementRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoDebugStatementRule> */
 final class NoDebugStatementRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoDebugStatementRuleTest extends RuleTestCase
         return new NoDebugStatementRule();
     }
 
+    #[TestDox('Allows non-debug calls')]
+    public function testAllowsNonDebugCalls(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoDebugStatementClass.php'], []);
+    }
+
+    #[TestDox('Forbids debug statements')]
     public function testForbidsDebugStatements(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/DebugStatementClass.php'], [
@@ -30,10 +38,5 @@ final class NoDebugStatementRuleTest extends RuleTestCase
                 16,
             ],
         ]);
-    }
-
-    public function testAllowsNonDebugCalls(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoDebugStatementClass.php'], []);
     }
 }

@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoMysqliExecuteRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoMysqliExecuteRule> */
 final class NoMysqliExecuteRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoMysqliExecuteRuleTest extends RuleTestCase
         return new NoMysqliExecuteRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('mysqli_execute() is reported')]
     public function testForbidsMysqliExecute(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MysqliExecuteClass.php'], [
@@ -26,10 +34,5 @@ final class NoMysqliExecuteRuleTest extends RuleTestCase
                 14,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

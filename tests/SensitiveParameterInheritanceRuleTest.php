@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\SensitiveParameterInheritanceRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
@@ -22,6 +23,19 @@ final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
         return new SensitiveParameterInheritanceRule();
     }
 
+    private function message(string $parameter, string $class, string $method, string $ancestor): string
+    {
+        return sprintf(
+            'Parameter $%1$s of %2$s::%3$s() must be marked #[\SensitiveParameter] like %4$s::%3$s() marks it;'
+            . ' PHP does not inherit the attribute.',
+            $parameter,
+            self::NAMESPACE . $class,
+            $method,
+            self::NAMESPACE . $ancestor,
+        );
+    }
+
+    #[TestDox('Overrides dropping an inherited mark are flagged')]
     public function testOverridesDroppingAnInheritedMarkAreFlagged(): void
     {
         // A renamed parameter is matched by position; a constructor is not
@@ -33,18 +47,6 @@ final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
                 [$this->message('input', 'SensitiveParameterInheritanceFixture', 'hash', 'Hasher'), 15],
                 [$this->message('key', 'SensitiveParameterInheritanceFixture', 'sign', 'Signer'), 20],
             ],
-        );
-    }
-
-    private function message(string $parameter, string $class, string $method, string $ancestor): string
-    {
-        return sprintf(
-            'Parameter $%1$s of %2$s::%3$s() must be marked #[\SensitiveParameter] like %4$s::%3$s() marks it;'
-            . ' PHP does not inherit the attribute.',
-            $parameter,
-            self::NAMESPACE . $class,
-            $method,
-            self::NAMESPACE . $ancestor,
         );
     }
 }

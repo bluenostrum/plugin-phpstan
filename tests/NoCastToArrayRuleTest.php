@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoCastToArrayRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoCastToArrayRule> */
 final class NoCastToArrayRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoCastToArrayRuleTest extends RuleTestCase
         return new NoCastToArrayRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('Forbids cast to array')]
     public function testForbidsCastToArray(): void
     {
         $this->analyse([__DIR__ . '/../data/Cast/CastToArrayClass.php'], [
@@ -26,10 +34,5 @@ final class NoCastToArrayRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

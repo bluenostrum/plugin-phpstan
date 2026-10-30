@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoSleepRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoSleepRule> */
 final class NoSleepRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoSleepRuleTest extends RuleTestCase
         return new NoSleepRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('sleep() is reported')]
     public function testForbidsSleep(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/SleepClass.php'], [
@@ -30,10 +38,5 @@ final class NoSleepRuleTest extends RuleTestCase
                 16,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

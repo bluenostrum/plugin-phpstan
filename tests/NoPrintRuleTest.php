@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoPrintRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoPrintRule> */
 final class NoPrintRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoPrintRuleTest extends RuleTestCase
         return new NoPrintRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('print is reported')]
     public function testForbidsPrint(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/PrintClass.php'], [
@@ -26,10 +34,5 @@ final class NoPrintRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoTriggerErrorRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoTriggerErrorRule> */
 final class NoTriggerErrorRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoTriggerErrorRuleTest extends RuleTestCase
         return new NoTriggerErrorRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('trigger_error() is reported')]
     public function testForbidsTriggerError(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/TriggerErrorClass.php'], [
@@ -26,10 +34,5 @@ final class NoTriggerErrorRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

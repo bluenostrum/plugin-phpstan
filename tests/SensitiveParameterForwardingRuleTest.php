@@ -13,6 +13,7 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\Vault;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
@@ -35,6 +36,31 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         );
     }
 
+    private function message(string $parameter, string $caller, string $target, string $callee): string
+    {
+        return sprintf(
+            'Parameter $%s of %s is passed to the sensitive parameter $%s of %s'
+            . ' and must be marked #[\SensitiveParameter].',
+            $parameter,
+            $caller,
+            $target,
+            $callee,
+        );
+    }
+
+    private function passedDownMessage(string $parameter, string $caller, string $target, string $callee): string
+    {
+        return sprintf(
+            'Sensitive parameter $%s of %s is passed to the parameter $%s of %s,'
+            . ' which must be marked #[\SensitiveParameter].',
+            $parameter,
+            $caller,
+            $target,
+            $callee,
+        );
+    }
+
+    #[TestDox('Parameters forwarded unmarked into sensitive parameters are flagged')]
     public function testParametersForwardedUnmarkedIntoSensitiveParametersAreFlagged(): void
     {
         // A marked caller, an unmarked target, a local, a closure's own
@@ -64,6 +90,7 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('Sensitive parameters passed into unmarked parameters are flagged')]
     public function testSensitiveParametersPassedIntoUnmarkedParametersAreFlagged(): void
     {
         // Static, method, function and constructor calls are covered, by
@@ -85,6 +112,7 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('The hydration source leak is flagged')]
     public function testTheHydrationSourceLeakIsFlagged(): void
     {
         // A reproduction of the framework's MessageDispatcher::dispatch(),
@@ -95,30 +123,6 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
             [
                 [$this->passedDownMessage('parameters', MessageDispatcher::class . '::dispatch()', 'parameters', self::METADATA . '::getHydrationSource()'), 22],
             ],
-        );
-    }
-
-    private function message(string $parameter, string $caller, string $target, string $callee): string
-    {
-        return sprintf(
-            'Parameter $%s of %s is passed to the sensitive parameter $%s of %s'
-            . ' and must be marked #[\SensitiveParameter].',
-            $parameter,
-            $caller,
-            $target,
-            $callee,
-        );
-    }
-
-    private function passedDownMessage(string $parameter, string $caller, string $target, string $callee): string
-    {
-        return sprintf(
-            'Sensitive parameter $%s of %s is passed to the parameter $%s of %s,'
-            . ' which must be marked #[\SensitiveParameter].',
-            $parameter,
-            $caller,
-            $target,
-            $callee,
         );
     }
 }

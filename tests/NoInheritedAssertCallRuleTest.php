@@ -9,12 +9,22 @@ use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
 /** @extends RuleTestCase<NoInheritedAssertCallRule> */
 final class NoInheritedAssertCallRuleTest extends RuleTestCase
 {
+    private function expectedMessage(string $methodName): string
+    {
+        return sprintf(
+            'Use ' . Assert::class . '::%1$s()'
+            . ' — never call %1$s() via $this->, self::, static::, or parent::.',
+            $methodName,
+        );
+    }
+
     #[Override]
     protected function getRule(): Rule
     {
@@ -23,6 +33,7 @@ final class NoInheritedAssertCallRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('Assertions called through the test case are reported')]
     public function testRule(): void
     {
         $this->analyse(
@@ -34,15 +45,6 @@ final class NoInheritedAssertCallRuleTest extends RuleTestCase
                 [$this->expectedMessage('assertFalse'), 33],
                 [$this->expectedMessage('assertInstanceOf'), 38],
             ],
-        );
-    }
-
-    private function expectedMessage(string $methodName): string
-    {
-        return sprintf(
-            'Use ' . Assert::class . '::%1$s()'
-            . ' — never call %1$s() via $this->, self::, static::, or parent::.',
-            $methodName,
         );
     }
 }

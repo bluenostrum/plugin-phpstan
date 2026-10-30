@@ -9,6 +9,7 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\RequiredAttribute\PolicyAttribute;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<RequiredAttributeRule> */
 final class RequiredAttributeRuleTest extends RuleTestCase
@@ -26,6 +27,7 @@ final class RequiredAttributeRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('Concrete classes without the attribute are flagged')]
     public function testConcreteClassesWithoutTheAttributeAreFlagged(): void
     {
         // Annotated, abstract, interface and trait declarations stay silent;
@@ -40,6 +42,16 @@ final class RequiredAttributeRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('Excluded namespaces are exempt')]
+    public function testExcludedNamespacesAreExempt(): void
+    {
+        $this->analyse(
+            [__DIR__ . '/../data/RequiredAttribute/Excluded/LegacyService.php'],
+            [],
+        );
+    }
+
+    #[TestDox('Miscased attribute references resolve to their canonical class')]
     public function testMiscasedAttributeReferencesResolveToTheirCanonicalClass(): void
     {
         // A miscased reference to the required attribute satisfies it; a
@@ -50,14 +62,6 @@ final class RequiredAttributeRuleTest extends RuleTestCase
                 [self::MESSAGE, 20],
                 [self::MESSAGE, 26],
             ],
-        );
-    }
-
-    public function testExcludedNamespacesAreExempt(): void
-    {
-        $this->analyse(
-            [__DIR__ . '/../data/RequiredAttribute/Excluded/LegacyService.php'],
-            [],
         );
     }
 }

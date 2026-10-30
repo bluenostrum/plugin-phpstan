@@ -11,6 +11,7 @@ use LogicException;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
@@ -27,6 +28,16 @@ final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
         );
     }
 
+    private function message(string $variable, string $thrown): string
+    {
+        return sprintf(
+            'Exception $%s is not passed as previous to %s; pass it so the cause is not lost.',
+            $variable,
+            $thrown,
+        );
+    }
+
+    #[TestDox('Throws from a catch that do not receive the caught exception are flagged')]
     public function testThrowsFromACatchThatDoNotReceiveTheCaughtExceptionAreFlagged(): void
     {
         // Chaining by position, by name or through a factory passes, as do a
@@ -58,15 +69,6 @@ final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
                 ],
                 [$this->message('inner', self::NEW_URL_EXCEPTION), 121],
             ],
-        );
-    }
-
-    private function message(string $variable, string $thrown): string
-    {
-        return sprintf(
-            'Exception $%s is not passed as previous to %s; pass it so the cause is not lost.',
-            $variable,
-            $thrown,
         );
     }
 }

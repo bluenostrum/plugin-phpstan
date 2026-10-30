@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoShellExecutionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoShellExecutionRule> */
 final class NoShellExecutionRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoShellExecutionRuleTest extends RuleTestCase
         return new NoShellExecutionRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('Forbids shell execution')]
     public function testForbidsShellExecution(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ShellExecutionClass.php'], [
@@ -34,10 +42,5 @@ final class NoShellExecutionRuleTest extends RuleTestCase
                 21,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

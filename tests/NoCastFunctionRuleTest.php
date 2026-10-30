@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoCastFunctionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoCastFunctionRule> */
 final class NoCastFunctionRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoCastFunctionRuleTest extends RuleTestCase
         return new NoCastFunctionRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('Forbids cast functions')]
     public function testForbidsCastFunctions(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/CastFunctionClass.php'], [
@@ -30,10 +38,5 @@ final class NoCastFunctionRuleTest extends RuleTestCase
                 16,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

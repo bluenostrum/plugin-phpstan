@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoArrayPushRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoArrayPushRule> */
 final class NoArrayPushRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoArrayPushRuleTest extends RuleTestCase
         return new NoArrayPushRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('array_push() is reported')]
     public function testForbidsArrayPush(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ArrayPushClass.php'], [
@@ -26,10 +34,5 @@ final class NoArrayPushRuleTest extends RuleTestCase
                 12,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

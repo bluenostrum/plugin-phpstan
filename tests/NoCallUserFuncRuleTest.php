@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoCallUserFuncRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoCallUserFuncRule> */
 final class NoCallUserFuncRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoCallUserFuncRuleTest extends RuleTestCase
         return new NoCallUserFuncRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('call_user_func() is reported')]
     public function testForbidsCallUserFunc(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/CallUserFuncClass.php'], [
@@ -26,10 +34,5 @@ final class NoCallUserFuncRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

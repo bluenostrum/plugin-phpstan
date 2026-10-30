@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\ModuleBoundaryRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
@@ -15,6 +16,21 @@ use function sprintf;
 final class ModuleBoundaryRuleTest extends RuleTestCase
 {
     private const string ROOT = 'Bluenostrum\PhpStan\Tests\Rule\Data\ModuleBoundary';
+
+    private function forbiddenMessage(
+        string $currentModule,
+        string $importedModule,
+        string $importedSuffix,
+        string $allowed,
+    ): string {
+        return sprintf(
+            'Module %s must not depend on module %s (imports %s). Allowed dependencies: %s.',
+            $currentModule,
+            $importedModule,
+            self::ROOT . '\\' . $importedSuffix,
+            $allowed,
+        );
+    }
 
     #[Override]
     protected function getRule(): Rule
@@ -35,44 +51,7 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
         );
     }
 
-    public function testForbiddenEdgeIsReportedAndAllowedImportsAreIgnored(): void
-    {
-        // Same-module, allowed-edge, non-governed-module and vendor imports must stay silent.
-        $this->analyse(
-            [__DIR__ . '/../data/ModuleBoundary/Catalog/Service/CatalogService.php'],
-            [[$this->forbiddenMessage('Catalog', 'Billing', 'Billing\Entity\Invoice', 'Authorization'), 8]],
-        );
-    }
-
-    public function testKnownDebtExemptionIsHonoredButOtherImportsAreNot(): void
-    {
-        $this->analyse(
-            [__DIR__ . '/../data/ModuleBoundary/Account/CommandHandler/VerifyThing.php'],
-            [
-                [
-                    $this->forbiddenMessage('Account', 'Authentication', 'Authentication\Service\OtherService', 'Authorization'),
-                    8,
-                ],
-            ],
-        );
-    }
-
-    public function testImportsFromANonGovernedModuleAreIgnored(): void
-    {
-        $this->analyse(
-            [__DIR__ . '/../data/ModuleBoundary/Platform/Adapter/PlatformAdapter.php'],
-            [],
-        );
-    }
-
-    public function testModuleWithNoAllowedDependenciesReportsNone(): void
-    {
-        $this->analyse(
-            [__DIR__ . '/../data/ModuleBoundary/Ghost/Service/GhostService.php'],
-            [[$this->forbiddenMessage('Ghost', 'Billing', 'Billing\Entity\Invoice', 'none'), 7]],
-        );
-    }
-
+    #[TestDox('Allowed dependencies are listed in the message')]
     public function testAllowedDependenciesAreListedInTheMessage(): void
     {
         $this->analyse(
@@ -91,18 +70,45 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
         );
     }
 
-    private function forbiddenMessage(
-        string $currentModule,
-        string $importedModule,
-        string $importedSuffix,
-        string $allowed,
-    ): string {
-        return sprintf(
-            'Module %s must not depend on module %s (imports %s). Allowed dependencies: %s.',
-            $currentModule,
-            $importedModule,
-            self::ROOT . '\\' . $importedSuffix,
-            $allowed,
+    #[TestDox('Forbidden edge is reported and allowed imports are ignored')]
+    public function testForbiddenEdgeIsReportedAndAllowedImportsAreIgnored(): void
+    {
+        // Same-module, allowed-edge, non-governed-module and vendor imports must stay silent.
+        $this->analyse(
+            [__DIR__ . '/../data/ModuleBoundary/Catalog/Service/CatalogService.php'],
+            [[$this->forbiddenMessage('Catalog', 'Billing', 'Billing\Entity\Invoice', 'Authorization'), 8]],
+        );
+    }
+
+    #[TestDox('Imports from a non-governed module are ignored')]
+    public function testImportsFromANonGovernedModuleAreIgnored(): void
+    {
+        $this->analyse(
+            [__DIR__ . '/../data/ModuleBoundary/Platform/Adapter/PlatformAdapter.php'],
+            [],
+        );
+    }
+
+    #[TestDox('Known debt exemption is honored but other imports are not')]
+    public function testKnownDebtExemptionIsHonoredButOtherImportsAreNot(): void
+    {
+        $this->analyse(
+            [__DIR__ . '/../data/ModuleBoundary/Account/CommandHandler/VerifyThing.php'],
+            [
+                [
+                    $this->forbiddenMessage('Account', 'Authentication', 'Authentication\Service\OtherService', 'Authorization'),
+                    8,
+                ],
+            ],
+        );
+    }
+
+    #[TestDox('Module with no allowed dependencies reports none')]
+    public function testModuleWithNoAllowedDependenciesReportsNone(): void
+    {
+        $this->analyse(
+            [__DIR__ . '/../data/ModuleBoundary/Ghost/Service/GhostService.php'],
+            [[$this->forbiddenMessage('Ghost', 'Billing', 'Billing\Entity\Invoice', 'none'), 7]],
         );
     }
 }

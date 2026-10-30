@@ -12,6 +12,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
 use ReflectionMethod;
 
 use function sprintf;
@@ -19,29 +20,45 @@ use function sprintf;
 /** @extends RuleTestCase<NoImplicitIndexRule> */
 final class NoImplicitIndexRuleTest extends RuleTestCase
 {
+    private function column(string $attribute): string
+    {
+        return sprintf(
+            '#[%s] must not set unique: true; declare a named #[UniqueConstraint] on the column instead.'
+            . ' Doctrine otherwise adds a UNIQ_<hash> index that changes with the table or columns.',
+            $attribute,
+        );
+    }
+
     #[Override]
     protected function getRule(): Rule
     {
         return new NoImplicitIndexRule();
     }
 
+    /** @return iterable<string, array{class-string, string, int}> */
+    public static function provideParameters(): iterable
+    {
+        yield 'Column unique' => [Column::class, 'unique', 5];
+        yield 'Table indexes' => [Table::class, 'indexes', 2];
+        yield 'Table uniqueConstraints' => [Table::class, 'uniqueConstraints', 3];
+    }
+
+    private function table(string $parameter): string
+    {
+        return sprintf(
+            '#[Table] must not declare %s; declare #[Index] and #[UniqueConstraint] on the class instead,'
+            . ' where the index name rules can see them.',
+            $parameter,
+        );
+    }
+
+    #[TestDox('Class-level declarations pass')]
     public function testClassLevelDeclarationsPass(): void
     {
         $this->analyse([__DIR__ . '/../data/Doctrine/ExplicitIndexes.php'], []);
     }
 
-    public function testUniqueFlagsAndTableIndexParametersAreFlagged(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Doctrine/ImplicitIndexes.php'], [
-            [$this->table('indexes'), 10],
-            [$this->table('uniqueConstraints'), 10],
-            [$this->column('Column'), 23],
-            [$this->column('Column'), 26],
-            [$this->column('column'), 29],
-            [$this->table('indexes'), 34],
-        ]);
-    }
-
+    #[TestDox('Other attributes and homonyms are ignored')]
     public function testOtherAttributesAndHomonymsAreIgnored(): void
     {
         $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
@@ -54,6 +71,7 @@ final class NoImplicitIndexRuleTest extends RuleTestCase
      * @param class-string $attributeClass
      */
     #[DataProvider('provideParameters')]
+    #[TestDox('Parameter is where the rule expects it')]
     public function testParameterIsWhereTheRuleExpectsIt(string $attributeClass, string $parameter, int $position): void
     {
         $parameters = new ReflectionMethod($attributeClass, '__construct')->getParameters();
@@ -62,29 +80,16 @@ final class NoImplicitIndexRuleTest extends RuleTestCase
         Assert::assertSame($parameter, $parameters[$position]->getName());
     }
 
-    /** @return iterable<string, array{class-string, string, int}> */
-    public static function provideParameters(): iterable
+    #[TestDox('Unique flags and table index parameters are flagged')]
+    public function testUniqueFlagsAndTableIndexParametersAreFlagged(): void
     {
-        yield 'Column unique' => [Column::class, 'unique', 5];
-        yield 'Table indexes' => [Table::class, 'indexes', 2];
-        yield 'Table uniqueConstraints' => [Table::class, 'uniqueConstraints', 3];
-    }
-
-    private function column(string $attribute): string
-    {
-        return sprintf(
-            '#[%s] must not set unique: true; declare a named #[UniqueConstraint] on the column instead.'
-            . ' Doctrine otherwise adds a UNIQ_<hash> index that changes with the table or columns.',
-            $attribute,
-        );
-    }
-
-    private function table(string $parameter): string
-    {
-        return sprintf(
-            '#[Table] must not declare %s; declare #[Index] and #[UniqueConstraint] on the class instead,'
-            . ' where the index name rules can see them.',
-            $parameter,
-        );
+        $this->analyse([__DIR__ . '/../data/Doctrine/ImplicitIndexes.php'], [
+            [$this->table('indexes'), 10],
+            [$this->table('uniqueConstraints'), 10],
+            [$this->column('Column'), 23],
+            [$this->column('Column'), 26],
+            [$this->column('column'), 29],
+            [$this->table('indexes'), 34],
+        ]);
     }
 }

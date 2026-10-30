@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoStringInterpolationRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoStringInterpolationRule> */
 final class NoStringInterpolationRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoStringInterpolationRuleTest extends RuleTestCase
         return new NoStringInterpolationRule();
     }
 
+    #[TestDox('Allows valid strings')]
+    public function testAllowsValidStrings(): void
+    {
+        $this->analyse([__DIR__ . '/../data/StringInterpolation/ValidStringClass.php'], []);
+    }
+
+    #[TestDox('Forbids string interpolation')]
     public function testForbidsStringInterpolation(): void
     {
         $this->analyse([__DIR__ . '/../data/StringInterpolation/InterpolatedStringClass.php'], [
@@ -34,10 +42,5 @@ final class NoStringInterpolationRuleTest extends RuleTestCase
                 21,
             ],
         ]);
-    }
-
-    public function testAllowsValidStrings(): void
-    {
-        $this->analyse([__DIR__ . '/../data/StringInterpolation/ValidStringClass.php'], []);
     }
 }

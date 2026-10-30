@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\RequiredDollarEndOnlyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
@@ -20,6 +21,22 @@ final class RequiredDollarEndOnlyRuleTest extends RuleTestCase
         return new RequiredDollarEndOnlyRule();
     }
 
+    private function message(string $pattern): string
+    {
+        return sprintf(
+            'Regex "%s" ends in $ without the D modifier, so it also matches before a trailing newline.'
+            . ' Add the D modifier or anchor with \z.',
+            $pattern,
+        );
+    }
+
+    #[TestDox('End-only literal and multiline patterns pass')]
+    public function testEndOnlyLiteralAndMultilinePatternsPass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Regex/DollarWithEndOnly.php'], []);
+    }
+
+    #[TestDox('Patterns ending in dollar without end-only are flagged')]
     public function testPatternsEndingInDollarWithoutEndOnlyAreFlagged(): void
     {
         $this->analyse([__DIR__ . '/../data/Regex/DollarWithoutEndOnly.php'], [
@@ -35,19 +52,5 @@ final class RequiredDollarEndOnlyRuleTest extends RuleTestCase
             [$this->message('/^\d+ $/x'), 25],
             [$this->message('/^\d+$/'), 26],
         ]);
-    }
-
-    public function testEndOnlyLiteralAndMultilinePatternsPass(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Regex/DollarWithEndOnly.php'], []);
-    }
-
-    private function message(string $pattern): string
-    {
-        return sprintf(
-            'Regex "%s" ends in $ without the D modifier, so it also matches before a trailing newline.'
-            . ' Add the D modifier or anchor with \z.',
-            $pattern,
-        );
     }
 }

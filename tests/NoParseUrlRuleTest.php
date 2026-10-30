@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoParseUrlRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoParseUrlRule> */
 final class NoParseUrlRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoParseUrlRuleTest extends RuleTestCase
         return new NoParseUrlRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('parse_url() is reported')]
     public function testForbidsParseUrl(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ParseUrlClass.php'], [
@@ -26,10 +34,5 @@ final class NoParseUrlRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

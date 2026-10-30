@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoExtractRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoExtractRule> */
 final class NoExtractRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoExtractRuleTest extends RuleTestCase
         return new NoExtractRule();
     }
 
+    #[TestDox('Allows explicit arrays')]
+    public function testAllowsExplicitArrays(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ExplicitArrayClass.php'], []);
+    }
+
+    #[TestDox('extract() is reported')]
     public function testForbidsExtract(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ExtractClass.php'], [
@@ -26,10 +34,5 @@ final class NoExtractRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsExplicitArrays(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ExplicitArrayClass.php'], []);
     }
 }

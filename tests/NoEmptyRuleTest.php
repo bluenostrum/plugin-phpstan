@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoEmptyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoEmptyRule> */
 final class NoEmptyRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoEmptyRuleTest extends RuleTestCase
         return new NoEmptyRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('empty() is reported')]
     public function testForbidsEmpty(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/EmptyClass.php'], [
@@ -26,10 +34,5 @@ final class NoEmptyRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

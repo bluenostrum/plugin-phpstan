@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoEmptyCatchRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoEmptyCatchRule> */
 final class NoEmptyCatchRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoEmptyCatchRuleTest extends RuleTestCase
         return new NoEmptyCatchRule();
     }
 
+    #[TestDox('Allows non-empty catch')]
+    public function testAllowsNonEmptyCatch(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NonEmptyCatchClass.php'], []);
+    }
+
+    #[TestDox('Forbids empty catch')]
     public function testForbidsEmptyCatch(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/EmptyCatchClass.php'], [
@@ -26,10 +34,5 @@ final class NoEmptyCatchRuleTest extends RuleTestCase
                 15,
             ],
         ]);
-    }
-
-    public function testAllowsNonEmptyCatch(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NonEmptyCatchClass.php'], []);
     }
 }

@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoElseIfRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoElseIfRule> */
 final class NoElseIfRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoElseIfRuleTest extends RuleTestCase
         return new NoElseIfRule();
     }
 
+    #[TestDox('Allows early returns')]
+    public function testAllowsEarlyReturns(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Else/EarlyReturnUsage.php'], []);
+    }
+
+    #[TestDox('elseif is reported')]
     public function testForbidsElseIf(): void
     {
         $this->analyse([__DIR__ . '/../data/Else/ElseIfUsage.php'], [
@@ -26,10 +34,5 @@ final class NoElseIfRuleTest extends RuleTestCase
                 13,
             ],
         ]);
-    }
-
-    public function testAllowsEarlyReturns(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Else/EarlyReturnUsage.php'], []);
     }
 }

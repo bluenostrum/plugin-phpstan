@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoIsNullRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoIsNullRule> */
 final class NoIsNullRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoIsNullRuleTest extends RuleTestCase
         return new NoIsNullRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('is_null() is reported')]
     public function testForbidsIsNull(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/IsNullClass.php'], [
@@ -26,10 +34,5 @@ final class NoIsNullRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

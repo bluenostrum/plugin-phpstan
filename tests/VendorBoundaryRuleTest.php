@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\VendorBoundaryRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
@@ -15,6 +16,16 @@ use function sprintf;
 final class VendorBoundaryRuleTest extends RuleTestCase
 {
     private const string ROOT = 'Bluenostrum\PhpStan\Tests\Rule\Data\VendorBoundary';
+
+    private function forbiddenMessage(string $currentModule, string $importedName, string $allowed): string
+    {
+        return sprintf(
+            'Module %s must not import %s. Allowed vendor prefixes: %s.',
+            $currentModule,
+            $importedName,
+            $allowed,
+        );
+    }
 
     #[Override]
     protected function getRule(): Rule
@@ -36,6 +47,40 @@ final class VendorBoundaryRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('Dev namespace gets dev vendors but not forbidden ones')]
+    public function testDevNamespaceGetsDevVendorsButNotForbiddenOnes(): void
+    {
+        $allowed = 'SharedVendor\Assert, AcmeVendor\Payments, TestVendor\TestKit, AcmeVendor\Cache';
+
+        $this->analyse(
+            [__DIR__ . '/../data/VendorBoundary/Billing/Tests/PaymentGatewayTest.php'],
+            [
+                [$this->forbiddenMessage('Billing', 'AcmeVendor\Mailer\Mailer', $allowed), 8],
+            ],
+        );
+    }
+
+    #[TestDox('Module with empty allowlist falls back to always allowed')]
+    public function testModuleWithEmptyAllowlistFallsBackToAlwaysAllowed(): void
+    {
+        $this->analyse(
+            [__DIR__ . '/../data/VendorBoundary/Ghost/Service/GhostService.php'],
+            [
+                [$this->forbiddenMessage('Ghost', 'AcmeVendor\Anything\Thing', 'SharedVendor\Assert'), 7],
+            ],
+        );
+    }
+
+    #[TestDox('Non-governed module is ignored')]
+    public function testNonGovernedModuleIsIgnored(): void
+    {
+        $this->analyse(
+            [__DIR__ . '/../data/VendorBoundary/Platform/Adapter/PlatformAdapter.php'],
+            [],
+        );
+    }
+
+    #[TestDox('Production code gets only production vendors')]
     public function testProductionCodeGetsOnlyProductionVendors(): void
     {
         // Allowed, exempt, internal and global imports stay silent; the
@@ -50,46 +95,6 @@ final class VendorBoundaryRuleTest extends RuleTestCase
                 [$this->forbiddenMessage('Billing', 'AcmeVendor\PaymentsExtra\Processor', $allowed), 10],
                 [$this->forbiddenMessage('Billing', 'TestVendor\TestKit\TestCase', $allowed), 14],
             ],
-        );
-    }
-
-    public function testDevNamespaceGetsDevVendorsButNotForbiddenOnes(): void
-    {
-        $allowed = 'SharedVendor\Assert, AcmeVendor\Payments, TestVendor\TestKit, AcmeVendor\Cache';
-
-        $this->analyse(
-            [__DIR__ . '/../data/VendorBoundary/Billing/Tests/PaymentGatewayTest.php'],
-            [
-                [$this->forbiddenMessage('Billing', 'AcmeVendor\Mailer\Mailer', $allowed), 8],
-            ],
-        );
-    }
-
-    public function testNonGovernedModuleIsIgnored(): void
-    {
-        $this->analyse(
-            [__DIR__ . '/../data/VendorBoundary/Platform/Adapter/PlatformAdapter.php'],
-            [],
-        );
-    }
-
-    public function testModuleWithEmptyAllowlistFallsBackToAlwaysAllowed(): void
-    {
-        $this->analyse(
-            [__DIR__ . '/../data/VendorBoundary/Ghost/Service/GhostService.php'],
-            [
-                [$this->forbiddenMessage('Ghost', 'AcmeVendor\Anything\Thing', 'SharedVendor\Assert'), 7],
-            ],
-        );
-    }
-
-    private function forbiddenMessage(string $currentModule, string $importedName, string $allowed): string
-    {
-        return sprintf(
-            'Module %s must not import %s. Allowed vendor prefixes: %s.',
-            $currentModule,
-            $importedName,
-            $allowed,
         );
     }
 }

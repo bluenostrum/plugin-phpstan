@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoEvalRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoEvalRule> */
 final class NoEvalRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoEvalRuleTest extends RuleTestCase
         return new NoEvalRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('eval() is reported')]
     public function testForbidsEval(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/EvalClass.php'], [
@@ -26,10 +34,5 @@ final class NoEvalRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

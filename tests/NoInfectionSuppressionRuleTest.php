@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoInfectionSuppressionRule> */
 final class NoInfectionSuppressionRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoInfectionSuppressionRuleTest extends RuleTestCase
         return new NoInfectionSuppressionRule();
     }
 
+    #[TestDox('Allows class without suppression')]
+    public function testAllowsClassWithoutSuppression(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NoSuppressionClass.php'], []);
+    }
+
+    #[TestDox('Forbids infection suppression')]
     public function testForbidsInfectionSuppression(): void
     {
         $this->analyse([__DIR__ . '/../data/Suppression/InfectionSuppressionClass.php'], [
@@ -28,11 +36,7 @@ final class NoInfectionSuppressionRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testAllowsClassWithoutSuppression(): void
-    {
-        $this->analyse([__DIR__ . '/../data/NoSuppressionClass.php'], []);
-    }
-
+    #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);

@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoHttpResponseHeaderRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoHttpResponseHeaderRule> */
 final class NoHttpResponseHeaderRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoHttpResponseHeaderRuleTest extends RuleTestCase
         return new NoHttpResponseHeaderRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('$http_response_header is reported')]
     public function testForbidsHttpResponseHeader(): void
     {
         $this->analyse([__DIR__ . '/../data/Deprecated/HttpResponseHeaderClass.php'], [
@@ -26,10 +34,5 @@ final class NoHttpResponseHeaderRuleTest extends RuleTestCase
                 13,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

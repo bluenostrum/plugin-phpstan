@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoMagicMethodRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoMagicMethodRule> */
 final class NoMagicMethodRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoMagicMethodRuleTest extends RuleTestCase
         return new NoMagicMethodRule();
     }
 
+    #[TestDox('Allows non-forbidden magic methods')]
+    public function testAllowsNonForbiddenMagicMethods(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoMagicMethodClass.php'], []);
+    }
+
+    #[TestDox('Forbids magic methods')]
     public function testForbidsMagicMethods(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MagicMethodClass.php'], [
@@ -44,11 +52,7 @@ final class NoMagicMethodRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testAllowsNonForbiddenMagicMethods(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoMagicMethodClass.php'], []);
-    }
-
+    #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);

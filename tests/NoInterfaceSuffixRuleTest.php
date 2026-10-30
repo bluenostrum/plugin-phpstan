@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoInterfaceSuffixRule> */
 final class NoInterfaceSuffixRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoInterfaceSuffixRuleTest extends RuleTestCase
         return new NoInterfaceSuffixRule();
     }
 
+    #[TestDox('Allows interface without suffix')]
+    public function testAllowsInterfaceWithoutSuffix(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Naming/ValidInterface.php'], []);
+    }
+
+    #[TestDox('Forbids interface suffix')]
     public function testForbidsInterfaceSuffix(): void
     {
         $this->analyse([__DIR__ . '/../data/Naming/InterfaceSuffixedInterface.php'], [
@@ -26,10 +34,5 @@ final class NoInterfaceSuffixRuleTest extends RuleTestCase
                 7,
             ],
         ]);
-    }
-
-    public function testAllowsInterfaceWithoutSuffix(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Naming/ValidInterface.php'], []);
     }
 }

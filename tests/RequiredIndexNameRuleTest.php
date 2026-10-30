@@ -12,6 +12,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
 use ReflectionIntersectionType;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -28,17 +29,48 @@ use function sprintf;
 /** @extends RuleTestCase<RequiredIndexNameRule> */
 final class RequiredIndexNameRuleTest extends RuleTestCase
 {
+    private function acceptsString(ReflectionParameter $reflectionParameter): bool
+    {
+        $type = $reflectionParameter->getType();
+
+        $types = match (true) {
+            $type instanceof ReflectionNamedType => [$type],
+            $type instanceof ReflectionUnionType => $type->getTypes(),
+            default => [],
+        };
+
+        return array_any($types, $this->isStringType(...));
+    }
+
     #[Override]
     protected function getRule(): Rule
     {
         return new RequiredIndexNameRule();
     }
 
-    public function testNamedIndexesAndConstraintsPass(): void
+    private function isStringType(ReflectionNamedType|ReflectionIntersectionType $memberType): bool
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/NamedIndexes.php'], []);
+        return $memberType instanceof ReflectionNamedType
+            && in_array($memberType->getName(), ['string', 'mixed'], true);
     }
 
+    private function message(string $attribute): string
+    {
+        return sprintf(
+            '#[%s] must declare a non-empty name;'
+            . ' Doctrine otherwise autogenerates a hash-based one that changes with the table or columns.',
+            $attribute,
+        );
+    }
+
+    /** @return iterable<string, array{class-string}> */
+    public static function provideAttributeClasses(): iterable
+    {
+        yield 'Index' => [Index::class];
+        yield 'UniqueConstraint' => [UniqueConstraint::class];
+    }
+
+    #[TestDox('Missing and blank names are flagged')]
     public function testMissingAndBlankNamesAreFlagged(): void
     {
         $this->analyse([__DIR__ . '/../data/Doctrine/UnnamedIndexes.php'], [
@@ -52,9 +84,10 @@ final class RequiredIndexNameRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testOtherAttributesAndHomonymsAreIgnored(): void
+    #[TestDox('Named indexes and constraints pass')]
+    public function testNamedIndexesAndConstraintsPass(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
+        $this->analyse([__DIR__ . '/../data/Doctrine/NamedIndexes.php'], []);
     }
 
     /**
@@ -65,6 +98,7 @@ final class RequiredIndexNameRuleTest extends RuleTestCase
      * @param class-string $attributeClass
      */
     #[DataProvider('provideAttributeClasses')]
+    #[TestDox('Name is the only string parameter')]
     public function testNameIsTheOnlyStringParameter(string $attributeClass): void
     {
         $stringParameters = array_values(array_filter(
@@ -81,38 +115,9 @@ final class RequiredIndexNameRuleTest extends RuleTestCase
         );
     }
 
-    /** @return iterable<string, array{class-string}> */
-    public static function provideAttributeClasses(): iterable
+    #[TestDox('Other attributes and homonyms are ignored')]
+    public function testOtherAttributesAndHomonymsAreIgnored(): void
     {
-        yield 'Index' => [Index::class];
-        yield 'UniqueConstraint' => [UniqueConstraint::class];
-    }
-
-    private function acceptsString(ReflectionParameter $reflectionParameter): bool
-    {
-        $type = $reflectionParameter->getType();
-
-        $types = match (true) {
-            $type instanceof ReflectionNamedType => [$type],
-            $type instanceof ReflectionUnionType => $type->getTypes(),
-            default => [],
-        };
-
-        return array_any($types, $this->isStringType(...));
-    }
-
-    private function isStringType(ReflectionNamedType|ReflectionIntersectionType $memberType): bool
-    {
-        return $memberType instanceof ReflectionNamedType
-            && in_array($memberType->getName(), ['string', 'mixed'], true);
-    }
-
-    private function message(string $attribute): string
-    {
-        return sprintf(
-            '#[%s] must declare a non-empty name;'
-            . ' Doctrine otherwise autogenerates a hash-based one that changes with the table or columns.',
-            $attribute,
-        );
+        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
     }
 }

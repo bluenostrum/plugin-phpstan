@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoNonCanonicalCastRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoNonCanonicalCastRule> */
 final class NoNonCanonicalCastRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoNonCanonicalCastRuleTest extends RuleTestCase
         return new NoNonCanonicalCastRule();
     }
 
+    #[TestDox('Allows canonical casts')]
+    public function testAllowsCanonicalCasts(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Cast/CanonicalCastClass.php'], []);
+    }
+
+    #[TestDox('Forbids non-canonical casts')]
     public function testForbidsNonCanonicalCasts(): void
     {
         $this->analyse([__DIR__ . '/../data/Cast/NonCanonicalCastClass.php'], [
@@ -38,10 +46,5 @@ final class NoNonCanonicalCastRuleTest extends RuleTestCase
                 26,
             ],
         ]);
-    }
-
-    public function testAllowsCanonicalCasts(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Cast/CanonicalCastClass.php'], []);
     }
 }

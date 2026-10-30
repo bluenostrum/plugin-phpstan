@@ -9,6 +9,7 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\Doctrine\AuditedBase;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
@@ -24,30 +25,13 @@ final class RequiredForeignKeyIndexRuleTest extends RuleTestCase
         return new RequiredForeignKeyIndexRule();
     }
 
+    #[TestDox('Indexed foreign keys pass')]
     public function testIndexedForeignKeysPass(): void
     {
         $this->analyse([__DIR__ . '/../data/Doctrine/IndexedForeignKeys.php'], []);
     }
 
-    public function testUnindexedForeignKeysAreFlagged(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Doctrine/UnindexedForeignKeys.php'], [
-            [$this->unindexed('ManyToOne', '$order', "'order_id'"), 21],
-            [$this->unindexed('ManyToOne', '$carrier', "'carrier_id'"), 24],
-            [$this->unindexed('ManyToOne', '$origin', "'origin_id'"), 29],
-            [$this->unindexed('ManyToOne', '$region', "'region_code', 'region_country'"), 34],
-            [
-                '#[JoinColumn] on $voucher must not set unique: true;'
-                . ' declare a named #[UniqueConstraint] on the column instead.'
-                . ' Doctrine otherwise adds a UNIQ_<hash> index that changes with the table or columns.',
-                40,
-            ],
-            [$this->unindexed('ManyToOne', '$ledger', "'ledger_id'"), 45],
-            [$this->unindexed('OneToOne', '$invoice', "'invoice_id'"), 50],
-            [$this->unindexed('ManyToOne', '$issuer', "'issuer_id'"), 54],
-        ]);
-    }
-
+    #[TestDox('Mapped superclass association is checked on the entity')]
     public function testMappedSuperclassAssociationIsCheckedOnTheEntity(): void
     {
         $base = __DIR__ . '/../data/Doctrine/AuditedBase.php';
@@ -65,9 +49,30 @@ final class RequiredForeignKeyIndexRuleTest extends RuleTestCase
         ]);
     }
 
+    #[TestDox('Other attributes and homonyms are ignored')]
     public function testOtherAttributesAndHomonymsAreIgnored(): void
     {
         $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
+    }
+
+    #[TestDox('Unindexed foreign keys are flagged')]
+    public function testUnindexedForeignKeysAreFlagged(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Doctrine/UnindexedForeignKeys.php'], [
+            [$this->unindexed('ManyToOne', '$order', "'order_id'"), 21],
+            [$this->unindexed('ManyToOne', '$carrier', "'carrier_id'"), 24],
+            [$this->unindexed('ManyToOne', '$origin', "'origin_id'"), 29],
+            [$this->unindexed('ManyToOne', '$region', "'region_code', 'region_country'"), 34],
+            [
+                '#[JoinColumn] on $voucher must not set unique: true;'
+                . ' declare a named #[UniqueConstraint] on the column instead.'
+                . ' Doctrine otherwise adds a UNIQ_<hash> index that changes with the table or columns.',
+                40,
+            ],
+            [$this->unindexed('ManyToOne', '$ledger', "'ledger_id'"), 45],
+            [$this->unindexed('OneToOne', '$invoice', "'invoice_id'"), 50],
+            [$this->unindexed('ManyToOne', '$issuer', "'issuer_id'"), 54],
+        ]);
     }
 
     private function unindexed(string $association, string $property, string $columns): string

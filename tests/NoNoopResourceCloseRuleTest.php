@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoNoopResourceCloseRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoNoopResourceCloseRule> */
 final class NoNoopResourceCloseRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoNoopResourceCloseRuleTest extends RuleTestCase
         return new NoNoopResourceCloseRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('Forbids noop resource close')]
     public function testForbidsNoopResourceClose(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoopResourceCloseClass.php'], [
@@ -26,10 +34,5 @@ final class NoNoopResourceCloseRuleTest extends RuleTestCase
                 13,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

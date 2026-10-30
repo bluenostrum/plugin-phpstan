@@ -11,6 +11,7 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\Message;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
@@ -22,6 +23,11 @@ final class AttributeTargetRuleTest extends RuleTestCase
     /** @var class-string */
     private string $attributeClass = AccessControl::class;
 
+    private function fixture(string $class): string
+    {
+        return __DIR__ . '/../data/AttributeTarget/' . $class . '.php';
+    }
+
     #[Override]
     protected function getRule(): Rule
     {
@@ -32,21 +38,46 @@ final class AttributeTargetRuleTest extends RuleTestCase
         );
     }
 
-    public function testClassesImplementingTheInterfaceMayCarryTheAttribute(): void
+    private function notConcrete(string $class, string $kind): string
     {
-        // Direct and inherited (sub-interface) implementations both qualify;
-        // unrelated attributes and unannotated classes are ignored.
-        $this->analyse(
-            [
-                $this->fixture('AuthenticatedMessage'),
-                $this->fixture('AnonymousCommand'),
-                $this->fixture('UnrelatedService'),
-                $this->fixture('PlainService'),
-            ],
-            [],
+        return sprintf(
+            '#[Authenticated] may only be declared on a concrete class implementing %s; %s%s is %s.',
+            Message::class,
+            self::DATA_NAMESPACE,
+            $class,
+            $kind,
         );
     }
 
+    private function notImplementing(string $attribute, string $class): string
+    {
+        return sprintf(
+            '#[%s] may only be declared on a class implementing %s; %s%s does not.',
+            $attribute,
+            Message::class,
+            self::DATA_NAMESPACE,
+            $class,
+        );
+    }
+
+    #[TestDox('An attribute class restricts only itself')]
+    public function testAnAttributeClassRestrictsOnlyItself(): void
+    {
+        $this->attributeClass = Authenticated::class;
+
+        $this->analyse(
+            [
+                $this->fixture('Anonymous'),
+                $this->fixture('MiscasedService'),
+                $this->fixture('DoublyAnnotatedService'),
+            ],
+            [
+                [$this->notImplementing('Authenticated', 'DoublyAnnotatedService'), 7],
+            ],
+        );
+    }
+
+    #[TestDox('A parent type restricts every attribute extending it')]
     public function testAParentTypeRestrictsEveryAttributeExtendingIt(): void
     {
         // A miscased reference is reported under its canonical name, and each
@@ -69,22 +100,23 @@ final class AttributeTargetRuleTest extends RuleTestCase
         );
     }
 
-    public function testAnAttributeClassRestrictsOnlyItself(): void
+    #[TestDox('Classes implementing the interface may carry the attribute')]
+    public function testClassesImplementingTheInterfaceMayCarryTheAttribute(): void
     {
-        $this->attributeClass = Authenticated::class;
-
+        // Direct and inherited (sub-interface) implementations both qualify;
+        // unrelated attributes and unannotated classes are ignored.
         $this->analyse(
             [
-                $this->fixture('Anonymous'),
-                $this->fixture('MiscasedService'),
-                $this->fixture('DoublyAnnotatedService'),
+                $this->fixture('AuthenticatedMessage'),
+                $this->fixture('AnonymousCommand'),
+                $this->fixture('UnrelatedService'),
+                $this->fixture('PlainService'),
             ],
-            [
-                [$this->notImplementing('Authenticated', 'DoublyAnnotatedService'), 7],
-            ],
+            [],
         );
     }
 
+    #[TestDox('Non-concrete declarations carrying the attribute are flagged')]
     public function testNonConcreteDeclarationsCarryingTheAttributeAreFlagged(): void
     {
         // Attributes are not inherited, so even an abstract class or interface
@@ -100,33 +132,6 @@ final class AttributeTargetRuleTest extends RuleTestCase
                 [$this->notConcrete('AuthenticatedContract', 'an interface'), 7],
                 [$this->notConcrete('AuthenticatedBehaviour', 'a trait'), 7],
             ],
-        );
-    }
-
-    private function fixture(string $class): string
-    {
-        return __DIR__ . '/../data/AttributeTarget/' . $class . '.php';
-    }
-
-    private function notImplementing(string $attribute, string $class): string
-    {
-        return sprintf(
-            '#[%s] may only be declared on a class implementing %s; %s%s does not.',
-            $attribute,
-            Message::class,
-            self::DATA_NAMESPACE,
-            $class,
-        );
-    }
-
-    private function notConcrete(string $class, string $kind): string
-    {
-        return sprintf(
-            '#[Authenticated] may only be declared on a concrete class implementing %s; %s%s is %s.',
-            Message::class,
-            self::DATA_NAMESPACE,
-            $class,
-            $kind,
         );
     }
 }

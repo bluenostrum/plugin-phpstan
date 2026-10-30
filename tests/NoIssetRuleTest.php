@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoIssetRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoIssetRule> */
 final class NoIssetRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoIssetRuleTest extends RuleTestCase
         return new NoIssetRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('isset() is reported')]
     public function testForbidsIsset(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/IssetClass.php'], [
@@ -26,10 +34,5 @@ final class NoIssetRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

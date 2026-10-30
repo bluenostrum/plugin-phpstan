@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoPhpcsSuppressionRule> */
 final class NoPhpcsSuppressionRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoPhpcsSuppressionRuleTest extends RuleTestCase
         return new NoPhpcsSuppressionRule();
     }
 
+    #[TestDox('Allows class without suppression')]
+    public function testAllowsClassWithoutSuppression(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NoSuppressionClass.php'], []);
+    }
+
+    #[TestDox('Forbids PHPCS suppression')]
     public function testForbidsPhpcsSuppression(): void
     {
         $this->analyse([__DIR__ . '/../data/Suppression/PhpcsSuppressionClass.php'], [
@@ -28,11 +36,7 @@ final class NoPhpcsSuppressionRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testAllowsClassWithoutSuppression(): void
-    {
-        $this->analyse([__DIR__ . '/../data/NoSuppressionClass.php'], []);
-    }
-
+    #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);

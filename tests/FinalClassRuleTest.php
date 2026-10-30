@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\FinalClassRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<FinalClassRule> */
 final class FinalClassRuleTest extends RuleTestCase
@@ -18,6 +19,19 @@ final class FinalClassRuleTest extends RuleTestCase
         return new FinalClassRule('test.final');
     }
 
+    #[TestDox('Abstract class ignored')]
+    public function testAbstractClassIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
+    }
+
+    #[TestDox('Interface ignored')]
+    public function testInterfaceIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+    }
+
+    #[TestDox('A non-final class is reported')]
     public function testNonFinalClass(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalNonReadonlyClass.php'], [
@@ -28,23 +42,15 @@ final class FinalClassRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testValidFinalClass(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);
-    }
-
-    public function testAbstractClassIgnored(): void
-    {
-        $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
-    }
-
-    public function testInterfaceIgnored(): void
-    {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
-    }
-
+    #[TestDox('Trait ignored')]
     public function testTraitIgnored(): void
     {
         $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);
+    }
+
+    #[TestDox('A final class passes')]
+    public function testValidFinalClass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);
     }
 }

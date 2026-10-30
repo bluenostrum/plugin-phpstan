@@ -10,6 +10,7 @@ use Bluenostrum\PhpStan\Tests\Rule\Data\TestInterface;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<InterfaceConstraintRule> */
 final class InterfaceConstraintRuleTest extends RuleTestCase
@@ -22,6 +23,7 @@ final class InterfaceConstraintRuleTest extends RuleTestCase
         return new InterfaceConstraintRule($finalClassRule, TestInterface::class);
     }
 
+    #[TestDox('Applies rule to class implementing interface')]
     public function testAppliesRuleToClassImplementingInterface(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalTestInterfaceImpl.php'], [
@@ -32,16 +34,19 @@ final class InterfaceConstraintRuleTest extends RuleTestCase
         ]);
     }
 
+    #[TestDox('Ignores class not implementing interface')]
     public function testIgnoresClassNotImplementingInterface(): void
     {
         $this->analyse([__DIR__ . '/../data/NonFinalClass.php'], []);
     }
 
+    #[TestDox('Ignores interface')]
     public function testIgnoresInterface(): void
     {
         $this->analyse([__DIR__ . '/../data/TestInterface.php'], []);
     }
 
+    #[TestDox('Ignores trait')]
     public function testIgnoresTrait(): void
     {
         $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);

@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoEchoRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoEchoRule> */
 final class NoEchoRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoEchoRuleTest extends RuleTestCase
         return new NoEchoRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('echo is reported')]
     public function testForbidsEcho(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/EchoClass.php'], [
@@ -26,10 +34,5 @@ final class NoEchoRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

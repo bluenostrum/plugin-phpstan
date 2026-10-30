@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoErrorSuppressionRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoErrorSuppressionRule> */
 final class NoErrorSuppressionRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoErrorSuppressionRuleTest extends RuleTestCase
         return new NoErrorSuppressionRule();
     }
 
+    #[TestDox('Allows normal calls')]
+    public function testAllowsNormalCalls(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NoErrorSuppressionClass.php'], []);
+    }
+
+    #[TestDox('Forbids error suppression')]
     public function testForbidsErrorSuppression(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ErrorSuppressionClass.php'], [
@@ -26,10 +34,5 @@ final class NoErrorSuppressionRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCalls(): void
-    {
-        $this->analyse([__DIR__ . '/../data/NoErrorSuppressionClass.php'], []);
     }
 }

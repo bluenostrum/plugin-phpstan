@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\DeclareStrictTypesRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<DeclareStrictTypesRule> */
 final class DeclareStrictTypesRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class DeclareStrictTypesRuleTest extends RuleTestCase
         return new DeclareStrictTypesRule();
     }
 
+    #[TestDox('Allows file with strict types')]
+    public function testAllowsFileWithStrictTypes(): void
+    {
+        $this->analyse([__DIR__ . '/../data/NoErrorSuppressionClass.php'], []);
+    }
+
+    #[TestDox('Forbids missing strict types')]
     public function testForbidsMissingStrictTypes(): void
     {
         $this->analyse([__DIR__ . '/../data/DeclareStrictTypes/MissingStrictTypes.php'], [
@@ -26,10 +34,5 @@ final class DeclareStrictTypesRuleTest extends RuleTestCase
                 3,
             ],
         ]);
-    }
-
-    public function testAllowsFileWithStrictTypes(): void
-    {
-        $this->analyse([__DIR__ . '/../data/NoErrorSuppressionClass.php'], []);
     }
 }

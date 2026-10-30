@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoSetAccessibleRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoSetAccessibleRule> */
 final class NoSetAccessibleRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoSetAccessibleRuleTest extends RuleTestCase
         return new NoSetAccessibleRule();
     }
 
+    #[TestDox('Allows normal reflection')]
+    public function testAllowsNormalReflection(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Reflection/ValidReflectionClass.php'], []);
+    }
+
+    #[TestDox('setAccessible() is reported')]
     public function testForbidsSetAccessible(): void
     {
         $this->analyse([__DIR__ . '/../data/Reflection/SetAccessibleClass.php'], [
@@ -26,10 +34,5 @@ final class NoSetAccessibleRuleTest extends RuleTestCase
                 14,
             ],
         ]);
-    }
-
-    public function testAllowsNormalReflection(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Reflection/ValidReflectionClass.php'], []);
     }
 }

@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoOwningOneToOneRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 use function sprintf;
 
@@ -20,34 +21,6 @@ final class NoOwningOneToOneRuleTest extends RuleTestCase
         return new NoOwningOneToOneRule();
     }
 
-    public function testInverseIdentifierAndCompositeOneToOnesPass(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OneToOneSides.php'], []);
-    }
-
-    public function testOneToOnesSpannedByADeclaredUniqueConstraintPass(): void
-    {
-        $this->analyse([
-            __DIR__ . '/../data/Doctrine/CoveredOneToOne.php',
-            __DIR__ . '/../data/Doctrine/CoveredOneToOneBase.php',
-        ], []);
-    }
-
-    public function testOwningSingleColumnOneToOnesWithoutASpanningConstraintAreFlagged(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OwningOneToOne.php'], [
-            [$this->message('OneToOne', '$settings', 'settings_id'), 24],
-            [$this->message('onetoone', '$avatar', 'avatar_id'), 28],
-            [$this->message('OneToOne', '$cover', 'cover_id'), 33],
-            [$this->message('OneToOne', '$banner', 'banner_id'), 38],
-        ]);
-    }
-
-    public function testOtherAttributesAndHomonymsAreIgnored(): void
-    {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
-    }
-
     private function message(string $attribute, string $property, string $column): string
     {
         return sprintf(
@@ -58,5 +31,37 @@ final class NoOwningOneToOneRuleTest extends RuleTestCase
             $property,
             $column,
         );
+    }
+
+    #[TestDox('Inverse identifier and composite one-to-ones pass')]
+    public function testInverseIdentifierAndCompositeOneToOnesPass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Doctrine/OneToOneSides.php'], []);
+    }
+
+    #[TestDox('One-to-ones spanned by a declared unique constraint pass')]
+    public function testOneToOnesSpannedByADeclaredUniqueConstraintPass(): void
+    {
+        $this->analyse([
+            __DIR__ . '/../data/Doctrine/CoveredOneToOne.php',
+            __DIR__ . '/../data/Doctrine/CoveredOneToOneBase.php',
+        ], []);
+    }
+
+    #[TestDox('Other attributes and homonyms are ignored')]
+    public function testOtherAttributesAndHomonymsAreIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
+    }
+
+    #[TestDox('Owning single column one-to-ones without a spanning constraint are flagged')]
+    public function testOwningSingleColumnOneToOnesWithoutASpanningConstraintAreFlagged(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Doctrine/OwningOneToOne.php'], [
+            [$this->message('OneToOne', '$settings', 'settings_id'), 24],
+            [$this->message('onetoone', '$avatar', 'avatar_id'), 28],
+            [$this->message('OneToOne', '$cover', 'cover_id'), 33],
+            [$this->message('OneToOne', '$banner', 'banner_id'), 38],
+        ]);
     }
 }

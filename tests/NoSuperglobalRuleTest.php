@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoSuperglobalRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoSuperglobalRule> */
 final class NoSuperglobalRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoSuperglobalRuleTest extends RuleTestCase
         return new NoSuperglobalRule();
     }
 
+    #[TestDox('Allows injected dependencies')]
+    public function testAllowsInjectedDependencies(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoSuperglobalClass.php'], []);
+    }
+
+    #[TestDox('Forbids superglobals')]
     public function testForbidsSuperglobals(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/SuperglobalClass.php'], [
@@ -30,10 +38,5 @@ final class NoSuperglobalRuleTest extends RuleTestCase
                 16,
             ],
         ]);
-    }
-
-    public function testAllowsInjectedDependencies(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoSuperglobalClass.php'], []);
     }
 }

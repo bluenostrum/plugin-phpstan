@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\PrivatePropertyRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<PrivatePropertyRule> */
 final class PrivatePropertyRuleTest extends RuleTestCase
@@ -18,20 +19,19 @@ final class PrivatePropertyRuleTest extends RuleTestCase
         return new PrivatePropertyRule('test.private');
     }
 
-    public function testPublicProperties(): void
+    #[TestDox('Ignores inherited properties')]
+    public function testIgnoresInheritedProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
-            [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be private.",
-                7,
-            ],
-            [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
-                7,
-            ],
-        ]);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedPublicPropertyChild.php'], []);
     }
 
+    #[TestDox('Interface ignored')]
+    public function testInterfaceIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+    }
+
+    #[TestDox('Mixed visibility reports all non-private properties')]
     public function testMixedVisibilityReportsAllNonPrivateProperties(): void
     {
         $this->analyse([__DIR__ . '/../data/BuildingBlock/MixedVisibilityClass.php'], [
@@ -46,23 +46,30 @@ final class PrivatePropertyRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testValidPrivateClass(): void
+    #[TestDox('Public properties are reported')]
+    public function testPublicProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/PrivateOnlyClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
+            [
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be private.",
+                7,
+            ],
+            [
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
+                7,
+            ],
+        ]);
     }
 
-    public function testIgnoresInheritedProperties(): void
-    {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedPublicPropertyChild.php'], []);
-    }
-
-    public function testInterfaceIgnored(): void
-    {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
-    }
-
+    #[TestDox('Trait ignored')]
     public function testTraitIgnored(): void
     {
         $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);
+    }
+
+    #[TestDox('A class with only private properties passes')]
+    public function testValidPrivateClass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/PrivateOnlyClass.php'], []);
     }
 }

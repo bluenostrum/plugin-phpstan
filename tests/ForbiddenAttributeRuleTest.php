@@ -9,6 +9,7 @@ use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<ForbiddenAttributeRule> */
 final class ForbiddenAttributeRuleTest extends RuleTestCase
@@ -23,11 +24,31 @@ final class ForbiddenAttributeRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('#[DoesNotPerformAssertions] is ignored')]
+    public function testIgnoresDoesNotPerformAssertions(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithDoesNotPerformAssertions.php'], []);
+    }
+
+    #[TestDox('#[IgnoreDeprecations] is ignored')]
+    public function testIgnoresIgnoreDeprecations(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithIgnoreDeprecations.php'], []);
+    }
+
+    #[TestDox('Ignores other attributes')]
     public function testIgnoresOtherAttributes(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithoutForbiddenAttribute.php'], []);
     }
 
+    #[TestDox('#[WithoutErrorHandler] is ignored')]
+    public function testIgnoresWithoutErrorHandler(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithWithoutErrorHandler.php'], []);
+    }
+
+    #[TestDox('Reports class-level attribute')]
     public function testReportsClassLevelAttribute(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithForbiddenAttribute.php'], [
@@ -39,6 +60,7 @@ final class ForbiddenAttributeRuleTest extends RuleTestCase
         ]);
     }
 
+    #[TestDox('Reports method-level attribute')]
     public function testReportsMethodLevelAttribute(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/MethodWithForbiddenAttribute.php'], [
@@ -48,20 +70,5 @@ final class ForbiddenAttributeRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testIgnoresIgnoreDeprecations(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithIgnoreDeprecations.php'], []);
-    }
-
-    public function testIgnoresWithoutErrorHandler(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithWithoutErrorHandler.php'], []);
-    }
-
-    public function testIgnoresDoesNotPerformAssertions(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithDoesNotPerformAssertions.php'], []);
     }
 }

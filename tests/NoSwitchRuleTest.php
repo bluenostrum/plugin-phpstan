@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoSwitchRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoSwitchRule> */
 final class NoSwitchRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoSwitchRuleTest extends RuleTestCase
         return new NoSwitchRule();
     }
 
+    #[TestDox('Allows match')]
+    public function testAllowsMatch(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('switch is reported')]
     public function testForbidsSwitch(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/SwitchClass.php'], [
@@ -26,10 +34,5 @@ final class NoSwitchRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsMatch(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

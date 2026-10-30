@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoLegacyRandRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoLegacyRandRule> */
 final class NoLegacyRandRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoLegacyRandRuleTest extends RuleTestCase
         return new NoLegacyRandRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('Forbids legacy rand')]
     public function testForbidsLegacyRand(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/LegacyRandClass.php'], [
@@ -30,10 +38,5 @@ final class NoLegacyRandRuleTest extends RuleTestCase
                 16,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

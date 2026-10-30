@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoCompactRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoCompactRule> */
 final class NoCompactRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoCompactRuleTest extends RuleTestCase
         return new NoCompactRule();
     }
 
+    #[TestDox('Allows explicit array')]
+    public function testAllowsExplicitArray(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ExplicitArrayClass.php'], []);
+    }
+
+    #[TestDox('compact() is reported')]
     public function testForbidsCompact(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/CompactClass.php'], [
@@ -26,10 +34,5 @@ final class NoCompactRuleTest extends RuleTestCase
                 14,
             ],
         ]);
-    }
-
-    public function testAllowsExplicitArray(): void
-    {
-        $this->analyse([__DIR__ . '/../data/ExplicitArrayClass.php'], []);
     }
 }

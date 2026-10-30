@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoCastToObjectRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoCastToObjectRule> */
 final class NoCastToObjectRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoCastToObjectRuleTest extends RuleTestCase
         return new NoCastToObjectRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('Forbids cast to object')]
     public function testForbidsCastToObject(): void
     {
         $this->analyse([__DIR__ . '/../data/Cast/CastToObjectClass.php'], [
@@ -26,10 +34,5 @@ final class NoCastToObjectRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }

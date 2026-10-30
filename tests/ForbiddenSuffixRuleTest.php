@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\ForbiddenSuffixRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<ForbiddenSuffixRule> */
 final class ForbiddenSuffixRuleTest extends RuleTestCase
@@ -33,6 +34,24 @@ final class ForbiddenSuffixRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('A class ending in a forbidden suffix is reported')]
+    public function testForbiddenSuffix(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/BadSuffix.php'], [
+            [
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\BadSuffix' must not end with 'Suffix' suffix.",
+                7,
+            ],
+        ]);
+    }
+
+    #[TestDox('Interface ignored')]
+    public function testInterfaceIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+    }
+
+    #[TestDox('Miscased suffixes are flagged')]
     public function testMiscasedSuffixesAreFlagged(): void
     {
         $prefix = 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\MiscasedSuffix\\';
@@ -49,33 +68,21 @@ final class ForbiddenSuffixRuleTest extends RuleTestCase
         ]);
     }
 
-    public function testForbiddenSuffix(): void
+    #[TestDox('A class without a forbidden suffix passes')]
+    public function testNoForbiddenSuffixFound(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/BadSuffix.php'], [
-            [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\BadSuffix' must not end with 'Suffix' suffix.",
-                7,
-            ],
-        ]);
+        $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);
     }
 
-    public function testValidClass(): void
-    {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/SuffixedClass.php'], []);
-    }
-
-    public function testInterfaceIgnored(): void
-    {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
-    }
-
+    #[TestDox('Trait ignored')]
     public function testTraitIgnored(): void
     {
         $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);
     }
 
-    public function testNoForbiddenSuffixFound(): void
+    #[TestDox('A class whose name merely contains the suffix passes')]
+    public function testValidClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/SuffixedClass.php'], []);
     }
 }

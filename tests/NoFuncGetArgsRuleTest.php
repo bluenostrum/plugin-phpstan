@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\Rule\NoFuncGetArgsRule;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoFuncGetArgsRule> */
 final class NoFuncGetArgsRuleTest extends RuleTestCase
@@ -18,6 +19,13 @@ final class NoFuncGetArgsRuleTest extends RuleTestCase
         return new NoFuncGetArgsRule();
     }
 
+    #[TestDox('Allows normal code')]
+    public function testAllowsNormalCode(): void
+    {
+        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+    }
+
+    #[TestDox('func_get_args() is reported')]
     public function testForbidsFuncGetArgs(): void
     {
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/FuncGetArgsClass.php'], [
@@ -26,10 +34,5 @@ final class NoFuncGetArgsRuleTest extends RuleTestCase
                 11,
             ],
         ]);
-    }
-
-    public function testAllowsNormalCode(): void
-    {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
     }
 }
