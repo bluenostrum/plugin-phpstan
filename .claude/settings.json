@@ -1,12 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "Bash(bin/check:*)",
-      "Bash(bin/ci:*)",
       "Bash(bin/generate-sensitive-parameters:*)",
-      "Bash(bin/pre-commit:*)",
-      "Bash(bin/pre-push:*)",
-      "Bash(bin/setup:*)",
       "Bash(composer audit:*)",
       "Bash(composer coverage:*)",
       "Bash(composer deps:*)",
@@ -52,6 +47,7 @@
       "Bash(rector process:*)",
       "Bash(tail:*)",
       "Bash(tree:*)",
+      "Bash(vendor/bin/bluenostrum-pipeline:*)",
       "Bash(vendor/bin/phpcbf:*)",
       "Bash(vendor/bin/phpcs:*)",
       "Bash(vendor/bin/phpstan:*)",

@@ -22,21 +22,26 @@
     },
     "require-dev": {
         "ext-xdebug": "*",
-        "captainhook/captainhook-phar": "^5.29",
-        "captainhook/plugin-composer": "^5.3",
+        "bluenostrum/plugin-captainhook": "^1.0.1",
         "doctrine/coding-standard": "^14.0",
         "doctrine/orm": "^3.7",
         "ergebnis/composer-normalize": "^2.52",
         "nikic/php-parser": "^5.9",
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpunit/phpunit": "^13.4.4",
-        "ramsey/conventional-commits": "^1.7",
         "rector/rector": "^2.5",
         "roave/security-advisories": "dev-latest",
         "shipmonk/composer-dependency-analyser": "^1.8",
         "squizlabs/php_codesniffer": "^4.0",
         "vimeo/psalm": "^6.19"
     },
+    "repositories": [
+        {
+            "name": "plugin-captainhook",
+            "type": "vcs",
+            "url": "https://github.com/bluenostrum/plugin-captainhook"
+        }
+    ],
     "autoload": {
         "psr-4": {
             "Bluenostrum\\PhpStan\\Rule\\": "src/"
@@ -58,6 +63,10 @@
         "sort-packages": true
     },
     "extra": {
+        "captainhook": {
+            "config": "vendor/bluenostrum/plugin-captainhook/captainhook.json",
+            "force-install": true
+        },
         "phpstan": {
             "includes": [
                 "extension.neon"
