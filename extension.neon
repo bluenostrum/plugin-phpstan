@@ -1,5 +1,9 @@
 parameters:
     level: max
+    paths:
+        - %currentWorkingDirectory%/src
+        - %currentWorkingDirectory%/tests
+    tmpDir: %currentWorkingDirectory%/var/phpstan
     type_coverage:
         constant: 100
         param: 100

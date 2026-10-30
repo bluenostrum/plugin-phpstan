@@ -10,6 +10,12 @@ composer require --dev bluenostrum/plugin-phpstan
 
 The extension is auto-registered via PHPStan's `composer.json` `extra.phpstan.includes`.
 
+`extension.neon` sets `level: max`, analyses `src/` and `tests/` (php-pds/skeleton) and keeps its
+cache in `var/phpstan/`, all against the working directory, so run PHPStan from the project root.
+A project's `phpstan.neon` lists only the other paths it analyses (`bin`, `public`,
+`resources/migrations`): PHPStan appends them, and listing `src` or `tests` again analyses them
+twice.
+
 ## Rules included automatically
 
 These rules are registered by `extension.neon` and apply to any project using this package.
