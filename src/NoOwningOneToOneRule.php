@@ -93,6 +93,65 @@ final readonly class NoOwningOneToOneRule implements Rule
         return ClassPropertyNode::class;
     }
 
+    private function hasMappedBy(Attribute $attribute, Scope $scope): bool
+    {
+        $mappedBy = $this->attributeReader->named($attribute->args, 'mappedBy')
+            ?? $this->attributeReader->positional($attribute->args, self::MAPPED_BY_POSITION);
+
+        return $mappedBy instanceof Arg && ! $scope->getType($mappedBy->value)->isNull()->yes();
+    }
+
+    private function isSpannedByDeclaredConstraint(
+        ClassReflection $classReflection,
+        string $property,
+        string|null $column,
+    ): bool {
+        foreach ([$classReflection, ...$classReflection->getParents()] as $class) {
+            $nativeClass = $class->getNativeReflection();
+
+            if (! $nativeClass instanceof ReflectionClass) {
+                continue;
+            }
+
+            foreach ($nativeClass->getAttributes() as $attribute) {
+                if (strtolower($attribute->getName()) !== strtolower(UniqueConstraint::class)) {
+                    continue;
+                }
+
+                if ($this->spans($attribute, $property, $column)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** @return string|null the local column, null when its name does not resolve to one string */
+    private function joinColumnName(
+        ClassPropertyNode $classPropertyNode,
+        Attribute|null $joinColumn,
+        Scope $scope,
+    ): string|null {
+        $name = $joinColumn instanceof Attribute
+            ? $this->attributeReader->named($joinColumn->args, 'name')
+                ?? $this->attributeReader->positional($joinColumn->args, self::JOIN_COLUMN_NAME_POSITION)
+            : null;
+
+        if (! $name instanceof Arg) {
+            return $classPropertyNode->getName() . '_id';
+        }
+
+        $strings = $scope->getType($name->value)->getConstantStrings();
+
+        return count($strings) === 1 ? $strings[0]->getValue() : null;
+    }
+
+    private function normalise(string $column): string
+    {
+        return strtolower(str_replace(['`', '"', '_'], '', $column));
+    }
+
     /**
      * @param ClassPropertyNode $node
      *
@@ -104,7 +163,7 @@ final readonly class NoOwningOneToOneRule implements Rule
         $attributes  = $this->attributeReader->byClass($node->getAttrGroups(), $scope);
         $joinColumns = $attributes[strtolower(JoinColumn::class)] ?? [];
 
-        if (isset($attributes[strtolower(Id::class)]) || count($joinColumns) > 1) {
+        if (($attributes[strtolower(Id::class)] ?? null) !== null || count($joinColumns) > 1) {
             return [];
         }
 
@@ -140,60 +199,6 @@ final readonly class NoOwningOneToOneRule implements Rule
         }
 
         return $errors;
-    }
-
-    private function hasMappedBy(Attribute $attribute, Scope $scope): bool
-    {
-        $mappedBy = $this->attributeReader->named($attribute->args, 'mappedBy')
-            ?? $this->attributeReader->positional($attribute->args, self::MAPPED_BY_POSITION);
-
-        return $mappedBy instanceof Arg && ! $scope->getType($mappedBy->value)->isNull()->yes();
-    }
-
-    /** @return string|null the local column, null when its name does not resolve to one string */
-    private function joinColumnName(
-        ClassPropertyNode $classPropertyNode,
-        Attribute|null $joinColumn,
-        Scope $scope,
-    ): string|null {
-        $name = $joinColumn instanceof Attribute
-            ? $this->attributeReader->named($joinColumn->args, 'name')
-                ?? $this->attributeReader->positional($joinColumn->args, self::JOIN_COLUMN_NAME_POSITION)
-            : null;
-
-        if (! $name instanceof Arg) {
-            return $classPropertyNode->getName() . '_id';
-        }
-
-        $strings = $scope->getType($name->value)->getConstantStrings();
-
-        return count($strings) === 1 ? $strings[0]->getValue() : null;
-    }
-
-    private function isSpannedByDeclaredConstraint(
-        ClassReflection $classReflection,
-        string $property,
-        string|null $column,
-    ): bool {
-        foreach ([$classReflection, ...$classReflection->getParents()] as $class) {
-            $nativeClass = $class->getNativeReflection();
-
-            if (! $nativeClass instanceof ReflectionClass) {
-                continue;
-            }
-
-            foreach ($nativeClass->getAttributes() as $attribute) {
-                if (strtolower($attribute->getName()) !== strtolower(UniqueConstraint::class)) {
-                    continue;
-                }
-
-                if ($this->spans($attribute, $property, $column)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /** Whether the constraint spans exactly the join column, as DBAL requires to drop the implicit index. */
@@ -235,10 +240,5 @@ final readonly class NoOwningOneToOneRule implements Rule
         }
 
         return $strings;
-    }
-
-    private function normalise(string $column): string
-    {
-        return strtolower(str_replace(['`', '"', '_'], '', $column));
     }
 }

@@ -59,27 +59,6 @@ final readonly class NoImplicitIndexRule implements Rule
         $this->attributeReader = new AttributeReader();
     }
 
-    #[Override]
-    public function getNodeType(): string
-    {
-        return Attribute::class;
-    }
-
-    /**
-     * @param Attribute $node
-     *
-     * @return list<IdentifierRuleError>
-     */
-    #[Override]
-    public function processNode(Node $node, Scope $scope): array
-    {
-        return match (strtolower($scope->resolveName($node->name))) {
-            strtolower(Column::class) => $this->checkColumn($node, $scope),
-            strtolower(Table::class) => $this->checkTable($node, $scope),
-            default => [],
-        };
-    }
-
     /** @return list<IdentifierRuleError> */
     private function checkColumn(Attribute $attribute, Scope $scope): array
     {
@@ -129,5 +108,26 @@ final readonly class NoImplicitIndexRule implements Rule
             ->identifier(self::IDENTIFIER)
             ->line($attribute->getStartLine())
             ->build();
+    }
+
+    #[Override]
+    public function getNodeType(): string
+    {
+        return Attribute::class;
+    }
+
+    /**
+     * @param Attribute $node
+     *
+     * @return list<IdentifierRuleError>
+     */
+    #[Override]
+    public function processNode(Node $node, Scope $scope): array
+    {
+        return match (strtolower($scope->resolveName($node->name))) {
+            strtolower(Column::class) => $this->checkColumn($node, $scope),
+            strtolower(Table::class) => $this->checkTable($node, $scope),
+            default => [],
+        };
     }
 }

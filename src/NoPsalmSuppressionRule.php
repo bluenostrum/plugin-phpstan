@@ -42,7 +42,7 @@ final readonly class NoPsalmSuppressionRule implements Rule
             foreach ($allNode->getComments() as $comment) {
                 $line = $comment->getStartLine();
 
-                if (isset($seen[$line])) {
+                if (($seen[$line] ?? null) !== null) {
                     continue;
                 }
 

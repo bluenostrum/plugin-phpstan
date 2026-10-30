@@ -84,10 +84,225 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
     private const string REASON = 'Doctrine otherwise adds an IDX_<hash> index on the join column'
         . ' that changes with the table or columns.';
 
+    /** @return array<int|string, mixed>|null null when an argument cannot be evaluated statically */
+    private function arguments(ReflectionAttribute|FakeReflectionAttribute $attribute): array|null
+    {
+        try {
+            return $attribute->getArguments();
+        } catch (UnableToCompileNode) {
+            return null;
+        }
+    }
+
+    /** @return list<ReflectionAttribute|FakeReflectionAttribute> */
+    private function attributes(ReflectionClass|ReflectionProperty $reflection, string $attributeClass): array
+    {
+        $wanted     = strtolower($attributeClass);
+        $attributes = [];
+
+        foreach ($reflection->getAttributes() as $attribute) {
+            if (strtolower($attribute->getName()) !== $wanted) {
+                continue;
+            }
+
+            $attributes[] = $attribute;
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * @param array{columns: list<string>, fields: list<string>} $index
+     * @param non-empty-list<string>                             $columns
+     */
+    private function covers(array $index, array $columns, string $property): bool
+    {
+        if (($index['fields'][0] ?? null) === $property) {
+            return true;
+        }
+
+        return array_slice($index['columns'], 0, count($columns)) === array_map($this->normalise(...), $columns);
+    }
+
+    /**
+     * @param list<ReflectionClass> $lineage root ancestor first, the class itself last
+     *
+     * @return list<array{columns: list<string>, fields: list<string>}> normalised column and field prefixes
+     */
+    private function declaredIndexes(array $lineage): array
+    {
+        $indexes = [];
+
+        foreach ($lineage as $nativeClass) {
+            foreach ([Index::class, UniqueConstraint::class] as $attributeClass) {
+                foreach ($this->attributes($nativeClass, $attributeClass) as $attribute) {
+                    $arguments = $this->arguments($attribute);
+
+                    if ($arguments === null) {
+                        continue;
+                    }
+
+                    $indexes[] = [
+                        'columns' => array_map(
+                            $this->normalise(...),
+                            $this->stringList($arguments['columns'] ?? $arguments[1] ?? null),
+                        ),
+                        'fields' => $this->stringList($arguments['fields'] ?? $arguments[2] ?? null),
+                    ];
+                }
+            }
+        }
+
+        return $indexes;
+    }
+
+    private function describe(ReflectionProperty $reflectionProperty, ReflectionClass $reflectionClass): string
+    {
+        $declaringClass = $reflectionProperty->getDeclaringClass();
+
+        if ($declaringClass->getName() === $reflectionClass->getName()) {
+            return '$' . $reflectionProperty->getName();
+        }
+
+        return sprintf('$%s (inherited from %s)', $reflectionProperty->getName(), $declaringClass->getName());
+    }
+
+    private function error(
+        ReflectionProperty $reflectionProperty,
+        ReflectionClass $reflectionClass,
+        string $message,
+    ): IdentifierRuleError {
+        $ruleErrorBuilder = RuleErrorBuilder::message($message)->identifier(self::IDENTIFIER);
+
+        if ($reflectionProperty->getDeclaringClass()->getName() === $reflectionClass->getName()) {
+            $ruleErrorBuilder->line($reflectionProperty->getBetterReflection()->getStartLine());
+        }
+
+        return $ruleErrorBuilder->build();
+    }
+
     #[Override]
     public function getNodeType(): string
     {
         return InClassNode::class;
+    }
+
+    private function hasAttribute(ReflectionClass $reflectionClass, string $attributeClass): bool
+    {
+        return $this->attributes($reflectionClass, $attributeClass) !== [];
+    }
+
+    /**
+     * An entity checks its own properties and those inherited from a mapped
+     * superclass; properties inherited from another entity are that entity's.
+     */
+    private function isCheckedOn(ReflectionProperty $reflectionProperty, ReflectionClass $reflectionClass): bool
+    {
+        $declaringClass = $reflectionProperty->getDeclaringClass();
+
+        return $declaringClass->getName() === $reflectionClass->getName()
+            || ! $this->hasAttribute($declaringClass, Entity::class);
+    }
+
+    private function isUnique(ReflectionAttribute|FakeReflectionAttribute $joinColumn): bool
+    {
+        $arguments = $this->arguments($joinColumn);
+
+        return $arguments !== null && ($arguments['unique'] ?? false) === true;
+    }
+
+    /**
+     * @param list<ReflectionAttribute|FakeReflectionAttribute> $joinColumns
+     *
+     * @return non-empty-list<string>|null the local columns in declaration order, null when one cannot be read
+     */
+    private function joinColumnNames(ReflectionProperty $reflectionProperty, array $joinColumns): array|null
+    {
+        if ($joinColumns === []) {
+            return [$reflectionProperty->getName() . '_id'];
+        }
+
+        $columns = [];
+
+        foreach ($joinColumns as $joinColumn) {
+            $arguments = $this->arguments($joinColumn);
+
+            if ($arguments === null) {
+                return null;
+            }
+
+            $name = $arguments['name'] ?? $arguments[0] ?? $reflectionProperty->getName() . '_id';
+
+            if (! is_string($name)) {
+                return null;
+            }
+
+            $columns[] = $name;
+        }
+
+        return $columns;
+    }
+
+    /** @return list<ReflectionClass> root ancestor first, the class itself last */
+    private function lineage(ClassReflection $classReflection, ReflectionClass $reflectionClass): array
+    {
+        $lineage = [$reflectionClass];
+
+        foreach ($classReflection->getParents() as $parent) {
+            $nativeParent = $parent->getNativeReflection();
+
+            if (! $nativeParent instanceof ReflectionClass) {
+                continue;
+            }
+
+            array_unshift($lineage, $nativeParent);
+        }
+
+        return $lineage;
+    }
+
+    private function normalise(string $column): string
+    {
+        return strtolower(str_replace(['`', '"', '_'], '', $column));
+    }
+
+    private function owningAssociation(
+        ReflectionProperty $reflectionProperty,
+    ): ReflectionAttribute|FakeReflectionAttribute|null {
+        foreach ([ManyToOne::class, OneToOne::class] as $associationClass) {
+            foreach ($this->attributes($reflectionProperty, $associationClass) as $association) {
+                $arguments = $this->arguments($association);
+
+                if ($arguments !== null && ($arguments['mappedBy'] ?? $arguments[1] ?? null) === null) {
+                    return $association;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The first identifier property of the entity, in mapping order (ancestors
+     * first), leads the primary key; the primary key then covers its columns.
+     *
+     * @param list<ReflectionClass> $lineage
+     */
+    private function primaryKeyLeader(array $lineage): string|null
+    {
+        foreach ($lineage as $nativeClass) {
+            foreach ($nativeClass->getProperties() as $property) {
+                if ($property->getDeclaringClass()->getName() !== $nativeClass->getName()) {
+                    continue;
+                }
+
+                if ($this->attributes($property, Id::class) !== []) {
+                    return $property->getName();
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -162,189 +377,11 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
         return $errors;
     }
 
-    /**
-     * An entity checks its own properties and those inherited from a mapped
-     * superclass; properties inherited from another entity are that entity's.
-     */
-    private function isCheckedOn(ReflectionProperty $reflectionProperty, ReflectionClass $reflectionClass): bool
+    private function shortName(ReflectionAttribute|FakeReflectionAttribute $attribute): string
     {
-        $declaringClass = $reflectionProperty->getDeclaringClass();
+        $segments = explode('\\', $attribute->getName());
 
-        return $declaringClass->getName() === $reflectionClass->getName()
-            || ! $this->hasAttribute($declaringClass, Entity::class);
-    }
-
-    /** @return list<ReflectionClass> root ancestor first, the class itself last */
-    private function lineage(ClassReflection $classReflection, ReflectionClass $reflectionClass): array
-    {
-        $lineage = [$reflectionClass];
-
-        foreach ($classReflection->getParents() as $parent) {
-            $nativeParent = $parent->getNativeReflection();
-
-            if (! $nativeParent instanceof ReflectionClass) {
-                continue;
-            }
-
-            array_unshift($lineage, $nativeParent);
-        }
-
-        return $lineage;
-    }
-
-    /**
-     * @param list<ReflectionClass> $lineage root ancestor first, the class itself last
-     *
-     * @return list<array{columns: list<string>, fields: list<string>}> normalised column and field prefixes
-     */
-    private function declaredIndexes(array $lineage): array
-    {
-        $indexes = [];
-
-        foreach ($lineage as $nativeClass) {
-            foreach ([Index::class, UniqueConstraint::class] as $attributeClass) {
-                foreach ($this->attributes($nativeClass, $attributeClass) as $attribute) {
-                    $arguments = $this->arguments($attribute);
-
-                    if ($arguments === null) {
-                        continue;
-                    }
-
-                    $indexes[] = [
-                        'columns' => array_map(
-                            $this->normalise(...),
-                            $this->stringList($arguments['columns'] ?? $arguments[1] ?? null),
-                        ),
-                        'fields' => $this->stringList($arguments['fields'] ?? $arguments[2] ?? null),
-                    ];
-                }
-            }
-        }
-
-        return $indexes;
-    }
-
-    /**
-     * @param array{columns: list<string>, fields: list<string>} $index
-     * @param non-empty-list<string>                             $columns
-     */
-    private function covers(array $index, array $columns, string $property): bool
-    {
-        if (($index['fields'][0] ?? null) === $property) {
-            return true;
-        }
-
-        return array_slice($index['columns'], 0, count($columns)) === array_map($this->normalise(...), $columns);
-    }
-
-    /**
-     * The first identifier property of the entity, in mapping order (ancestors
-     * first), leads the primary key; the primary key then covers its columns.
-     *
-     * @param list<ReflectionClass> $lineage
-     */
-    private function primaryKeyLeader(array $lineage): string|null
-    {
-        foreach ($lineage as $nativeClass) {
-            foreach ($nativeClass->getProperties() as $property) {
-                if ($property->getDeclaringClass()->getName() !== $nativeClass->getName()) {
-                    continue;
-                }
-
-                if ($this->attributes($property, Id::class) !== []) {
-                    return $property->getName();
-                }
-            }
-        }
-
-        return null;
-    }
-
-    private function owningAssociation(
-        ReflectionProperty $reflectionProperty,
-    ): ReflectionAttribute|FakeReflectionAttribute|null {
-        foreach ([ManyToOne::class, OneToOne::class] as $associationClass) {
-            foreach ($this->attributes($reflectionProperty, $associationClass) as $association) {
-                $arguments = $this->arguments($association);
-
-                if ($arguments !== null && ($arguments['mappedBy'] ?? $arguments[1] ?? null) === null) {
-                    return $association;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * @param list<ReflectionAttribute|FakeReflectionAttribute> $joinColumns
-     *
-     * @return non-empty-list<string>|null the local columns in declaration order, null when one cannot be read
-     */
-    private function joinColumnNames(ReflectionProperty $reflectionProperty, array $joinColumns): array|null
-    {
-        if ($joinColumns === []) {
-            return [$reflectionProperty->getName() . '_id'];
-        }
-
-        $columns = [];
-
-        foreach ($joinColumns as $joinColumn) {
-            $arguments = $this->arguments($joinColumn);
-
-            if ($arguments === null) {
-                return null;
-            }
-
-            $name = $arguments['name'] ?? $arguments[0] ?? $reflectionProperty->getName() . '_id';
-
-            if (! is_string($name)) {
-                return null;
-            }
-
-            $columns[] = $name;
-        }
-
-        return $columns;
-    }
-
-    private function isUnique(ReflectionAttribute|FakeReflectionAttribute $joinColumn): bool
-    {
-        $arguments = $this->arguments($joinColumn);
-
-        return $arguments !== null && ($arguments['unique'] ?? false) === true;
-    }
-
-    /** @return list<ReflectionAttribute|FakeReflectionAttribute> */
-    private function attributes(ReflectionClass|ReflectionProperty $reflection, string $attributeClass): array
-    {
-        $wanted     = strtolower($attributeClass);
-        $attributes = [];
-
-        foreach ($reflection->getAttributes() as $attribute) {
-            if (strtolower($attribute->getName()) !== $wanted) {
-                continue;
-            }
-
-            $attributes[] = $attribute;
-        }
-
-        return $attributes;
-    }
-
-    private function hasAttribute(ReflectionClass $reflectionClass, string $attributeClass): bool
-    {
-        return $this->attributes($reflectionClass, $attributeClass) !== [];
-    }
-
-    /** @return array<int|string, mixed>|null null when an argument cannot be evaluated statically */
-    private function arguments(ReflectionAttribute|FakeReflectionAttribute $attribute): array|null
-    {
-        try {
-            return $attribute->getArguments();
-        } catch (UnableToCompileNode) {
-            return null;
-        }
+        return $segments[count($segments) - 1];
     }
 
     /** @return list<string> the strings of a list argument; anything else reads as an empty list */
@@ -365,42 +402,5 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
         }
 
         return $strings;
-    }
-
-    private function normalise(string $column): string
-    {
-        return strtolower(str_replace(['`', '"', '_'], '', $column));
-    }
-
-    private function shortName(ReflectionAttribute|FakeReflectionAttribute $attribute): string
-    {
-        $segments = explode('\\', $attribute->getName());
-
-        return $segments[count($segments) - 1];
-    }
-
-    private function describe(ReflectionProperty $reflectionProperty, ReflectionClass $reflectionClass): string
-    {
-        $declaringClass = $reflectionProperty->getDeclaringClass();
-
-        if ($declaringClass->getName() === $reflectionClass->getName()) {
-            return '$' . $reflectionProperty->getName();
-        }
-
-        return sprintf('$%s (inherited from %s)', $reflectionProperty->getName(), $declaringClass->getName());
-    }
-
-    private function error(
-        ReflectionProperty $reflectionProperty,
-        ReflectionClass $reflectionClass,
-        string $message,
-    ): IdentifierRuleError {
-        $ruleErrorBuilder = RuleErrorBuilder::message($message)->identifier(self::IDENTIFIER);
-
-        if ($reflectionProperty->getDeclaringClass()->getName() === $reflectionClass->getName()) {
-            $ruleErrorBuilder->line($reflectionProperty->getBetterReflection()->getStartLine());
-        }
-
-        return $ruleErrorBuilder->build();
     }
 }

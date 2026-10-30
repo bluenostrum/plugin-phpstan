@@ -67,10 +67,121 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         $this->builtInSensitiveParameters = new BuiltInSensitiveParameters();
     }
 
+    private function describe(ExtendedMethodReflection|FunctionReflection $reflection): string
+    {
+        if ($reflection instanceof ExtendedMethodReflection) {
+            return sprintf('%s::%s()', $reflection->getDeclaringClass()->getDisplayName(), $reflection->getName());
+        }
+
+        return sprintf('%s()', $reflection->getName());
+    }
+
+    private function forwardedParameter(
+        Arg $arg,
+        ExtendedMethodReflection|FunctionReflection $caller,
+        Scope $scope,
+    ): ParameterReflection|null {
+        if (! $arg->value instanceof Variable || ! is_string($arg->value->name)) {
+            return null;
+        }
+
+        $variableName = $arg->value->name;
+
+        if ($this->isClosureParameter($variableName, $scope)) {
+            return null;
+        }
+
+        foreach ($caller->getVariants() as $extendedParametersAcceptor) {
+            foreach ($extendedParametersAcceptor->getParameters() as $parameter) {
+                if ($parameter->getName() === $variableName) {
+                    return $parameter;
+                }
+            }
+        }
+
+        return null;
+    }
+
     #[Override]
     public function getNodeType(): string
     {
         return CallLike::class;
+    }
+
+    private function isClosureParameter(string $variableName, Scope $scope): bool
+    {
+        $closure = $scope->getAnonymousFunctionReflection();
+
+        if (! $closure instanceof ClosureType) {
+            return false;
+        }
+
+        return array_any(
+            $closure->getParameters(),
+            static fn (ParameterReflection $parameterReflection): bool => $parameterReflection->getName()
+                === $variableName,
+        );
+    }
+
+    /** Built-in and vendor/ parameters cannot be marked by the application. */
+    private function isOutOfReach(ExtendedMethodReflection|FunctionReflection $callee): bool
+    {
+        $owner    = $callee instanceof FunctionReflection ? $callee : $callee->getDeclaringClass();
+        $fileName = $owner->getFileName();
+
+        return $owner->isBuiltin() || ($fileName !== null && str_contains($fileName, '/vendor/'));
+    }
+
+    private function isSensitive(
+        ExtendedMethodReflection|FunctionReflection $callee,
+        ParameterReflection $parameter,
+    ): bool {
+        if ($this->sensitiveParameterMarker->isMarked($parameter)) {
+            return true;
+        }
+
+        if ($callee instanceof FunctionReflection) {
+            return $callee->isBuiltin()
+                && $this->builtInSensitiveParameters->isSensitive($callee->getName(), $parameter->getName());
+        }
+
+        $declaringClass = $callee->getDeclaringClass();
+
+        return $declaringClass->isBuiltin()
+            && $this->builtInSensitiveParameters->isSensitive(
+                $declaringClass->getName() . '::' . $callee->getName(),
+                $parameter->getName(),
+            );
+    }
+
+    /**
+     * @param list<ParameterReflection> $parameters
+     *
+     * @return list<ParameterReflection>
+     */
+    private function parametersFor(array $parameters, Arg $arg, int $position): array
+    {
+        if ($arg->name instanceof Identifier) {
+            foreach ($parameters as $parameter) {
+                if ($parameter->getName() === $arg->name->toString()) {
+                    return [$parameter];
+                }
+            }
+
+            return [];
+        }
+
+        if (array_key_exists($position, $parameters)) {
+            return $arg->unpack ? array_slice($parameters, $position) : [$parameters[$position]];
+        }
+
+        $last = array_key_last($parameters);
+
+        if ($last === null || ! $parameters[$last]->isVariadic()) {
+            return [];
+        }
+
+        return [$parameters[$last]];
     }
 
     /**
@@ -206,47 +317,6 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         return $classReflection->getMethod($methodName, $scope);
     }
 
-    private function forwardedParameter(
-        Arg $arg,
-        ExtendedMethodReflection|FunctionReflection $caller,
-        Scope $scope,
-    ): ParameterReflection|null {
-        if (! $arg->value instanceof Variable || ! is_string($arg->value->name)) {
-            return null;
-        }
-
-        $variableName = $arg->value->name;
-
-        if ($this->isClosureParameter($variableName, $scope)) {
-            return null;
-        }
-
-        foreach ($caller->getVariants() as $extendedParametersAcceptor) {
-            foreach ($extendedParametersAcceptor->getParameters() as $parameter) {
-                if ($parameter->getName() === $variableName) {
-                    return $parameter;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    private function isClosureParameter(string $variableName, Scope $scope): bool
-    {
-        $closure = $scope->getAnonymousFunctionReflection();
-
-        if (! $closure instanceof ClosureType) {
-            return false;
-        }
-
-        return array_any(
-            $closure->getParameters(),
-            static fn (ParameterReflection $parameterReflection): bool => $parameterReflection->getName()
-                === $variableName,
-        );
-    }
-
     /**
      * The callee parameters the argument lands in, keyed by name; a callee
      * with several signatures counts a parameter as sensitive when any of
@@ -274,81 +344,5 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         }
 
         return $targets;
-    }
-
-    /** Built-in and vendor/ parameters cannot be marked by the application. */
-    private function isOutOfReach(ExtendedMethodReflection|FunctionReflection $callee): bool
-    {
-        if ($callee instanceof FunctionReflection) {
-            $isBuiltin = $callee->isBuiltin();
-            $fileName  = $callee->getFileName();
-        } else {
-            $declaringClass = $callee->getDeclaringClass();
-            $isBuiltin      = $declaringClass->isBuiltin();
-            $fileName       = $declaringClass->getFileName();
-        }
-
-        return $isBuiltin || ($fileName !== null && str_contains($fileName, '/vendor/'));
-    }
-
-    private function isSensitive(
-        ExtendedMethodReflection|FunctionReflection $callee,
-        ParameterReflection $parameter,
-    ): bool {
-        if ($this->sensitiveParameterMarker->isMarked($parameter)) {
-            return true;
-        }
-
-        if ($callee instanceof FunctionReflection) {
-            return $callee->isBuiltin()
-                && $this->builtInSensitiveParameters->isSensitive($callee->getName(), $parameter->getName());
-        }
-
-        $declaringClass = $callee->getDeclaringClass();
-
-        return $declaringClass->isBuiltin()
-            && $this->builtInSensitiveParameters->isSensitive(
-                $declaringClass->getName() . '::' . $callee->getName(),
-                $parameter->getName(),
-            );
-    }
-
-    /**
-     * @param list<ParameterReflection> $parameters
-     *
-     * @return list<ParameterReflection>
-     */
-    private function parametersFor(array $parameters, Arg $arg, int $position): array
-    {
-        if ($arg->name instanceof Identifier) {
-            foreach ($parameters as $parameter) {
-                if ($parameter->getName() === $arg->name->toString()) {
-                    return [$parameter];
-                }
-            }
-
-            return [];
-        }
-
-        if (array_key_exists($position, $parameters)) {
-            return $arg->unpack ? array_slice($parameters, $position) : [$parameters[$position]];
-        }
-
-        $last = array_key_last($parameters);
-
-        if ($last === null || ! $parameters[$last]->isVariadic()) {
-            return [];
-        }
-
-        return [$parameters[$last]];
-    }
-
-    private function describe(ExtendedMethodReflection|FunctionReflection $reflection): string
-    {
-        if ($reflection instanceof ExtendedMethodReflection) {
-            return sprintf('%s::%s()', $reflection->getDeclaringClass()->getDisplayName(), $reflection->getName());
-        }
-
-        return sprintf('%s()', $reflection->getName());
     }
 }

@@ -83,29 +83,6 @@ final readonly class RequiredForeignKeyNameRule implements Rule
         $this->nodeFinder      = new NodeFinder();
     }
 
-    #[Override]
-    public function getNodeType(): string
-    {
-        return ClassPropertyNode::class;
-    }
-
-    /**
-     * @param ClassPropertyNode $node
-     *
-     * @return list<IdentifierRuleError>
-     */
-    #[Override]
-    public function processNode(Node $node, Scope $scope): array
-    {
-        $attributes = $this->attributeReader->byClass($node->getAttrGroups(), $scope);
-        $property   = '$' . $node->getName();
-
-        return [
-            ...$this->checkJoinColumns($attributes, $property, $scope),
-            ...$this->checkJoinTable($attributes, $property, $scope),
-        ];
-    }
-
     /**
      * @param array<string, non-empty-list<Attribute>> $attributes
      *
@@ -207,6 +184,36 @@ final readonly class RequiredForeignKeyNameRule implements Rule
         ];
     }
 
+    private function error(Attribute $attribute, string $message): IdentifierRuleError
+    {
+        return RuleErrorBuilder::message($message . ' ' . self::REASON)
+            ->identifier(self::IDENTIFIER)
+            ->line($attribute->getStartLine())
+            ->build();
+    }
+
+    #[Override]
+    public function getNodeType(): string
+    {
+        return ClassPropertyNode::class;
+    }
+
+    private function hasMappedBy(Attribute $attribute, Scope $scope): bool
+    {
+        $mappedBy = $this->attributeReader->named($attribute->args, 'mappedBy')
+            ?? $this->attributeReader->positional($attribute->args, self::MAPPED_BY_POSITION);
+
+        return $mappedBy instanceof Arg && ! $scope->getType($mappedBy->value)->isNull()->yes();
+    }
+
+    /** @param array<Node> $args */
+    private function hasNonBlankName(array $args, string $name, Scope $scope): bool
+    {
+        $argument = $this->attributeReader->named($args, $name);
+
+        return $argument instanceof Arg && $this->nonBlankName->isSatisfiedBy($scope->getType($argument->value));
+    }
+
     private function isJoinTableSideNamed(Attribute $attribute, string $name, string $columns, Scope $scope): bool
     {
         if ($this->hasNonBlankName($attribute->args, $name, $scope)) {
@@ -243,27 +250,20 @@ final readonly class RequiredForeignKeyNameRule implements Rule
         return null;
     }
 
-    private function hasMappedBy(Attribute $attribute, Scope $scope): bool
+    /**
+     * @param ClassPropertyNode $node
+     *
+     * @return list<IdentifierRuleError>
+     */
+    #[Override]
+    public function processNode(Node $node, Scope $scope): array
     {
-        $mappedBy = $this->attributeReader->named($attribute->args, 'mappedBy')
-            ?? $this->attributeReader->positional($attribute->args, self::MAPPED_BY_POSITION);
+        $attributes = $this->attributeReader->byClass($node->getAttrGroups(), $scope);
+        $property   = '$' . $node->getName();
 
-        return $mappedBy instanceof Arg && ! $scope->getType($mappedBy->value)->isNull()->yes();
-    }
-
-    /** @param array<Node> $args */
-    private function hasNonBlankName(array $args, string $name, Scope $scope): bool
-    {
-        $argument = $this->attributeReader->named($args, $name);
-
-        return $argument instanceof Arg && $this->nonBlankName->isSatisfiedBy($scope->getType($argument->value));
-    }
-
-    private function error(Attribute $attribute, string $message): IdentifierRuleError
-    {
-        return RuleErrorBuilder::message($message . ' ' . self::REASON)
-            ->identifier(self::IDENTIFIER)
-            ->line($attribute->getStartLine())
-            ->build();
+        return [
+            ...$this->checkJoinColumns($attributes, $property, $scope),
+            ...$this->checkJoinTable($attributes, $property, $scope),
+        ];
     }
 }

@@ -53,6 +53,25 @@ final readonly class RequiredIndexNameRule implements Rule
         $this->nonBlankName = new NonBlankName();
     }
 
+    private function findNameArgument(Attribute $attribute, Scope $scope): Arg|null
+    {
+        foreach ($attribute->args as $arg) {
+            if ($arg->name instanceof Identifier) {
+                if ($arg->name->toLowerString() === 'name') {
+                    return $arg;
+                }
+
+                continue;
+            }
+
+            if ($scope->getType($arg->value)->isString()->yes()) {
+                return $arg;
+            }
+        }
+
+        return null;
+    }
+
     #[Override]
     public function getNodeType(): string
     {
@@ -91,24 +110,5 @@ final readonly class RequiredIndexNameRule implements Rule
                 $node->name->getLast(),
             ))->identifier(self::IDENTIFIER)->build(),
         ];
-    }
-
-    private function findNameArgument(Attribute $attribute, Scope $scope): Arg|null
-    {
-        foreach ($attribute->args as $arg) {
-            if ($arg->name instanceof Identifier) {
-                if ($arg->name->toLowerString() === 'name') {
-                    return $arg;
-                }
-
-                continue;
-            }
-
-            if ($scope->getType($arg->value)->isString()->yes()) {
-                return $arg;
-            }
-        }
-
-        return null;
     }
 }

@@ -53,6 +53,16 @@ final readonly class ModuleBoundaryRule implements Rule
         $this->moduleResolver = new ModuleResolver(rootNamespace: $rootNamespace);
     }
 
+    /** @param list<non-empty-string> $allowedModules */
+    private function describeAllowed(array $allowedModules): string
+    {
+        if ($allowedModules === []) {
+            return 'none';
+        }
+
+        return implode(', ', $allowedModules);
+    }
+
     #[Override]
     public function getNodeType(): string
     {
@@ -118,15 +128,5 @@ final readonly class ModuleBoundaryRule implements Rule
                 $this->describeAllowed($allowedModules),
             ))->identifier('bluenostrum.module.forbiddenDependency')->build(),
         ];
-    }
-
-    /** @param list<non-empty-string> $allowedModules */
-    private function describeAllowed(array $allowedModules): string
-    {
-        if ($allowedModules === []) {
-            return 'none';
-        }
-
-        return implode(', ', $allowedModules);
     }
 }

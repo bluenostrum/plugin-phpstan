@@ -67,10 +67,41 @@ final readonly class VendorBoundaryRule implements Rule
         $this->moduleResolver = new ModuleResolver(rootNamespace: $rootNamespace);
     }
 
+    /** @param list<non-empty-string> $allowedPrefixes */
+    private function describeAllowed(array $allowedPrefixes): string
+    {
+        if ($allowedPrefixes === []) {
+            return 'none';
+        }
+
+        return implode(', ', $allowedPrefixes);
+    }
+
     #[Override]
     public function getNodeType(): string
     {
         return UseItem::class;
+    }
+
+    private function isDevNamespace(string $namespace): bool
+    {
+        // Only segments below the root count: the root itself may contain the
+        // dev segment (e.g. a test harness namespace) without making every
+        // governed module dev code.
+        return in_array(
+            $this->devSegment,
+            $this->moduleResolver->segmentsBelowRoot($namespace),
+            true,
+        );
+    }
+
+    private function matchesPrefix(string $importedName, string $allowedPrefix): bool
+    {
+        if ($importedName === $allowedPrefix) {
+            return true;
+        }
+
+        return str_starts_with($importedName, $allowedPrefix . '\\');
     }
 
     /**
@@ -137,36 +168,5 @@ final readonly class VendorBoundaryRule implements Rule
                 $this->describeAllowed($allowedPrefixes),
             ))->identifier('bluenostrum.module.forbiddenVendor')->build(),
         ];
-    }
-
-    /** @param list<non-empty-string> $allowedPrefixes */
-    private function describeAllowed(array $allowedPrefixes): string
-    {
-        if ($allowedPrefixes === []) {
-            return 'none';
-        }
-
-        return implode(', ', $allowedPrefixes);
-    }
-
-    private function matchesPrefix(string $importedName, string $allowedPrefix): bool
-    {
-        if ($importedName === $allowedPrefix) {
-            return true;
-        }
-
-        return str_starts_with($importedName, $allowedPrefix . '\\');
-    }
-
-    private function isDevNamespace(string $namespace): bool
-    {
-        // Only segments below the root count: the root itself may contain the
-        // dev segment (e.g. a test harness namespace) without making every
-        // governed module dev code.
-        return in_array(
-            $this->devSegment,
-            $this->moduleResolver->segmentsBelowRoot($namespace),
-            true,
-        );
     }
 }

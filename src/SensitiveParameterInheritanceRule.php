@@ -38,10 +38,63 @@ final readonly class SensitiveParameterInheritanceRule implements Rule
         $this->sensitiveParameterMarker = new SensitiveParameterMarker();
     }
 
+    /** @return list<ExtendedMethodReflection> */
+    private function ancestorMethods(ClassReflection $classReflection, string $methodName): array
+    {
+        $ancestors = [];
+
+        foreach ($classReflection->getInterfaces() as $interface) {
+            if (! $interface->hasNativeMethod($methodName)) {
+                continue;
+            }
+
+            $ancestors[] = $interface->getNativeMethod($methodName);
+        }
+
+        if ($methodName === '__construct') {
+            return $ancestors;
+        }
+
+        foreach ($classReflection->getParents() as $parent) {
+            if (! $parent->hasNativeMethod($methodName)) {
+                continue;
+            }
+
+            $parentMethod = $parent->getNativeMethod($methodName);
+
+            if ($parentMethod->isPrivate()) {
+                continue;
+            }
+
+            $ancestors[] = $parentMethod;
+        }
+
+        return $ancestors;
+    }
+
     #[Override]
     public function getNodeType(): string
     {
         return InClassMethodNode::class;
+    }
+
+    /** @param list<ExtendedMethodReflection> $ancestors */
+    private function markingAncestor(array $ancestors, int $position): ExtendedMethodReflection|null
+    {
+        foreach ($ancestors as $ancestor) {
+            foreach ($ancestor->getVariants() as $variant) {
+                $parameters = $variant->getParameters();
+
+                if (
+                    array_key_exists($position, $parameters)
+                    && $this->sensitiveParameterMarker->isMarked($parameters[$position])
+                ) {
+                    return $ancestor;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -93,58 +146,5 @@ final readonly class SensitiveParameterInheritanceRule implements Rule
         }
 
         return $errors;
-    }
-
-    /** @return list<ExtendedMethodReflection> */
-    private function ancestorMethods(ClassReflection $classReflection, string $methodName): array
-    {
-        $ancestors = [];
-
-        foreach ($classReflection->getInterfaces() as $interface) {
-            if (! $interface->hasNativeMethod($methodName)) {
-                continue;
-            }
-
-            $ancestors[] = $interface->getNativeMethod($methodName);
-        }
-
-        if ($methodName === '__construct') {
-            return $ancestors;
-        }
-
-        foreach ($classReflection->getParents() as $parent) {
-            if (! $parent->hasNativeMethod($methodName)) {
-                continue;
-            }
-
-            $parentMethod = $parent->getNativeMethod($methodName);
-
-            if ($parentMethod->isPrivate()) {
-                continue;
-            }
-
-            $ancestors[] = $parentMethod;
-        }
-
-        return $ancestors;
-    }
-
-    /** @param list<ExtendedMethodReflection> $ancestors */
-    private function markingAncestor(array $ancestors, int $position): ExtendedMethodReflection|null
-    {
-        foreach ($ancestors as $ancestor) {
-            foreach ($ancestor->getVariants() as $variant) {
-                $parameters = $variant->getParameters();
-
-                if (
-                    array_key_exists($position, $parameters)
-                    && $this->sensitiveParameterMarker->isMarked($parameters[$position])
-                ) {
-                    return $ancestor;
-                }
-            }
-        }
-
-        return null;
     }
 }

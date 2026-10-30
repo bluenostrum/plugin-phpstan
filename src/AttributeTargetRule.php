@@ -58,6 +58,37 @@ final readonly class AttributeTargetRule implements Rule
         return ClassLike::class;
     }
 
+    private function misplacementMessage(ClassReflection $classReflection, string $attributeName): string|null
+    {
+        $kind = match (true) {
+            $classReflection->isInterface() => 'an interface',
+            $classReflection->isTrait() => 'a trait',
+            $classReflection->isAbstract() => 'abstract',
+            default => null,
+        };
+
+        if ($kind !== null) {
+            return sprintf(
+                '#[%s] may only be declared on a concrete class implementing %s; %s is %s.',
+                $attributeName,
+                $this->requiredInterface,
+                $classReflection->getName(),
+                $kind,
+            );
+        }
+
+        if ($classReflection->implementsInterface($this->requiredInterface)) {
+            return null;
+        }
+
+        return sprintf(
+            '#[%s] may only be declared on a class implementing %s; %s does not.',
+            $attributeName,
+            $this->requiredInterface,
+            $classReflection->getName(),
+        );
+    }
+
     /**
      * @param ClassLike $node
      *
@@ -99,37 +130,6 @@ final readonly class AttributeTargetRule implements Rule
         }
 
         return $errors;
-    }
-
-    private function misplacementMessage(ClassReflection $classReflection, string $attributeName): string|null
-    {
-        $kind = match (true) {
-            $classReflection->isInterface() => 'an interface',
-            $classReflection->isTrait() => 'a trait',
-            $classReflection->isAbstract() => 'abstract',
-            default => null,
-        };
-
-        if ($kind !== null) {
-            return sprintf(
-                '#[%s] may only be declared on a concrete class implementing %s; %s is %s.',
-                $attributeName,
-                $this->requiredInterface,
-                $classReflection->getName(),
-                $kind,
-            );
-        }
-
-        if ($classReflection->implementsInterface($this->requiredInterface)) {
-            return null;
-        }
-
-        return sprintf(
-            '#[%s] may only be declared on a class implementing %s; %s does not.',
-            $attributeName,
-            $this->requiredInterface,
-            $classReflection->getName(),
-        );
     }
 
     private function shortName(ObjectType $objectType): string

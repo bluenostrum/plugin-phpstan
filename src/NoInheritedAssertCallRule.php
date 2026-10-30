@@ -34,29 +34,27 @@ final readonly class NoInheritedAssertCallRule implements Rule
     ) {
     }
 
-    #[Override]
-    public function getNodeType(): string
+    private function assertMethodName(Node $name): string|null
     {
-        return CallLike::class;
+        if (! $name instanceof Identifier) {
+            return null;
+        }
+
+        $methodName = $name->toString();
+
+        return str_starts_with($methodName, 'assert') ? $methodName : null;
     }
 
-    /**
-     * @param CallLike $node
-     *
-     * @return list<IdentifierRuleError>
-     */
-    #[Override]
-    public function processNode(Node $node, Scope $scope): array
+    /** @return list<IdentifierRuleError> */
+    private function buildError(string $methodName): array
     {
-        if ($node instanceof MethodCall) {
-            return $this->checkMethodCall($node, $scope);
-        }
-
-        if ($node instanceof StaticCall) {
-            return $this->checkStaticCall($node, $scope);
-        }
-
-        return [];
+        return [
+            RuleErrorBuilder::message(sprintf(
+                'Use ' . Assert::class . '::%1$s()'
+                . ' — never call %1$s() via $this->, self::, static::, or parent::.',
+                $methodName,
+            ))->identifier('bluenostrum.test.inheritedAssertCall')->build(),
+        ];
     }
 
     /** @return list<IdentifierRuleError> */
@@ -116,6 +114,31 @@ final readonly class NoInheritedAssertCallRule implements Rule
         return $this->buildError($methodName);
     }
 
+    #[Override]
+    public function getNodeType(): string
+    {
+        return CallLike::class;
+    }
+
+    /**
+     * @param CallLike $node
+     *
+     * @return list<IdentifierRuleError>
+     */
+    #[Override]
+    public function processNode(Node $node, Scope $scope): array
+    {
+        if ($node instanceof MethodCall) {
+            return $this->checkMethodCall($node, $scope);
+        }
+
+        if ($node instanceof StaticCall) {
+            return $this->checkStaticCall($node, $scope);
+        }
+
+        return [];
+    }
+
     private function resolveCalledOnClass(Node $class, Scope $scope): ClassReflection|null
     {
         if (! $class instanceof Name) {
@@ -141,28 +164,5 @@ final readonly class NoInheritedAssertCallRule implements Rule
         return $this->reflectionProvider->hasClass($className)
             ? $this->reflectionProvider->getClass($className)
             : null;
-    }
-
-    private function assertMethodName(Node $name): string|null
-    {
-        if (! $name instanceof Identifier) {
-            return null;
-        }
-
-        $methodName = $name->toString();
-
-        return str_starts_with($methodName, 'assert') ? $methodName : null;
-    }
-
-    /** @return list<IdentifierRuleError> */
-    private function buildError(string $methodName): array
-    {
-        return [
-            RuleErrorBuilder::message(sprintf(
-                'Use ' . Assert::class . '::%1$s()'
-                . ' — never call %1$s() via $this->, self::, static::, or parent::.',
-                $methodName,
-            ))->identifier('bluenostrum.test.inheritedAssertCall')->build(),
-        ];
     }
 }

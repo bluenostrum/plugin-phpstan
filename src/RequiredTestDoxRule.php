@@ -43,10 +43,66 @@ final readonly class RequiredTestDoxRule implements Rule
 {
     private const string IDENTIFIER = 'bluenostrum.test.testDox';
 
+    /** Anchors on the signature line, not on the attribute group that opens the method node. */
+    private function error(string $message, ClassMethod $classMethod): IdentifierRuleError
+    {
+        return RuleErrorBuilder::message($message)
+            ->identifier(self::IDENTIFIER)
+            ->line($classMethod->name->getStartLine())
+            ->build();
+    }
+
+    /** @param class-string $attributeClass */
+    private function findAttribute(ClassMethod $classMethod, string $attributeClass, Scope $scope): Attribute|null
+    {
+        $wanted = strtolower($attributeClass);
+
+        foreach ($classMethod->attrGroups as $attributeGroup) {
+            foreach ($attributeGroup->attrs as $attribute) {
+                if (strtolower($scope->resolveName($attribute->name)) === $wanted) {
+                    return $attribute;
+                }
+            }
+        }
+
+        return null;
+    }
+
     #[Override]
     public function getNodeType(): string
     {
         return InClassMethodNode::class;
+    }
+
+    private function hasNonEmptySentence(Attribute $attribute, Scope $scope): bool
+    {
+        if ($attribute->args === []) {
+            return false;
+        }
+
+        $constantStrings = $scope->getType($attribute->args[0]->value)->getConstantStrings();
+
+        if ($constantStrings === []) {
+            return false;
+        }
+
+        return array_all(
+            $constantStrings,
+            static fn (ConstantStringType $constantStringType): bool => trim($constantStringType->getValue()) !== '',
+        );
+    }
+
+    private function isTestMethod(ClassMethod $classMethod, Scope $scope): bool
+    {
+        if (! $classMethod->isPublic() || $classMethod->isAbstract()) {
+            return false;
+        }
+
+        if (str_starts_with($classMethod->name->toString(), 'test')) {
+            return true;
+        }
+
+        return $this->findAttribute($classMethod, Test::class, $scope) instanceof Attribute;
     }
 
     /**
@@ -98,61 +154,5 @@ final readonly class RequiredTestDoxRule implements Rule
                 $classMethod,
             ),
         ];
-    }
-
-    private function isTestMethod(ClassMethod $classMethod, Scope $scope): bool
-    {
-        if (! $classMethod->isPublic() || $classMethod->isAbstract()) {
-            return false;
-        }
-
-        if (str_starts_with($classMethod->name->toString(), 'test')) {
-            return true;
-        }
-
-        return $this->findAttribute($classMethod, Test::class, $scope) instanceof Attribute;
-    }
-
-    /** @param class-string $attributeClass */
-    private function findAttribute(ClassMethod $classMethod, string $attributeClass, Scope $scope): Attribute|null
-    {
-        $wanted = strtolower($attributeClass);
-
-        foreach ($classMethod->attrGroups as $attributeGroup) {
-            foreach ($attributeGroup->attrs as $attribute) {
-                if (strtolower($scope->resolveName($attribute->name)) === $wanted) {
-                    return $attribute;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    private function hasNonEmptySentence(Attribute $attribute, Scope $scope): bool
-    {
-        if ($attribute->args === []) {
-            return false;
-        }
-
-        $constantStrings = $scope->getType($attribute->args[0]->value)->getConstantStrings();
-
-        if ($constantStrings === []) {
-            return false;
-        }
-
-        return array_all(
-            $constantStrings,
-            static fn (ConstantStringType $constantStringType): bool => trim($constantStringType->getValue()) !== '',
-        );
-    }
-
-    /** Anchors on the signature line, not on the attribute group that opens the method node. */
-    private function error(string $message, ClassMethod $classMethod): IdentifierRuleError
-    {
-        return RuleErrorBuilder::message($message)
-            ->identifier(self::IDENTIFIER)
-            ->line($classMethod->name->getStartLine())
-            ->build();
     }
 }

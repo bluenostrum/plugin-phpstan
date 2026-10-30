@@ -51,6 +51,17 @@ final readonly class RequiredAttributeRule implements Rule
     ) {
     }
 
+    private function canonicalClassName(string $className): string
+    {
+        $classReflection = new ObjectType($className)->getClassReflection();
+
+        if (! $classReflection instanceof ClassReflection) {
+            return $className;
+        }
+
+        return $classReflection->getName();
+    }
+
     #[Override]
     public function getNodeType(): string
     {
@@ -92,16 +103,5 @@ final readonly class RequiredAttributeRule implements Rule
                 ->identifier($this->identifier)
                 ->build(),
         ];
-    }
-
-    private function canonicalClassName(string $className): string
-    {
-        $classReflection = new ObjectType($className)->getClassReflection();
-
-        if (! $classReflection instanceof ClassReflection) {
-            return $className;
-        }
-
-        return $classReflection->getName();
     }
 }

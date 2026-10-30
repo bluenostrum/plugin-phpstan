@@ -62,10 +62,86 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
     ) {
     }
 
+    private function describe(CallLike $callLike, Scope $scope): string
+    {
+        if ($callLike instanceof New_ && $callLike->class instanceof Name) {
+            return sprintf('new %s()', $scope->resolveName($callLike->class));
+        }
+
+        if (
+            $callLike instanceof StaticCall
+            && $callLike->class instanceof Name
+            && $callLike->name instanceof Identifier
+        ) {
+            return sprintf('%s::%s()', $scope->resolveName($callLike->class), $callLike->name->toString());
+        }
+
+        if (
+            ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall)
+            && $callLike->name instanceof Identifier
+        ) {
+            return sprintf('%s()', $callLike->name->toString());
+        }
+
+        if ($callLike instanceof FuncCall && $callLike->name instanceof Name) {
+            return sprintf(
+                '%s()',
+                $this->reflectionProvider->resolveFunctionName($callLike->name, $scope) ?? $callLike->name->toString(),
+            );
+        }
+
+        return 'the thrown expression';
+    }
+
     #[Override]
     public function getNodeType(): string
     {
         return Catch_::class;
+    }
+
+    private function isVendorCallWithoutCauseParameter(CallLike $callLike, Scope $scope): bool
+    {
+        $callee = $this->resolveCallee($callLike, $scope);
+
+        if (! $callee instanceof ExtendedMethodReflection) {
+            return false;
+        }
+
+        $fileName = $callee->getDeclaringClass()->getFileName();
+
+        if ($fileName === null || ! str_contains($fileName, '/vendor/')) {
+            return false;
+        }
+
+        $throwable = new ObjectType(Throwable::class);
+
+        foreach ($callee->getVariants() as $variant) {
+            foreach ($variant->getParameters() as $parameter) {
+                if (! $parameter->getType()->isSuperTypeOf($throwable)->no()) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private function message(Catch_ $catch, string|null $variableName, CallLike $callLike, Scope $scope): string
+    {
+        if ($variableName !== null) {
+            return sprintf(
+                'Exception $%s is not passed as previous to %s; pass it so the cause is not lost.',
+                $variableName,
+                $this->describe($callLike, $scope),
+            );
+        }
+
+        return sprintf(
+            'Caught %s is not passed as previous to %s; capture it in a variable and pass it'
+            . ' so the cause is not lost.',
+            implode('|', array_map($scope->resolveName(...), $catch->types)),
+            $this->describe($callLike, $scope),
+        );
     }
 
     /**
@@ -89,6 +165,55 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
         }
 
         return $errors;
+    }
+
+    private function receives(CallLike $callLike, string $variableName): bool
+    {
+        return array_any(
+            $callLike->getArgs(),
+            static fn (Arg $arg): bool => $arg->value instanceof Variable && $arg->value->name === $variableName,
+        );
+    }
+
+    private function resolveCallee(CallLike $callLike, Scope $scope): ExtendedMethodReflection|null
+    {
+        if ($callLike instanceof New_) {
+            return $this->resolveMethod($callLike->class, '__construct', $scope);
+        }
+
+        if ($callLike instanceof StaticCall && $callLike->name instanceof Identifier) {
+            return $this->resolveMethod($callLike->class, $callLike->name->toString(), $scope);
+        }
+
+        if (
+            ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall)
+            && $callLike->name instanceof Identifier
+        ) {
+            return $scope->getMethodReflection($scope->getType($callLike->var), $callLike->name->toString());
+        }
+
+        return null;
+    }
+
+    private function resolveMethod(Node $class, string $methodName, Scope $scope): ExtendedMethodReflection|null
+    {
+        if (! $class instanceof Name) {
+            return null;
+        }
+
+        $className = $scope->resolveName($class);
+
+        if (! $this->reflectionProvider->hasClass($className)) {
+            return null;
+        }
+
+        $classReflection = $this->reflectionProvider->getClass($className);
+
+        if (! $classReflection->hasMethod($methodName)) {
+            return null;
+        }
+
+        return $classReflection->getMethod($methodName, $scope);
     }
 
     /**
@@ -143,130 +268,5 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
         }
 
         return [$expr];
-    }
-
-    private function isVendorCallWithoutCauseParameter(CallLike $callLike, Scope $scope): bool
-    {
-        $callee = $this->resolveCallee($callLike, $scope);
-
-        if (! $callee instanceof ExtendedMethodReflection) {
-            return false;
-        }
-
-        $fileName = $callee->getDeclaringClass()->getFileName();
-
-        if ($fileName === null || ! str_contains($fileName, '/vendor/')) {
-            return false;
-        }
-
-        $throwable = new ObjectType(Throwable::class);
-
-        foreach ($callee->getVariants() as $variant) {
-            foreach ($variant->getParameters() as $parameter) {
-                if (! $parameter->getType()->isSuperTypeOf($throwable)->no()) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    private function resolveCallee(CallLike $callLike, Scope $scope): ExtendedMethodReflection|null
-    {
-        if ($callLike instanceof New_) {
-            return $this->resolveMethod($callLike->class, '__construct', $scope);
-        }
-
-        if ($callLike instanceof StaticCall && $callLike->name instanceof Identifier) {
-            return $this->resolveMethod($callLike->class, $callLike->name->toString(), $scope);
-        }
-
-        if (
-            ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall)
-            && $callLike->name instanceof Identifier
-        ) {
-            return $scope->getMethodReflection($scope->getType($callLike->var), $callLike->name->toString());
-        }
-
-        return null;
-    }
-
-    private function resolveMethod(Node $class, string $methodName, Scope $scope): ExtendedMethodReflection|null
-    {
-        if (! $class instanceof Name) {
-            return null;
-        }
-
-        $className = $scope->resolveName($class);
-
-        if (! $this->reflectionProvider->hasClass($className)) {
-            return null;
-        }
-
-        $classReflection = $this->reflectionProvider->getClass($className);
-
-        if (! $classReflection->hasMethod($methodName)) {
-            return null;
-        }
-
-        return $classReflection->getMethod($methodName, $scope);
-    }
-
-    private function receives(CallLike $callLike, string $variableName): bool
-    {
-        return array_any(
-            $callLike->getArgs(),
-            static fn (Arg $arg): bool => $arg->value instanceof Variable && $arg->value->name === $variableName,
-        );
-    }
-
-    private function message(Catch_ $catch, string|null $variableName, CallLike $callLike, Scope $scope): string
-    {
-        if ($variableName !== null) {
-            return sprintf(
-                'Exception $%s is not passed as previous to %s; pass it so the cause is not lost.',
-                $variableName,
-                $this->describe($callLike, $scope),
-            );
-        }
-
-        return sprintf(
-            'Caught %s is not passed as previous to %s; capture it in a variable and pass it'
-            . ' so the cause is not lost.',
-            implode('|', array_map($scope->resolveName(...), $catch->types)),
-            $this->describe($callLike, $scope),
-        );
-    }
-
-    private function describe(CallLike $callLike, Scope $scope): string
-    {
-        if ($callLike instanceof New_ && $callLike->class instanceof Name) {
-            return sprintf('new %s()', $scope->resolveName($callLike->class));
-        }
-
-        if (
-            $callLike instanceof StaticCall
-            && $callLike->class instanceof Name
-            && $callLike->name instanceof Identifier
-        ) {
-            return sprintf('%s::%s()', $scope->resolveName($callLike->class), $callLike->name->toString());
-        }
-
-        if (
-            ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall)
-            && $callLike->name instanceof Identifier
-        ) {
-            return sprintf('%s()', $callLike->name->toString());
-        }
-
-        if ($callLike instanceof FuncCall && $callLike->name instanceof Name) {
-            return sprintf(
-                '%s()',
-                $this->reflectionProvider->resolveFunctionName($callLike->name, $scope) ?? $callLike->name->toString(),
-            );
-        }
-
-        return 'the thrown expression';
     }
 }

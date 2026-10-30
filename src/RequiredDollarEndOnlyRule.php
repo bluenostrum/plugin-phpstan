@@ -63,35 +63,24 @@ final readonly class RequiredDollarEndOnlyRule implements Rule
 
     private const array BRACKET_DELIMITERS = ['(' => ')', '[' => ']', '{' => '}', '<' => '>'];
 
-    #[Override]
-    public function getNodeType(): string
+    /**
+     * @param array<Arg> $args
+     *
+     * @return list<IdentifierRuleError>
+     */
+    private function checkArgument(array $args, int $position, int $line, Scope $scope): array
     {
-        return Node::class;
-    }
+        $pattern = $this->patternArgument($args, $position);
 
-    /** @return list<IdentifierRuleError> */
-    #[Override]
-    public function processNode(Node $node, Scope $scope): array
-    {
-        return match (true) {
-            $node instanceof FuncCall => $this->checkFunctionCall($node, $scope),
-            $node instanceof StaticCall => $this->checkAssertCall($node, $scope),
-            $node instanceof ClassConst => $this->checkConstants($node, $scope),
-            default => [],
-        };
-    }
-
-    /** @return list<IdentifierRuleError> */
-    private function checkFunctionCall(FuncCall $funcCall, Scope $scope): array
-    {
         if (
-            ! $funcCall->name instanceof Name
-            || ! in_array($funcCall->name->toLowerString(), self::MATCH_FUNCTIONS, true)
+            ! $pattern instanceof Expr
+            || ($pattern instanceof ClassConstFetch && $pattern->name instanceof Identifier
+                && $this->isPatternConstant($pattern->name))
         ) {
             return [];
         }
 
-        return $this->checkArgument($funcCall->getArgs(), 0, $funcCall->getStartLine(), $scope);
+        return $this->checkExpression($pattern, $line, $scope);
     }
 
     /** @return list<IdentifierRuleError> */
@@ -135,46 +124,6 @@ final readonly class RequiredDollarEndOnlyRule implements Rule
         return $errors;
     }
 
-    /**
-     * @param array<Arg> $args
-     *
-     * @return list<IdentifierRuleError>
-     */
-    private function checkArgument(array $args, int $position, int $line, Scope $scope): array
-    {
-        $pattern = $this->patternArgument($args, $position);
-
-        if (
-            ! $pattern instanceof Expr
-            || ($pattern instanceof ClassConstFetch && $pattern->name instanceof Identifier
-                && $this->isPatternConstant($pattern->name))
-        ) {
-            return [];
-        }
-
-        return $this->checkExpression($pattern, $line, $scope);
-    }
-
-    /** @param array<Arg> $args */
-    private function patternArgument(array $args, int $position): Expr|null
-    {
-        foreach ($args as $index => $arg) {
-            if ($arg->name instanceof Identifier) {
-                if ($arg->name->toString() === 'pattern') {
-                    return $arg->value;
-                }
-
-                continue;
-            }
-
-            if ($index === $position && ! $arg->unpack) {
-                return $arg->value;
-            }
-        }
-
-        return null;
-    }
-
     /** @return list<IdentifierRuleError> */
     private function checkExpression(Expr $expr, int $line, Scope $scope): array
     {
@@ -197,11 +146,17 @@ final readonly class RequiredDollarEndOnlyRule implements Rule
         return $errors;
     }
 
-    private function isPatternConstant(Identifier $identifier): bool
+    /** @return list<IdentifierRuleError> */
+    private function checkFunctionCall(FuncCall $funcCall, Scope $scope): array
     {
-        $constantName = $identifier->toString();
+        if (
+            ! $funcCall->name instanceof Name
+            || ! in_array($funcCall->name->toLowerString(), self::MATCH_FUNCTIONS, true)
+        ) {
+            return [];
+        }
 
-        return $constantName === 'PATTERN' || str_ends_with($constantName, '_PATTERN');
+        return $this->checkArgument($funcCall->getArgs(), 0, $funcCall->getStartLine(), $scope);
     }
 
     private function endsInBareDollar(string $pattern): bool
@@ -239,5 +194,50 @@ final readonly class RequiredDollarEndOnlyRule implements Rule
         $backslashes  = strlen($beforeDollar) - strlen(rtrim($beforeDollar, '\\'));
 
         return $backslashes % 2 === 0;
+    }
+
+    #[Override]
+    public function getNodeType(): string
+    {
+        return Node::class;
+    }
+
+    private function isPatternConstant(Identifier $identifier): bool
+    {
+        $constantName = $identifier->toString();
+
+        return $constantName === 'PATTERN' || str_ends_with($constantName, '_PATTERN');
+    }
+
+    /** @param array<Arg> $args */
+    private function patternArgument(array $args, int $position): Expr|null
+    {
+        foreach ($args as $index => $arg) {
+            if ($arg->name instanceof Identifier) {
+                if ($arg->name->toString() === 'pattern') {
+                    return $arg->value;
+                }
+
+                continue;
+            }
+
+            if ($index === $position && ! $arg->unpack) {
+                return $arg->value;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<IdentifierRuleError> */
+    #[Override]
+    public function processNode(Node $node, Scope $scope): array
+    {
+        return match (true) {
+            $node instanceof FuncCall => $this->checkFunctionCall($node, $scope),
+            $node instanceof StaticCall => $this->checkAssertCall($node, $scope),
+            $node instanceof ClassConst => $this->checkConstants($node, $scope),
+            default => [],
+        };
     }
 }
