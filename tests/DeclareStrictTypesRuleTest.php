@@ -27,10 +27,27 @@ final class DeclareStrictTypesRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/NoErrorSuppressionClass.php'], []);
     }
 
+    #[TestDox('Allows strict types declared after a shebang line')]
+    public function testAllowsStrictTypesAfterShebang(): void
+    {
+        $this->analyse([__DIR__ . '/../data/DeclareStrictTypes/ShebangStrictTypes.php'], []);
+    }
+
     #[TestDox('Forbids missing strict types')]
     public function testForbidsMissingStrictTypes(): void
     {
         $this->analyse([__DIR__ . '/../data/DeclareStrictTypes/MissingStrictTypes.php'], [
+            [
+                'File is missing declare(strict_types=1).',
+                3,
+            ],
+        ]);
+    }
+
+    #[TestDox('Forbids a file whose only declare sets another directive to 1')]
+    public function testForbidsOtherDirectiveSetToOne(): void
+    {
+        $this->analyse([__DIR__ . '/../data/DeclareStrictTypes/OtherDeclareOnly.php'], [
             [
                 'File is missing declare(strict_types=1).',
                 3,

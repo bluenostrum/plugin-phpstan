@@ -32,6 +32,28 @@ final class RequiredDollarEndOnlyRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('Grouped pattern constants, every constant string of an argument, leading whitespace and extended-mode trailing space are flagged')]
+    public function testEdgeCasesThatAreFlagged(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Regex/DollarEdgeCases.php'], [
+            [$this->message('/^a$/'), 10],
+            [$this->message('/^b$/'), 11],
+            [$this->message('/^\d+$/'), 15],
+            [$this->message('/^a$/'), 16],
+            [$this->message('/^b$/'), 16],
+            [$this->message(' /^\d+$/'), 17],
+            [$this->message('/^name$/'), 18],
+            [$this->message('/^\d+$ /x'), 19],
+            [$this->message('/\d+$/'), 20],
+        ]);
+    }
+
+    #[TestDox('Dynamic class calls, unterminated patterns, a dollar before trailing space and an escaped dollar pass')]
+    public function testEdgeCasesThatPass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/Regex/DollarEdgeCasesPassing.php'], []);
+    }
+
     #[TestDox('End-only literal and multiline patterns pass')]
     public function testEndOnlyLiteralAndMultilinePatternsPass(): void
     {

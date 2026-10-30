@@ -27,6 +27,21 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/BuildingBlock/NoStaticPropertyClass.php'], []);
     }
 
+    #[TestDox('Reports every static property declared after an instance property')]
+    public function testForbidsEveryStaticPropertyAfterInstanceProperty(): void
+    {
+        $this->analyse([__DIR__ . '/../data/BuildingBlock/MixedStaticPropertyClass.php'], [
+            [
+                "Static property '\$first' in class 'Bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock\MixedStaticPropertyClass' is not allowed. Avoid mutable shared state.",
+                7,
+            ],
+            [
+                "Static property '\$second' in class 'Bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock\MixedStaticPropertyClass' is not allowed. Avoid mutable shared state.",
+                7,
+            ],
+        ]);
+    }
+
     #[TestDox('Forbids static properties')]
     public function testForbidsStaticProperties(): void
     {

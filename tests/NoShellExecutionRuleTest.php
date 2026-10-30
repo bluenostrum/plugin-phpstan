@@ -21,6 +21,12 @@ final class NoShellExecutionRuleTest extends RuleTestCase
         return new NoShellExecutionRule();
     }
 
+    #[TestDox('Allows a constant named like a shell function')]
+    public function testAllowsConstantNamedLikeShellFunction(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ShellNamedConstant.php'], []);
+    }
+
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {

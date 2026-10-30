@@ -7,6 +7,7 @@ namespace Bluenostrum\PhpStan\Tests\Rule;
 use Bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule;
 use Bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeInterfaceUsage;
 use Bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeUsage;
+use Bluenostrum\PhpStan\Tests\Rule\Data\DateTime\MixedDateTimeUsage;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -79,6 +80,29 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
         ]);
     }
 
+    #[TestDox('Reports every forbidden member, nullable types, and each offending parameter and return of one method')]
+    public function testForbidsEveryMemberOfMixedClass(): void
+    {
+        $this->analyse([__DIR__ . '/../data/DateTime/MixedDateTimeUsage.php'], [
+            [
+                "Property '" . MixedDateTimeUsage::class . '::$nullable\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                7,
+            ],
+            [
+                "Property '" . MixedDateTimeUsage::class . '::$other\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                7,
+            ],
+            [
+                "Method '" . MixedDateTimeUsage::class . '::convert()\' parameter \'$date\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                7,
+            ],
+            [
+                "Method '" . MixedDateTimeUsage::class . "::convert()' return type uses 'DateTime' but only DateTimeImmutable (or classes extending it) are allowed.",
+                7,
+            ],
+        ]);
+    }
+
     #[TestDox('Ignores inherited methods')]
     public function testIgnoresInheritedMethods(): void
     {
@@ -89,6 +113,12 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
     public function testIgnoresInterfaces(): void
     {
         $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+    }
+
+    #[TestDox('Ignores interfaces declaring DateTime members')]
+    public function testIgnoresInterfacesDeclaringDateTime(): void
+    {
+        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeInterfaceDeclaration.php'], []);
     }
 
     #[TestDox('Ignores traits')]

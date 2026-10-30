@@ -27,6 +27,17 @@ final class NoMagicMethodRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoMagicMethodClass.php'], []);
     }
 
+    #[TestDox('Forbids a magic method declared after a regular method')]
+    public function testForbidsMagicMethodAfterRegularMethod(): void
+    {
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MagicMethodAfterRegularMethodClass.php'], [
+            [
+                'Magic method __get() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodAfterRegularMethodClass. Avoid magic methods to preserve type safety.',
+                7,
+            ],
+        ]);
+    }
+
     #[TestDox('Forbids magic methods')]
     public function testForbidsMagicMethods(): void
     {
@@ -57,6 +68,6 @@ final class NoMagicMethodRuleTest extends RuleTestCase
     #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MagicMethodInterface.php'], []);
     }
 }
