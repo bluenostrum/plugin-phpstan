@@ -84,6 +84,13 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
     private const string REASON = 'Doctrine otherwise adds an IDX_<hash> index on the join column'
         . ' that changes with the table or columns.';
 
+    private AttributeReader $attributeReader;
+
+    public function __construct()
+    {
+        $this->attributeReader = new AttributeReader();
+    }
+
     /** @return array<int|string, mixed>|null null when an argument cannot be evaluated statically */
     private function arguments(ReflectionAttribute|FakeReflectionAttribute $attribute): array|null
     {
@@ -145,9 +152,9 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
                     $indexes[] = [
                         'columns' => array_map(
                             $this->normalise(...),
-                            $this->stringList($arguments['columns'] ?? $arguments[1] ?? null),
+                            $this->stringList($this->attributeReader->argumentValue($arguments, 'columns', 1)),
                         ),
-                        'fields' => $this->stringList($arguments['fields'] ?? $arguments[2] ?? null),
+                        'fields' => $this->stringList($this->attributeReader->argumentValue($arguments, 'fields', 2)),
                     ];
                 }
             }
@@ -206,9 +213,7 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
 
     private function isUnique(ReflectionAttribute|FakeReflectionAttribute $joinColumn): bool
     {
-        $arguments = $this->arguments($joinColumn);
-
-        return $arguments !== null && ($arguments['unique'] ?? false) === true;
+        return ($this->arguments($joinColumn)['unique'] ?? false) === true;
     }
 
     /**
@@ -231,7 +236,8 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
                 return null;
             }
 
-            $name = $arguments['name'] ?? $arguments[0] ?? $reflectionProperty->getName() . '_id';
+            $name = $this->attributeReader->argumentValue($arguments, 'name', 0)
+                ?? $reflectionProperty->getName() . '_id';
 
             if (! is_string($name)) {
                 return null;
@@ -273,7 +279,7 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
             foreach ($this->attributes($reflectionProperty, $associationClass) as $association) {
                 $arguments = $this->arguments($association);
 
-                if ($arguments !== null && ($arguments['mappedBy'] ?? $arguments[1] ?? null) === null) {
+                if ($arguments !== null && $this->attributeReader->argumentValue($arguments, 'mappedBy', 1) === null) {
                     return $association;
                 }
             }
@@ -292,10 +298,6 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
     {
         foreach ($lineage as $nativeClass) {
             foreach ($nativeClass->getProperties() as $property) {
-                if ($property->getDeclaringClass()->getName() !== $nativeClass->getName()) {
-                    continue;
-                }
-
                 if ($this->attributes($property, Id::class) !== []) {
                     return $property->getName();
                 }
@@ -387,13 +389,9 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
     /** @return list<string> the strings of a list argument; anything else reads as an empty list */
     private function stringList(mixed $value): array
     {
-        if (! is_array($value)) {
-            return [];
-        }
-
         $strings = [];
 
-        foreach ($value as $item) {
+        foreach (is_array($value) ? $value : [] as $item) {
             if (! is_string($item)) {
                 return [];
             }

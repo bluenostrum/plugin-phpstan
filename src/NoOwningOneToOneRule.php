@@ -24,7 +24,6 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 use function array_filter;
-use function array_values;
 use function count;
 use function is_array;
 use function is_string;
@@ -95,8 +94,7 @@ final readonly class NoOwningOneToOneRule implements Rule
 
     private function hasMappedBy(Attribute $attribute, Scope $scope): bool
     {
-        $mappedBy = $this->attributeReader->named($attribute->args, 'mappedBy')
-            ?? $this->attributeReader->positional($attribute->args, self::MAPPED_BY_POSITION);
+        $mappedBy = $this->attributeReader->argument($attribute->args, 'mappedBy', self::MAPPED_BY_POSITION);
 
         return $mappedBy instanceof Arg && ! $scope->getType($mappedBy->value)->isNull()->yes();
     }
@@ -134,8 +132,7 @@ final readonly class NoOwningOneToOneRule implements Rule
         Scope $scope,
     ): string|null {
         $name = $joinColumn instanceof Attribute
-            ? $this->attributeReader->named($joinColumn->args, 'name')
-                ?? $this->attributeReader->positional($joinColumn->args, self::JOIN_COLUMN_NAME_POSITION)
+            ? $this->attributeReader->argument($joinColumn->args, 'name', self::JOIN_COLUMN_NAME_POSITION)
             : null;
 
         if (! $name instanceof Arg) {
@@ -163,16 +160,16 @@ final readonly class NoOwningOneToOneRule implements Rule
         $attributes  = $this->attributeReader->byClass($node->getAttrGroups(), $scope);
         $joinColumns = $attributes[strtolower(JoinColumn::class)] ?? [];
 
-        if (($attributes[strtolower(Id::class)] ?? null) !== null || count($joinColumns) > 1) {
-            return [];
-        }
-
-        $owningOneToOnes = array_values(array_filter(
+        $owningOneToOnes = array_filter(
             $attributes[strtolower(OneToOne::class)] ?? [],
             fn (Attribute $attribute): bool => ! $this->hasMappedBy($attribute, $scope),
-        ));
+        );
 
-        if ($owningOneToOnes === []) {
+        if (
+            $owningOneToOnes === []
+            || ($attributes[strtolower(Id::class)] ?? null) !== null
+            || count($joinColumns) > 1
+        ) {
             return [];
         }
 
@@ -213,11 +210,15 @@ final readonly class NoOwningOneToOneRule implements Rule
             return false;
         }
 
-        if ($this->stringList($arguments['fields'] ?? $arguments[self::FIELDS_POSITION] ?? null) === [$property]) {
+        $fields = $this->stringList($this->attributeReader->argumentValue($arguments, 'fields', self::FIELDS_POSITION));
+
+        if ($fields === [$property]) {
             return true;
         }
 
-        $columns = $this->stringList($arguments['columns'] ?? $arguments[self::COLUMNS_POSITION] ?? null);
+        $columns = $this->stringList(
+            $this->attributeReader->argumentValue($arguments, 'columns', self::COLUMNS_POSITION),
+        );
 
         return $column !== null && count($columns) === 1 && $this->normalise($columns[0]) === $this->normalise($column);
     }
@@ -225,13 +226,9 @@ final readonly class NoOwningOneToOneRule implements Rule
     /** @return list<string> the strings of a list argument; anything else reads as an empty list */
     private function stringList(mixed $value): array
     {
-        if (! is_array($value)) {
-            return [];
-        }
-
         $strings = [];
 
-        foreach ($value as $item) {
+        foreach (is_array($value) ? $value : [] as $item) {
             if (! is_string($item)) {
                 return [];
             }

@@ -200,8 +200,7 @@ final readonly class RequiredForeignKeyNameRule implements Rule
 
     private function hasMappedBy(Attribute $attribute, Scope $scope): bool
     {
-        $mappedBy = $this->attributeReader->named($attribute->args, 'mappedBy')
-            ?? $this->attributeReader->positional($attribute->args, self::MAPPED_BY_POSITION);
+        $mappedBy = $this->attributeReader->argument($attribute->args, 'mappedBy', self::MAPPED_BY_POSITION);
 
         return $mappedBy instanceof Arg && ! $scope->getType($mappedBy->value)->isNull()->yes();
     }
@@ -222,13 +221,9 @@ final readonly class RequiredForeignKeyNameRule implements Rule
 
         $joinColumns = $this->attributeReader->named($attribute->args, $columns);
 
-        if (! $joinColumns instanceof Arg) {
-            return false;
-        }
-
         // A single `new JoinColumn(...)` or an array of them.
         return array_any(
-            $this->nodeFinder->findInstanceOf($joinColumns->value, New_::class),
+            $this->nodeFinder->findInstanceOf($joinColumns->value ?? [], New_::class),
             fn (New_ $new): bool => $this->hasNonBlankName($new->args, 'foreignKeyName', $scope),
         );
     }

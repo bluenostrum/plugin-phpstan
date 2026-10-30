@@ -62,8 +62,7 @@ final readonly class NoImplicitIndexRule implements Rule
     /** @return list<IdentifierRuleError> */
     private function checkColumn(Attribute $attribute, Scope $scope): array
     {
-        $unique = $this->attributeReader->named($attribute->args, 'unique')
-            ?? $this->attributeReader->positional($attribute->args, self::UNIQUE_POSITION);
+        $unique = $this->attributeReader->argument($attribute->args, 'unique', self::UNIQUE_POSITION);
 
         if (! $unique instanceof Arg || ! $scope->getType($unique->value)->isTrue()->yes()) {
             return [];
@@ -84,8 +83,7 @@ final readonly class NoImplicitIndexRule implements Rule
         $errors = [];
 
         foreach (self::TABLE_INDEX_PARAMETERS as $parameter => $position) {
-            $argument = $this->attributeReader->named($attribute->args, $parameter)
-                ?? $this->attributeReader->positional($attribute->args, $position);
+            $argument = $this->attributeReader->argument($attribute->args, $parameter, $position);
 
             if (! $argument instanceof Arg || $scope->getType($argument->value)->isNull()->yes()) {
                 continue;
