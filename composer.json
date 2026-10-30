@@ -26,16 +26,13 @@
         "bluenostrum/plugin-infection": "^1.0",
         "bluenostrum/plugin-phpcs": "^1.11",
         "bluenostrum/plugin-rector": "^1.2",
-        "doctrine/coding-standard": "^14.0",
         "doctrine/orm": "^3.7",
         "ergebnis/composer-normalize": "^2.52",
         "nikic/php-parser": "^5.9",
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpunit/phpunit": "^13.4.4",
-        "rector/rector": "^2.5",
         "roave/security-advisories": "dev-latest",
         "shipmonk/composer-dependency-analyser": "^1.8",
-        "squizlabs/php_codesniffer": "^4.0",
         "vimeo/psalm": "^6.19"
     },
     "repositories": [

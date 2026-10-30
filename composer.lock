@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "12a7343c2814b34a428c8b6b594ef401",
+    "content-hash": "5a8e7f8f344e14342318d66335a6f16b",
     "packages": [
         {
             "name": "entropy/entropy",
