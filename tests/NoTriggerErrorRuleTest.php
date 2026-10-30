@@ -24,13 +24,13 @@ final class NoTriggerErrorRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('trigger_error() is reported')]
     public function testForbidsTriggerError(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/TriggerErrorClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/TriggerErrorClass.php'], [
             [
                 'Use of trigger_error() is not allowed. Throw an exception instead.',
                 11,

@@ -24,13 +24,13 @@ final class NoNonCanonicalCastRuleTest extends RuleTestCase
     #[TestDox('Allows canonical casts')]
     public function testAllowsCanonicalCasts(): void
     {
-        $this->analyse([__DIR__ . '/../data/Cast/CanonicalCastClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Cast/CanonicalCastClass.php'], []);
     }
 
     #[TestDox('Forbids non-canonical casts')]
     public function testForbidsNonCanonicalCasts(): void
     {
-        $this->analyse([__DIR__ . '/../data/Cast/NonCanonicalCastClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Cast/NonCanonicalCastClass.php'], [
             [
                 'Non-canonical cast (integer) is deprecated. Use (int) instead.',
                 11,

@@ -24,19 +24,19 @@ final class DeclareStrictTypesRuleTest extends RuleTestCase
     #[TestDox('Allows file with strict types')]
     public function testAllowsFileWithStrictTypes(): void
     {
-        $this->analyse([__DIR__ . '/../data/NoErrorSuppressionClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/NoErrorSuppressionClass.php'], []);
     }
 
     #[TestDox('Allows strict types declared after a shebang line')]
     public function testAllowsStrictTypesAfterShebang(): void
     {
-        $this->analyse([__DIR__ . '/../data/DeclareStrictTypes/ShebangStrictTypes.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/DeclareStrictTypes/ShebangStrictTypes.php'], []);
     }
 
     #[TestDox('Forbids missing strict types')]
     public function testForbidsMissingStrictTypes(): void
     {
-        $this->analyse([__DIR__ . '/../data/DeclareStrictTypes/MissingStrictTypes.php'], [
+        $this->analyse([__DIR__ . '/Fixture/DeclareStrictTypes/MissingStrictTypes.php'], [
             [
                 'File is missing declare(strict_types=1).',
                 3,
@@ -47,7 +47,7 @@ final class DeclareStrictTypesRuleTest extends RuleTestCase
     #[TestDox('Forbids a file whose only declare sets another directive to 1')]
     public function testForbidsOtherDirectiveSetToOne(): void
     {
-        $this->analyse([__DIR__ . '/../data/DeclareStrictTypes/OtherDeclareOnly.php'], [
+        $this->analyse([__DIR__ . '/Fixture/DeclareStrictTypes/OtherDeclareOnly.php'], [
             [
                 'File is missing declare(strict_types=1).',
                 3,

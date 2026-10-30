@@ -30,7 +30,7 @@ Iterate with the scoped composer scripts, kill every surviving mutant `composer 
 
 - `src/` — Rule classes under `Bluenostrum\PhpStan\Rule` namespace
 - `tests/` — PHPStan `RuleTestCase` tests under `Bluenostrum\PhpStan\Tests\Rule`
-- `data/` — Test fixture PHP files used by rule tests (not autoloaded in production)
+- `tests/Fixture/` — The PHP files the rule tests analyse, under `Bluenostrum\PhpStan\Tests\Rule\Fixture`; excluded from every tool, and never reformatted with `composer fix`
 - `extension.neon` — Auto-registered rules: the global rules plus the `ForbiddenAttributeRule` services (forbidden PHPUnit attributes), and `includes` for the upstream PHPStan extensions (deprecation, doctrine, phpunit, strict, symfony, webmozart-assert)
 
 ### Rule Categories
@@ -68,7 +68,7 @@ Iterate with the scoped composer scripts, kill every surviving mutant `composer 
 
 ### Testing
 
-All rules are tested using PHPStan's `RuleTestCase`. Test data fixtures live in `data/` at the repo root. Each test configures the rule with patterns matching `Bluenostrum\PhpStan\Tests\Rule\Data\` and analyses fixture files for expected errors.
+All rules are tested using PHPStan's `RuleTestCase`. Test fixtures live in `tests/Fixture/`. Each test configures the rule with patterns matching `Bluenostrum\PhpStan\Tests\Rule\Fixture\` and analyses fixture files for expected errors.
 
 ## Development Standards
 

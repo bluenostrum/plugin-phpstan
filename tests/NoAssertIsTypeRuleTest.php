@@ -34,7 +34,7 @@ final class NoAssertIsTypeRuleTest extends RuleTestCase
         $this->withExcludePatterns = true;
 
         $this->analyse(
-            [__DIR__ . '/../data/Assert/ExcludedIsTypeRepositoryFixture.php'],
+            [__DIR__ . '/Fixture/Assert/ExcludedIsTypeRepositoryFixture.php'],
             [],
         );
     }
@@ -47,7 +47,7 @@ final class NoAssertIsTypeRuleTest extends RuleTestCase
             . ' — assert() may be disabled in production.';
 
         $this->analyse(
-            [__DIR__ . '/../data/Assert/NoAssertIsTypeFixture.php'],
+            [__DIR__ . '/Fixture/Assert/NoAssertIsTypeFixture.php'],
             [
                 [$message, 22],
                 [$message, 54],

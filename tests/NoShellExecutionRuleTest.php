@@ -24,19 +24,19 @@ final class NoShellExecutionRuleTest extends RuleTestCase
     #[TestDox('Allows a constant named like a shell function')]
     public function testAllowsConstantNamedLikeShellFunction(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ShellNamedConstant.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/ShellNamedConstant.php'], []);
     }
 
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('Forbids shell execution')]
     public function testForbidsShellExecution(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ShellExecutionClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/ShellExecutionClass.php'], [
             [
                 'Use of backtick shell execution is not allowed. Use Process component instead.',
                 11,

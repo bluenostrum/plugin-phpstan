@@ -24,13 +24,13 @@ final class NoPhpcsSuppressionRuleTest extends RuleTestCase
     #[TestDox('Allows class without suppression')]
     public function testAllowsClassWithoutSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/NoSuppressionClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/NoSuppressionClass.php'], []);
     }
 
     #[TestDox('Forbids PHPCS suppression')]
     public function testForbidsPhpcsSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/Suppression/PhpcsSuppressionClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Suppression/PhpcsSuppressionClass.php'], [
             [
                 'Suppressing PHPCS errors is not allowed.',
                 11,
@@ -41,13 +41,13 @@ final class NoPhpcsSuppressionRuleTest extends RuleTestCase
     #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/EmptyInterface.php'], []);
     }
 
     #[TestDox('Reports each line holding a PHPCS suppression once, past unrelated comments')]
     public function testReportsEverySuppressionOnce(): void
     {
-        $this->analyse([__DIR__ . '/../data/Suppression/MultiplePhpcsSuppressions.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Suppression/MultiplePhpcsSuppressions.php'], [
             [
                 'Suppressing PHPCS errors is not allowed.',
                 10,

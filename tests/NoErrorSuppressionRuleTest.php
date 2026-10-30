@@ -24,13 +24,13 @@ final class NoErrorSuppressionRuleTest extends RuleTestCase
     #[TestDox('Allows normal calls')]
     public function testAllowsNormalCalls(): void
     {
-        $this->analyse([__DIR__ . '/../data/NoErrorSuppressionClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/NoErrorSuppressionClass.php'], []);
     }
 
     #[TestDox('Forbids error suppression')]
     public function testForbidsErrorSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ErrorSuppressionClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/ErrorSuppressionClass.php'], [
             [
                 'Use of the @ error suppression operator is not allowed. Handle errors explicitly.',
                 11,

@@ -24,13 +24,13 @@ final class NoStringInterpolationRuleTest extends RuleTestCase
     #[TestDox('Allows valid strings')]
     public function testAllowsValidStrings(): void
     {
-        $this->analyse([__DIR__ . '/../data/StringInterpolation/ValidStringClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/StringInterpolation/ValidStringClass.php'], []);
     }
 
     #[TestDox('Forbids string interpolation')]
     public function testForbidsStringInterpolation(): void
     {
-        $this->analyse([__DIR__ . '/../data/StringInterpolation/InterpolatedStringClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/StringInterpolation/InterpolatedStringClass.php'], [
             [
                 'String interpolation is not allowed. Use sprintf() instead.',
                 11,

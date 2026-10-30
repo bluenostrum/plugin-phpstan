@@ -24,15 +24,15 @@ final class NoInterfaceSuffixRuleTest extends RuleTestCase
     #[TestDox('Allows interface without suffix')]
     public function testAllowsInterfaceWithoutSuffix(): void
     {
-        $this->analyse([__DIR__ . '/../data/Naming/ValidInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Naming/ValidInterface.php'], []);
     }
 
     #[TestDox('Forbids interface suffix')]
     public function testForbidsInterfaceSuffix(): void
     {
-        $this->analyse([__DIR__ . '/../data/Naming/InterfaceSuffixedInterface.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Naming/InterfaceSuffixedInterface.php'], [
             [
-                "Interface 'Bluenostrum\PhpStan\Tests\Rule\Data\Naming\ProcessorInterface' must not use the 'Interface' suffix.",
+                "Interface 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Naming\ProcessorInterface' must not use the 'Interface' suffix.",
                 7,
             ],
         ]);

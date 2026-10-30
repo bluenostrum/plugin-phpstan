@@ -43,7 +43,7 @@ final class RequiredTestDoxRuleTest extends RuleTestCase
     public function testAbstractTestCasesAreCheckedButAbstractMethodsAreNot(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/TestDox/SharedTestCase.php'],
+            [__DIR__ . '/Fixture/TestDox/SharedTestCase.php'],
             [
                 [$this->missing('testSharedWithoutTestDox'), 22],
             ],
@@ -54,7 +54,7 @@ final class RequiredTestDoxRuleTest extends RuleTestCase
     public function testClassesOutsideTheTestCaseHierarchyAreIgnored(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/TestDox/NotATestCase.php'],
+            [__DIR__ . '/Fixture/TestDox/NotATestCase.php'],
             [],
         );
     }
@@ -66,7 +66,7 @@ final class RequiredTestDoxRuleTest extends RuleTestCase
         // providers and non-public methods are not tests; the class-level
         // attribute does not stand in for the method-level one.
         $this->analyse(
-            [__DIR__ . '/../data/TestDox/RequiredTestDoxFixtureTest.php'],
+            [__DIR__ . '/Fixture/TestDox/RequiredTestDoxFixtureTest.php'],
             [
                 [$this->missing('testWithoutTestDox'), 26],
                 [$this->missing('attributeMarkedWithoutTestDox'), 33],

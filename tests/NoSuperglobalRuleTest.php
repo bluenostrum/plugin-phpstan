@@ -24,13 +24,13 @@ final class NoSuperglobalRuleTest extends RuleTestCase
     #[TestDox('Allows injected dependencies')]
     public function testAllowsInjectedDependencies(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoSuperglobalClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/NoSuperglobalClass.php'], []);
     }
 
     #[TestDox('Forbids superglobals')]
     public function testForbidsSuperglobals(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/SuperglobalClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/SuperglobalClass.php'], [
             [
                 'Use of $_GET is not allowed. Inject dependencies instead.',
                 11,

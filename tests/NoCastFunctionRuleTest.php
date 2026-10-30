@@ -24,13 +24,13 @@ final class NoCastFunctionRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('Forbids cast functions')]
     public function testForbidsCastFunctions(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/CastFunctionClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/CastFunctionClass.php'], [
             [
                 'Use of intval() is not allowed. Use explicit type casting instead.',
                 11,

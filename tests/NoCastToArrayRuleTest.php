@@ -24,13 +24,13 @@ final class NoCastToArrayRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('Forbids cast to array')]
     public function testForbidsCastToArray(): void
     {
-        $this->analyse([__DIR__ . '/../data/Cast/CastToArrayClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Cast/CastToArrayClass.php'], [
             [
                 'Casting to array with (array) is not allowed. Use explicit array construction instead.',
                 11,

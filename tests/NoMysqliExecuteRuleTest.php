@@ -24,13 +24,13 @@ final class NoMysqliExecuteRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('mysqli_execute() is reported')]
     public function testForbidsMysqliExecute(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MysqliExecuteClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/MysqliExecuteClass.php'], [
             [
                 'Use of mysqli_execute() is deprecated. Use mysqli_stmt_execute() instead.',
                 14,

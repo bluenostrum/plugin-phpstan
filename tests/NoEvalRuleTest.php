@@ -24,13 +24,13 @@ final class NoEvalRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('eval() is reported')]
     public function testForbidsEval(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/EvalClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/EvalClass.php'], [
             [
                 'Use of eval() is not allowed.',
                 11,

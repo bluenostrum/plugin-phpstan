@@ -24,13 +24,13 @@ final class NoHttpResponseHeaderRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('$http_response_header is reported')]
     public function testForbidsHttpResponseHeader(): void
     {
-        $this->analyse([__DIR__ . '/../data/Deprecated/HttpResponseHeaderClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Deprecated/HttpResponseHeaderClass.php'], [
             [
                 'Use of $http_response_header is deprecated. Use an HTTP client instead.',
                 13,

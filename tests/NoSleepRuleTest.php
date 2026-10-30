@@ -24,13 +24,13 @@ final class NoSleepRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('sleep() is reported')]
     public function testForbidsSleep(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/SleepClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/SleepClass.php'], [
             [
                 'Use of sleep() is not allowed.',
                 11,

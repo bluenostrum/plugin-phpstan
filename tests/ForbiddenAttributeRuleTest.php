@@ -29,31 +29,31 @@ final class ForbiddenAttributeRuleTest extends RuleTestCase
     #[TestDox('#[DoesNotPerformAssertions] is ignored')]
     public function testIgnoresDoesNotPerformAssertions(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithDoesNotPerformAssertions.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenAttribute/ClassWithDoesNotPerformAssertions.php'], []);
     }
 
     #[TestDox('#[IgnoreDeprecations] is ignored')]
     public function testIgnoresIgnoreDeprecations(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithIgnoreDeprecations.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenAttribute/ClassWithIgnoreDeprecations.php'], []);
     }
 
     #[TestDox('Ignores other attributes')]
     public function testIgnoresOtherAttributes(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithoutForbiddenAttribute.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenAttribute/ClassWithoutForbiddenAttribute.php'], []);
     }
 
     #[TestDox('#[WithoutErrorHandler] is ignored')]
     public function testIgnoresWithoutErrorHandler(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithWithoutErrorHandler.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenAttribute/ClassWithWithoutErrorHandler.php'], []);
     }
 
     #[TestDox('Reports class-level attribute')]
     public function testReportsClassLevelAttribute(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/ClassWithForbiddenAttribute.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenAttribute/ClassWithForbiddenAttribute.php'], [
             [
                 'Usage of #[AllowMockObjectsWithoutExpectations] is forbidden.'
                 . ' Every mock must have expectations that verify behavior.',
@@ -65,7 +65,7 @@ final class ForbiddenAttributeRuleTest extends RuleTestCase
     #[TestDox('Reports method-level attribute')]
     public function testReportsMethodLevelAttribute(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenAttribute/MethodWithForbiddenAttribute.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenAttribute/MethodWithForbiddenAttribute.php'], [
             [
                 'Usage of #[AllowMockObjectsWithoutExpectations] is forbidden.'
                 . ' Every mock must have expectations that verify behavior.',

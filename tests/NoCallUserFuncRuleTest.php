@@ -24,13 +24,13 @@ final class NoCallUserFuncRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('call_user_func() is reported')]
     public function testForbidsCallUserFunc(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/CallUserFuncClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/CallUserFuncClass.php'], [
             [
                 'Use of call_user_func() is not allowed. Use first-class callables instead.',
                 11,

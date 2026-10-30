@@ -24,13 +24,13 @@ final class NoGotoRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('goto is reported')]
     public function testForbidsGoto(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/GotoClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/GotoClass.php'], [
             [
                 'Use of goto is not allowed.',
                 11,

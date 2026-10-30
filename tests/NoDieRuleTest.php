@@ -24,13 +24,13 @@ final class NoDieRuleTest extends RuleTestCase
     #[TestDox('Allows exceptions')]
     public function testAllowsExceptions(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoDieClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/NoDieClass.php'], []);
     }
 
     #[TestDox('die and exit are reported')]
     public function testForbidsDieAndExit(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/DieClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/DieClass.php'], [
             [
                 'Call to die/exit is not allowed. Throw an exception instead.',
                 11,

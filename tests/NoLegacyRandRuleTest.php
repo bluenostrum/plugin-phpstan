@@ -24,13 +24,13 @@ final class NoLegacyRandRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('Forbids legacy rand')]
     public function testForbidsLegacyRand(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/LegacyRandClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/LegacyRandClass.php'], [
             [
                 'Use of rand() is not allowed. Use random_int() or random_bytes() instead.',
                 11,

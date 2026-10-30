@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\RequirePreviousExceptionPassRule;
-use Bluenostrum\PhpStan\Tests\Rule\Data\Exception\UrlException;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\Exception\UrlException;
 use InvalidArgumentException;
 use LogicException;
 use Override;
@@ -55,7 +55,7 @@ final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
         // A call is named in the message unless its class, method or function
         // is dynamic.
         $this->analyse(
-            [__DIR__ . '/../data/Exception/RequirePreviousExceptionPassFixture.php'],
+            [__DIR__ . '/Fixture/Exception/RequirePreviousExceptionPassFixture.php'],
             [
                 [$this->message('e', self::NEW_URL_EXCEPTION), 21],
                 [$this->message('e', self::NEW_URL_EXCEPTION), 30],
@@ -86,7 +86,7 @@ final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
                 [$this->message('e', self::NEW_URL_EXCEPTION), 262],
                 [$this->message('e', 'failure()'), 271],
                 [$this->message('e', self::UNDESCRIBED), 281],
-                [$this->message('e', 'Bluenostrum\PhpStan\Tests\Rule\Data\Exception\url_exception()'), 317],
+                [$this->message('e', 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Exception\url_exception()'), 317],
                 [$this->message('e', 'unknown_url_exception()'), 326],
                 [$this->message('e', self::UNDESCRIBED), 336],
                 [$this->message('e', self::UNDESCRIBED), 345],

@@ -24,13 +24,13 @@ final class NoUtf8EncodeDecodeRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('utf8_encode() and utf8_decode() are reported')]
     public function testForbidsUtf8EncodeDecode(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/Utf8EncodeDecodeClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/Utf8EncodeDecodeClass.php'], [
             [
                 'Use of utf8_encode() is not allowed. Use mb_convert_encoding() instead.',
                 11,

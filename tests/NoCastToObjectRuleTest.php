@@ -24,13 +24,13 @@ final class NoCastToObjectRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('Forbids cast to object')]
     public function testForbidsCastToObject(): void
     {
-        $this->analyse([__DIR__ . '/../data/Cast/CastToObjectClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Cast/CastToObjectClass.php'], [
             [
                 'Casting to object with (object) is not allowed. Use a typed class instead.',
                 11,

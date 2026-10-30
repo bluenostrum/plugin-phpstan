@@ -35,7 +35,7 @@ final class RequiredDollarEndOnlyRuleTest extends RuleTestCase
     #[TestDox('Grouped pattern constants, every constant string of an argument, leading whitespace and extended-mode trailing space are flagged')]
     public function testEdgeCasesThatAreFlagged(): void
     {
-        $this->analyse([__DIR__ . '/../data/Regex/DollarEdgeCases.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Regex/DollarEdgeCases.php'], [
             [$this->message('/^a$/'), 10],
             [$this->message('/^b$/'), 11],
             [$this->message('/^\d+$/'), 15],
@@ -51,19 +51,19 @@ final class RequiredDollarEndOnlyRuleTest extends RuleTestCase
     #[TestDox('Dynamic class calls, unterminated patterns, a dollar before trailing space and an escaped dollar pass')]
     public function testEdgeCasesThatPass(): void
     {
-        $this->analyse([__DIR__ . '/../data/Regex/DollarEdgeCasesPassing.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Regex/DollarEdgeCasesPassing.php'], []);
     }
 
     #[TestDox('End-only literal and multiline patterns pass')]
     public function testEndOnlyLiteralAndMultilinePatternsPass(): void
     {
-        $this->analyse([__DIR__ . '/../data/Regex/DollarWithEndOnly.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Regex/DollarWithEndOnly.php'], []);
     }
 
     #[TestDox('Patterns ending in dollar without end-only are flagged')]
     public function testPatternsEndingInDollarWithoutEndOnlyAreFlagged(): void
     {
-        $this->analyse([__DIR__ . '/../data/Regex/DollarWithoutEndOnly.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Regex/DollarWithoutEndOnly.php'], [
             [$this->message('/^[a-z]+$/'), 11],
             [$this->message('#^[a-z-]+$#i'), 13],
             [$this->message('/^\d+$/'), 17],

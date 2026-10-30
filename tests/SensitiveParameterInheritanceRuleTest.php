@@ -17,7 +17,7 @@ use function sprintf;
 #[CoversClass(SensitiveParameterInheritanceRule::class)]
 final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
 {
-    private const string NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\\';
+    private const string NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\\';
 
     #[Override]
     protected function getRule(): Rule
@@ -45,7 +45,7 @@ final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
         // it: the search goes on past each of them. Every unmarked parameter is
         // reported, also after a marked one.
         $this->analyse(
-            [__DIR__ . '/../data/Sensitive/SensitiveParameterKeyRingFixture.php'],
+            [__DIR__ . '/Fixture/Sensitive/SensitiveParameterKeyRingFixture.php'],
             [
                 [$this->message('secret', 'SensitiveParameterKeyRingFixture', '__construct', 'KeyRing'), 11],
                 [$this->message('input', 'SensitiveParameterKeyRingFixture', 'hash', 'Hasher'), 15],
@@ -64,7 +64,7 @@ final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
         // compared with its parent class; a private parent method is not
         // overridden.
         $this->analyse(
-            [__DIR__ . '/../data/Sensitive/SensitiveParameterInheritanceFixture.php'],
+            [__DIR__ . '/Fixture/Sensitive/SensitiveParameterInheritanceFixture.php'],
             [
                 [$this->message('input', 'SensitiveParameterInheritanceFixture', 'hash', 'Hasher'), 15],
                 [$this->message('key', 'SensitiveParameterInheritanceFixture', 'sign', 'Signer'), 20],

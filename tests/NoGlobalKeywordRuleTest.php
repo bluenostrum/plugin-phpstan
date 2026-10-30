@@ -24,13 +24,13 @@ final class NoGlobalKeywordRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('Forbids global keyword')]
     public function testForbidsGlobalKeyword(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/GlobalKeywordClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/GlobalKeywordClass.php'], [
             [
                 'Use of the global keyword is not allowed. Inject dependencies instead.',
                 11,

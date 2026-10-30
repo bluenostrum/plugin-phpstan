@@ -24,13 +24,13 @@ final class NoAnonymousClassRuleTest extends RuleTestCase
     #[TestDox('Allows named classes')]
     public function testAllowsNamedClasses(): void
     {
-        $this->analyse([__DIR__ . '/../data/AnonymousClass/NamedClassUsage.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/AnonymousClass/NamedClassUsage.php'], []);
     }
 
     #[TestDox('Forbids anonymous classes')]
     public function testForbidsAnonymousClasses(): void
     {
-        $this->analyse([__DIR__ . '/../data/AnonymousClass/AnonymousClassUsage.php'], [
+        $this->analyse([__DIR__ . '/Fixture/AnonymousClass/AnonymousClassUsage.php'], [
             [
                 'Anonymous classes are not allowed. Use a named class instead.',
                 13,

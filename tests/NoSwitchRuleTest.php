@@ -24,13 +24,13 @@ final class NoSwitchRuleTest extends RuleTestCase
     #[TestDox('Allows match')]
     public function testAllowsMatch(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('switch is reported')]
     public function testForbidsSwitch(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/SwitchClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/SwitchClass.php'], [
             [
                 'Use of switch is not allowed. Use match expression instead.',
                 11,

@@ -24,27 +24,27 @@ final class NoAbstractPrefixRuleTest extends RuleTestCase
     #[TestDox('Allows abstract class without prefix')]
     public function testAllowsAbstractClassWithoutPrefix(): void
     {
-        $this->analyse([__DIR__ . '/../data/Naming/ValidAbstractClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Naming/ValidAbstractClass.php'], []);
     }
 
     #[TestDox('Allows the prefix on a concrete class')]
     public function testAllowsPrefixOnConcreteClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/Naming/AbstractPrefixedConcreteClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Naming/AbstractPrefixedConcreteClass.php'], []);
     }
 
     #[TestDox('Allows the prefix on an interface declaring methods')]
     public function testAllowsPrefixOnInterface(): void
     {
-        $this->analyse([__DIR__ . '/../data/Naming/AbstractPrefixedInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Naming/AbstractPrefixedInterface.php'], []);
     }
 
     #[TestDox('Forbids abstract prefix')]
     public function testForbidsAbstractPrefix(): void
     {
-        $this->analyse([__DIR__ . '/../data/Naming/AbstractPrefixedClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Naming/AbstractPrefixedClass.php'], [
             [
-                "Abstract class 'Bluenostrum\PhpStan\Tests\Rule\Data\Naming\AbstractPrefixedClass' must not use the 'Abstract' prefix. The abstract keyword is sufficient.",
+                "Abstract class 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Naming\AbstractPrefixedClass' must not use the 'Abstract' prefix. The abstract keyword is sufficient.",
                 7,
             ],
         ]);

@@ -24,13 +24,13 @@ final class NoPsalmSuppressionRuleTest extends RuleTestCase
     #[TestDox('Allows class without suppression')]
     public function testAllowsClassWithoutSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/NoSuppressionClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/NoSuppressionClass.php'], []);
     }
 
     #[TestDox('Forbids psalm suppression')]
     public function testForbidsPsalmSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/Suppression/PsalmSuppressionClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Suppression/PsalmSuppressionClass.php'], [
             [
                 'Suppressing Psalm errors with @psalm-suppress is not allowed.',
                 11,
@@ -41,13 +41,13 @@ final class NoPsalmSuppressionRuleTest extends RuleTestCase
     #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/EmptyInterface.php'], []);
     }
 
     #[TestDox('Reports each line holding a psalm suppression once, past unrelated comments')]
     public function testReportsEverySuppressionOnce(): void
     {
-        $this->analyse([__DIR__ . '/../data/Suppression/MultiplePsalmSuppressions.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Suppression/MultiplePsalmSuppressions.php'], [
             [
                 'Suppressing Psalm errors with @psalm-suppress is not allowed.',
                 10,

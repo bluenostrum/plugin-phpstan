@@ -11,6 +11,9 @@
     <file>src</file>
     <file>tests</file>
 
+    <!-- Exclude test fixtures -->
+    <exclude-pattern>tests/Fixture</exclude-pattern>
+
     <rule ref="Generic.Files.LineEndings">
         <properties>
             <property name="eolChar" value="\n"/>

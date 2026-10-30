@@ -24,13 +24,13 @@ final class NoCompactRuleTest extends RuleTestCase
     #[TestDox('Allows explicit array')]
     public function testAllowsExplicitArray(): void
     {
-        $this->analyse([__DIR__ . '/../data/ExplicitArrayClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ExplicitArrayClass.php'], []);
     }
 
     #[TestDox('compact() is reported')]
     public function testForbidsCompact(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/CompactClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/CompactClass.php'], [
             [
                 'Use of compact() is not allowed. Use an explicit array instead.',
                 14,

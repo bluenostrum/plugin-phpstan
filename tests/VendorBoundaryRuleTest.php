@@ -17,7 +17,7 @@ use function sprintf;
 #[CoversClass(VendorBoundaryRule::class)]
 final class VendorBoundaryRuleTest extends RuleTestCase
 {
-    private const string ROOT = 'Bluenostrum\PhpStan\Tests\Rule\Data\VendorBoundary';
+    private const string ROOT = 'Bluenostrum\PhpStan\Tests\Rule\Fixture\VendorBoundary';
 
     private function forbiddenMessage(string $currentModule, string $importedName, string $allowed): string
     {
@@ -55,7 +55,7 @@ final class VendorBoundaryRuleTest extends RuleTestCase
         $allowed = 'SharedVendor\Assert, SharedVendor\Log, AcmeVendor\Payments, TestVendor\TestKit, TestVendor\Faker, AcmeVendor\Cache, AcmeVendor\Clock';
 
         $this->analyse(
-            [__DIR__ . '/../data/VendorBoundary/Billing/Tests/PaymentGatewayTest.php'],
+            [__DIR__ . '/Fixture/VendorBoundary/Billing/Tests/PaymentGatewayTest.php'],
             [
                 [$this->forbiddenMessage('Billing', 'AcmeVendor\Mailer\Mailer', $allowed), 8],
             ],
@@ -66,7 +66,7 @@ final class VendorBoundaryRuleTest extends RuleTestCase
     public function testModuleWithEmptyAllowlistFallsBackToAlwaysAllowed(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/VendorBoundary/Ghost/Service/GhostService.php'],
+            [__DIR__ . '/Fixture/VendorBoundary/Ghost/Service/GhostService.php'],
             [
                 [$this->forbiddenMessage('Ghost', 'AcmeVendor\Anything\Thing', 'SharedVendor\Assert, SharedVendor\Log'), 7],
             ],
@@ -77,7 +77,7 @@ final class VendorBoundaryRuleTest extends RuleTestCase
     public function testNonGovernedModuleIsIgnored(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/VendorBoundary/Platform/Adapter/PlatformAdapter.php'],
+            [__DIR__ . '/Fixture/VendorBoundary/Platform/Adapter/PlatformAdapter.php'],
             [],
         );
     }
@@ -91,7 +91,7 @@ final class VendorBoundaryRuleTest extends RuleTestCase
         $allowed = 'SharedVendor\Assert, SharedVendor\Log, AcmeVendor\Payments';
 
         $this->analyse(
-            [__DIR__ . '/../data/VendorBoundary/Billing/Service/PaymentGateway.php'],
+            [__DIR__ . '/Fixture/VendorBoundary/Billing/Service/PaymentGateway.php'],
             [
                 [$this->forbiddenMessage('Billing', 'AcmeVendor\Mailer\Mailer', $allowed), 8],
                 [$this->forbiddenMessage('Billing', 'AcmeVendor\PaymentsExtra\Processor', $allowed), 10],

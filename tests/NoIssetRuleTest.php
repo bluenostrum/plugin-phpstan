@@ -24,13 +24,13 @@ final class NoIssetRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('isset() is reported')]
     public function testForbidsIsset(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/IssetClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/IssetClass.php'], [
             [
                 'Use of isset() is not allowed. Use explicit null comparisons instead.',
                 11,

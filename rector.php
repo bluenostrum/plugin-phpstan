@@ -7,7 +7,7 @@ use Rector\CodingStyle\Rector\String_\UseClassKeywordForClassNameResolutionRecto
 
 return Preset::for(__DIR__)
     ->withSkip([
-        __DIR__ . '/data/*',
+        __DIR__ . '/tests/Fixture/*',
         // Generated lookup keys are lowercased Class::method strings, not class references.
         UseClassKeywordForClassNameResolutionRector::class => [
             __DIR__ . '/src/BuiltInSensitiveParameters.php',

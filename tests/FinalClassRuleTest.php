@@ -24,21 +24,21 @@ final class FinalClassRuleTest extends RuleTestCase
     #[TestDox('Abstract class ignored')]
     public function testAbstractClassIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/AbstractClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/AbstractClass.php'], []);
     }
 
     #[TestDox('Interface ignored')]
     public function testInterfaceIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/EmptyInterface.php'], []);
     }
 
     #[TestDox('A non-final class is reported')]
     public function testNonFinalClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/NonFinalNonReadonlyClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/NonFinalNonReadonlyClass.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\NonFinalNonReadonlyClass' must be final.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\NonFinalNonReadonlyClass' must be final.",
                 7,
             ],
         ]);
@@ -47,12 +47,12 @@ final class FinalClassRuleTest extends RuleTestCase
     #[TestDox('Trait ignored')]
     public function testTraitIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/TestTrait.php'], []);
     }
 
     #[TestDox('A final class passes')]
     public function testValidFinalClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ValidFinalClass.php'], []);
     }
 }

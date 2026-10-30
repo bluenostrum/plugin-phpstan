@@ -38,28 +38,28 @@ final class NoOwningOneToOneRuleTest extends RuleTestCase
     #[TestDox('Inverse identifier and composite one-to-ones pass')]
     public function testInverseIdentifierAndCompositeOneToOnesPass(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OneToOneSides.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/OneToOneSides.php'], []);
     }
 
     #[TestDox('One-to-ones spanned by a declared unique constraint pass')]
     public function testOneToOnesSpannedByADeclaredUniqueConstraintPass(): void
     {
         $this->analyse([
-            __DIR__ . '/../data/Doctrine/CoveredOneToOne.php',
-            __DIR__ . '/../data/Doctrine/CoveredOneToOneBase.php',
+            __DIR__ . '/Fixture/Doctrine/CoveredOneToOne.php',
+            __DIR__ . '/Fixture/Doctrine/CoveredOneToOneBase.php',
         ], []);
     }
 
     #[TestDox('Other attributes and homonyms are ignored')]
     public function testOtherAttributesAndHomonymsAreIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/OtherAttributes.php'], []);
     }
 
     #[TestDox('Owning single column one-to-ones without a spanning constraint are flagged')]
     public function testOwningSingleColumnOneToOnesWithoutASpanningConstraintAreFlagged(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OwningOneToOne.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/OwningOneToOne.php'], [
             [$this->message('OneToOne', '$settings', 'settings_id'), 24],
             [$this->message('onetoone', '$avatar', 'avatar_id'), 28],
             [$this->message('OneToOne', '$cover', 'cover_id'), 33],

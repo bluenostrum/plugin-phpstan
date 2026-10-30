@@ -24,15 +24,15 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
     #[TestDox('Allows backed enum')]
     public function testAllowsBackedEnum(): void
     {
-        $this->analyse([__DIR__ . '/../data/Enum/BackedEnum.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Enum/BackedEnum.php'], []);
     }
 
     #[TestDox('Forbids unit enum')]
     public function testForbidsUnitEnum(): void
     {
-        $this->analyse([__DIR__ . '/../data/Enum/UnitEnum.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Enum/UnitEnum.php'], [
             [
-                'Enum Bluenostrum\PhpStan\Tests\Rule\Data\Enum\UnitEnum must be backed by a scalar type (string or int) to ensure serialization compatibility.',
+                'Enum Bluenostrum\PhpStan\Tests\Rule\Fixture\Enum\UnitEnum must be backed by a scalar type (string or int) to ensure serialization compatibility.',
                 7,
             ],
         ]);
@@ -41,6 +41,6 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
     #[TestDox('Ignores regular classes')]
     public function testIgnoresRegularClasses(): void
     {
-        $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ValidFinalClass.php'], []);
     }
 }

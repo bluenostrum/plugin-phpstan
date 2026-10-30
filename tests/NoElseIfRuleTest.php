@@ -24,13 +24,13 @@ final class NoElseIfRuleTest extends RuleTestCase
     #[TestDox('Allows early returns')]
     public function testAllowsEarlyReturns(): void
     {
-        $this->analyse([__DIR__ . '/../data/Else/EarlyReturnUsage.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Else/EarlyReturnUsage.php'], []);
     }
 
     #[TestDox('elseif is reported')]
     public function testForbidsElseIf(): void
     {
-        $this->analyse([__DIR__ . '/../data/Else/ElseIfUsage.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Else/ElseIfUsage.php'], [
             [
                 'Use of elseif is not allowed. Use early returns instead.',
                 13,

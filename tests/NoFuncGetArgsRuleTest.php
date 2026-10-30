@@ -24,13 +24,13 @@ final class NoFuncGetArgsRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('func_get_args() is reported')]
     public function testForbidsFuncGetArgs(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/FuncGetArgsClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/FuncGetArgsClass.php'], [
             [
                 'Use of func_get_args() is not allowed. Use variadic parameters instead.',
                 11,

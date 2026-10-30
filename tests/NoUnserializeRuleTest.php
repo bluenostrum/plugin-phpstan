@@ -24,13 +24,13 @@ final class NoUnserializeRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('unserialize() is reported')]
     public function testForbidsUnserialize(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/UnserializeClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/UnserializeClass.php'], [
             [
                 'Use of unserialize() is not allowed. Use json_decode() instead.',
                 11,

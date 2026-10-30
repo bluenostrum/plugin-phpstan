@@ -27,7 +27,7 @@ final class NoAssertInstanceofNarrowingRuleTest extends RuleTestCase
     public function testRule(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/Assert/NoAssertInstanceofNarrowingFixture.php'],
+            [__DIR__ . '/Fixture/Assert/NoAssertInstanceofNarrowingFixture.php'],
             [
                 [
                     'Do not use assert() to narrow a polymorphic value'

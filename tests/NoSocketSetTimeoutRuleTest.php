@@ -24,13 +24,13 @@ final class NoSocketSetTimeoutRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('socket_set_timeout() is reported')]
     public function testForbidsSocketSetTimeout(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/SocketSetTimeoutClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/SocketSetTimeoutClass.php'], [
             [
                 'Use of socket_set_timeout() is deprecated. Use stream_set_timeout() instead.',
                 12,

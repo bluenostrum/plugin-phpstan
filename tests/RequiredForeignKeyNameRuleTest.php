@@ -70,7 +70,7 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
     #[TestDox('Missing and blank names are flagged')]
     public function testMissingAndBlankNamesAreFlagged(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/UnnamedForeignKeys.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/UnnamedForeignKeys.php'], [
             [$this->missingJoinColumn('ManyToOne', '$order'), 16],
             [$this->unnamedJoinColumn('$carrier'), 20],
             [$this->unnamedJoinColumn('$origin'), 24],
@@ -91,7 +91,7 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
     #[TestDox('Named foreign keys and inverse sides pass')]
     public function testNamedForeignKeysAndInverseSidesPass(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/NamedForeignKeys.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/NamedForeignKeys.php'], []);
     }
 
     /**
@@ -110,7 +110,7 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
     #[TestDox('Other attributes and homonyms are ignored')]
     public function testOtherAttributesAndHomonymsAreIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/OtherAttributes.php'], []);
     }
 
     /**

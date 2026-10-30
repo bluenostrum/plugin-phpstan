@@ -24,15 +24,15 @@ final class NoMagicMethodRuleTest extends RuleTestCase
     #[TestDox('Allows non-forbidden magic methods')]
     public function testAllowsNonForbiddenMagicMethods(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoMagicMethodClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/NoMagicMethodClass.php'], []);
     }
 
     #[TestDox('Forbids a magic method declared after a regular method')]
     public function testForbidsMagicMethodAfterRegularMethod(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MagicMethodAfterRegularMethodClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/MagicMethodAfterRegularMethodClass.php'], [
             [
-                'Magic method __get() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodAfterRegularMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __get() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Fixture\ForbiddenFunction\MagicMethodAfterRegularMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
         ]);
@@ -41,25 +41,25 @@ final class NoMagicMethodRuleTest extends RuleTestCase
     #[TestDox('Forbids magic methods')]
     public function testForbidsMagicMethods(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MagicMethodClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/MagicMethodClass.php'], [
             [
-                'Magic method __get() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __get() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Fixture\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __set() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __set() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Fixture\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __call() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __call() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Fixture\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __sleep() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __sleep() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Fixture\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
             [
-                'Magic method __wakeup() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Data\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
+                'Magic method __wakeup() is not allowed in Bluenostrum\PhpStan\Tests\Rule\Fixture\ForbiddenFunction\MagicMethodClass. Avoid magic methods to preserve type safety.',
                 7,
             ],
         ]);
@@ -68,6 +68,6 @@ final class NoMagicMethodRuleTest extends RuleTestCase
     #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/MagicMethodInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/MagicMethodInterface.php'], []);
     }
 }

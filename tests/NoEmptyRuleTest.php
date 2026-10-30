@@ -24,13 +24,13 @@ final class NoEmptyRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('empty() is reported')]
     public function testForbidsEmpty(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/EmptyClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/EmptyClass.php'], [
             [
                 'Use of empty() is not allowed. Use explicit comparisons instead.',
                 11,

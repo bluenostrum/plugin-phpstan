@@ -24,13 +24,13 @@ final class NoExtractRuleTest extends RuleTestCase
     #[TestDox('Allows explicit arrays')]
     public function testAllowsExplicitArrays(): void
     {
-        $this->analyse([__DIR__ . '/../data/ExplicitArrayClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ExplicitArrayClass.php'], []);
     }
 
     #[TestDox('extract() is reported')]
     public function testForbidsExtract(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ExtractClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/ExtractClass.php'], [
             [
                 'Use of extract() is not allowed. Use explicit variable assignments instead.',
                 11,

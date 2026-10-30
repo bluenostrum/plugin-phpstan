@@ -24,13 +24,13 @@ final class NoParseUrlRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('parse_url() is reported')]
     public function testForbidsParseUrl(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/ParseUrlClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/ParseUrlClass.php'], [
             [
                 'Use of parse_url() is not allowed. Use the Uri extension (Uri\Rfc3986Uri) instead.',
                 11,

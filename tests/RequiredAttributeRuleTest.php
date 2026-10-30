@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\RequiredAttributeRule;
-use Bluenostrum\PhpStan\Tests\Rule\Data\RequiredAttribute\PolicyAttribute;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\RequiredAttribute\PolicyAttribute;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -35,7 +35,7 @@ final class RequiredAttributeRuleTest extends RuleTestCase
         // Annotated, abstract, interface and trait declarations stay silent;
         // a different attribute does not satisfy the requirement.
         $this->analyse(
-            [__DIR__ . '/../data/RequiredAttribute/RequiredAttributeFixture.php'],
+            [__DIR__ . '/Fixture/RequiredAttribute/RequiredAttributeFixture.php'],
             [
                 [self::MESSAGE, 16],
                 [self::MESSAGE, 36],
@@ -48,7 +48,7 @@ final class RequiredAttributeRuleTest extends RuleTestCase
     public function testExcludedNamespacesAreExempt(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/RequiredAttribute/Excluded/LegacyService.php'],
+            [__DIR__ . '/Fixture/RequiredAttribute/Excluded/LegacyService.php'],
             [],
         );
     }
@@ -59,7 +59,7 @@ final class RequiredAttributeRuleTest extends RuleTestCase
         // A miscased reference to the required attribute satisfies it; a
         // miscased or unresolvable reference to anything else does not.
         $this->analyse(
-            [__DIR__ . '/../data/RequiredAttribute/MiscasedAttributeFixture.php'],
+            [__DIR__ . '/Fixture/RequiredAttribute/MiscasedAttributeFixture.php'],
             [
                 [self::MESSAGE, 20],
                 [self::MESSAGE, 26],

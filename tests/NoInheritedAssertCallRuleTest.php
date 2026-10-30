@@ -39,7 +39,7 @@ final class NoInheritedAssertCallRuleTest extends RuleTestCase
     public function testRule(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/Assert/NoInheritedAssertCallFixture.php'],
+            [__DIR__ . '/Fixture/Assert/NoInheritedAssertCallFixture.php'],
             [
                 [$this->expectedMessage('assertSame'), 18],
                 [$this->expectedMessage('assertTrue'), 23],

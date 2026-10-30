@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\DateTimeImmutableOnlyRule;
-use Bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeInterfaceUsage;
-use Bluenostrum\PhpStan\Tests\Rule\Data\DateTime\DateTimeUsage;
-use Bluenostrum\PhpStan\Tests\Rule\Data\DateTime\MixedDateTimeUsage;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\DateTime\DateTimeInterfaceUsage;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\DateTime\DateTimeUsage;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\DateTime\MixedDateTimeUsage;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -27,25 +27,25 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
     #[TestDox('Allows DateTimeImmutable')]
     public function testAllowsDateTimeImmutable(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeImmutableUsage.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/DateTime/DateTimeImmutableUsage.php'], []);
     }
 
     #[TestDox('Allows DateTimeImmutable subclass')]
     public function testAllowsDateTimeImmutableSubclass(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeImmutableSubclassUsage.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/DateTime/DateTimeImmutableSubclassUsage.php'], []);
     }
 
     #[TestDox('Allows nullable DateTimeImmutable')]
     public function testAllowsNullableDateTimeImmutable(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTime/NullableDateTimeImmutableUsage.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/DateTime/NullableDateTimeImmutableUsage.php'], []);
     }
 
     #[TestDox('Forbids DateTime')]
     public function testForbidsDateTime(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeUsage.php'], [
+        $this->analyse([__DIR__ . '/Fixture/DateTime/DateTimeUsage.php'], [
             [
                 "Property '" . DateTimeUsage::class . '::$createdAt\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
@@ -64,7 +64,7 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
     #[TestDox('Forbids DateTimeInterface')]
     public function testForbidsDateTimeInterface(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeInterfaceUsage.php'], [
+        $this->analyse([__DIR__ . '/Fixture/DateTime/DateTimeInterfaceUsage.php'], [
             [
                 "Property '" . DateTimeInterfaceUsage::class . '::$createdAt\' uses \'DateTimeInterface\' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
@@ -83,7 +83,7 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
     #[TestDox('Reports every forbidden member, nullable types, and each offending parameter and return of one method')]
     public function testForbidsEveryMemberOfMixedClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTime/MixedDateTimeUsage.php'], [
+        $this->analyse([__DIR__ . '/Fixture/DateTime/MixedDateTimeUsage.php'], [
             [
                 "Property '" . MixedDateTimeUsage::class . '::$nullable\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
@@ -106,30 +106,30 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
     #[TestDox('Ignores inherited methods')]
     public function testIgnoresInheritedMethods(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTime/InheritedDateTimeInterfaceUsage.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/DateTime/InheritedDateTimeInterfaceUsage.php'], []);
     }
 
     #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/EmptyInterface.php'], []);
     }
 
     #[TestDox('Ignores interfaces declaring DateTime members')]
     public function testIgnoresInterfacesDeclaringDateTime(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTime/DateTimeInterfaceDeclaration.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/DateTime/DateTimeInterfaceDeclaration.php'], []);
     }
 
     #[TestDox('Ignores traits')]
     public function testIgnoresTraits(): void
     {
-        $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/TestTrait.php'], []);
     }
 
     #[TestDox('Ignores unrelated types')]
     public function testIgnoresUnrelatedTypes(): void
     {
-        $this->analyse([__DIR__ . '/../data/DateTime/UnrelatedTypes.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/DateTime/UnrelatedTypes.php'], []);
     }
 }

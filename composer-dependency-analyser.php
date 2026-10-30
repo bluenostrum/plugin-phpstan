@@ -37,12 +37,12 @@ $config->ignoreErrorsOnPackages(
     [ErrorType::UNUSED_DEPENDENCY],
 );
 
-// data/ holds the code the rule tests analyse, never run: it names vendors
-// and classes that do not exist, miscases names on purpose, and uses
+// tests/Fixture/ holds the code the rule tests analyse, never run: it names
+// vendors and classes that do not exist, miscases names on purpose, and uses
 // extensions and packages only to give the rules something to report.
-// Scoped to data/: a global ignore would hide the same errors in src/.
+// Scoped to tests/Fixture/: a global ignore would hide the same errors in src/.
 $config->ignoreErrorsOnPath(
-    __DIR__ . '/data',
+    __DIR__ . '/tests/Fixture',
     [ErrorType::UNKNOWN_CLASS, ErrorType::SHADOW_DEPENDENCY],
 );
 

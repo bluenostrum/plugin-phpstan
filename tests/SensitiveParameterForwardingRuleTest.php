@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\SensitiveParameterForwardingRule;
-use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\EndpointMetadata;
-use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\MessageDispatcher;
-use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\SensitiveParameterForwardingFixture;
-use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\SensitiveParameterPassedDownFixture;
-use Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\Vault;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\EndpointMetadata;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\MessageDispatcher;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\SensitiveParameterForwardingFixture;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\SensitiveParameterPassedDownFixture;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\Vault;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -75,7 +75,7 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         // methods by their declaring class; an unmarked built-in such as
         // hash() passes.
         $this->analyse(
-            [__DIR__ . '/../data/Sensitive/SensitiveParameterForwardingFixture.php'],
+            [__DIR__ . '/Fixture/Sensitive/SensitiveParameterForwardingFixture.php'],
             [
                 [$this->message('password', self::FIXTURE . '::forwardsUnmarked()', 'secret', self::VAULT . '::store()'), 16],
                 [$this->message('password', self::FIXTURE . '::forwardsByName()', 'secret', self::VAULT . '::store()'), 21],
@@ -92,7 +92,7 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
                 [$this->message('secrets', self::FIXTURE . '::spreadsUnmarkedIntoSensitive()', 'secret', self::VAULT . '::store()'), 111],
                 [$this->message('secrets', self::FIXTURE . '::spreadsUnmarkedIntoSeveralSensitive()', 'old', self::VAULT . '::rotate()'), 117],
                 [$this->message('key', self::FIXTURE . '::forwardsUnmarkedAfterMarkedIntoBuiltIn()', 'key', 'hash_hmac()'), 134],
-                [$this->message('token', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\forwardsFromFunction()', 'secret', self::VAULT . '::store()'), 140],
+                [$this->message('token', 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\forwardsFromFunction()', 'secret', self::VAULT . '::store()'), 140],
             ],
         );
     }
@@ -109,13 +109,13 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         // mark them, as do a derived value, a copy and a closure's own
         // parameter.
         $this->analyse(
-            [__DIR__ . '/../data/Sensitive/SensitiveParameterPassedDownFixture.php'],
+            [__DIR__ . '/Fixture/Sensitive/SensitiveParameterPassedDownFixture.php'],
             [
                 [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedStaticVariadic()', 'values', self::METADATA . '::describe()'), 17],
                 [$this->passedDownMessage('parameters', self::PASSED_DOWN_FIXTURE . '::passesByNameIntoUnmarked()', 'parameters', self::METADATA . '::getHydrationSource()'), 24],
                 [$this->passedDownMessage('parameters', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedConstructor()', 'defaults', self::METADATA . '::__construct()'), 29],
-                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\record()'), 34],
-                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesFromArrowFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Data\Sensitive\record()'), 39],
+                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\record()'), 34],
+                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesFromArrowFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\record()'), 39],
                 [$this->passedDownMessage('secrets', self::PASSED_DOWN_FIXTURE . '::spreadsIntoPartlyMarked()', 'label', self::VAULT . '::store()'), 45],
                 [$this->passedDownMessage('secrets', self::PASSED_DOWN_FIXTURE . '::spreadsIntoMarkedThenUnmarked()', 'note', self::VAULT . '::annotate()'), 57],
             ],
@@ -129,7 +129,7 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         // which handed its marked $parameters to an unmarked
         // EndpointMetadata::getHydrationSource().
         $this->analyse(
-            [__DIR__ . '/../data/Sensitive/MessageDispatcher.php'],
+            [__DIR__ . '/Fixture/Sensitive/MessageDispatcher.php'],
             [
                 [$this->passedDownMessage('parameters', MessageDispatcher::class . '::dispatch()', 'parameters', self::METADATA . '::getHydrationSource()'), 22],
             ],

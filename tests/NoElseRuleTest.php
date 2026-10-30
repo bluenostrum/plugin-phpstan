@@ -24,13 +24,13 @@ final class NoElseRuleTest extends RuleTestCase
     #[TestDox('Allows early returns')]
     public function testAllowsEarlyReturns(): void
     {
-        $this->analyse([__DIR__ . '/../data/Else/EarlyReturnUsage.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Else/EarlyReturnUsage.php'], []);
     }
 
     #[TestDox('else is reported')]
     public function testForbidsElse(): void
     {
-        $this->analyse([__DIR__ . '/../data/Else/ElseUsage.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Else/ElseUsage.php'], [
             [
                 'Use of else is not allowed. Use early returns instead.',
                 13,

@@ -24,13 +24,13 @@ final class NoInfectionSuppressionRuleTest extends RuleTestCase
     #[TestDox('Allows class without suppression')]
     public function testAllowsClassWithoutSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/NoSuppressionClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/NoSuppressionClass.php'], []);
     }
 
     #[TestDox('Forbids infection suppression')]
     public function testForbidsInfectionSuppression(): void
     {
-        $this->analyse([__DIR__ . '/../data/Suppression/InfectionSuppressionClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Suppression/InfectionSuppressionClass.php'], [
             [
                 'Suppressing Infection mutations with @infection-ignore is not allowed.',
                 11,
@@ -41,13 +41,13 @@ final class NoInfectionSuppressionRuleTest extends RuleTestCase
     #[TestDox('Ignores interfaces')]
     public function testIgnoresInterfaces(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/EmptyInterface.php'], []);
     }
 
     #[TestDox('Reports each line holding a Infection suppression once, past unrelated comments')]
     public function testReportsEverySuppressionOnce(): void
     {
-        $this->analyse([__DIR__ . '/../data/Suppression/MultipleInfectionSuppressions.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Suppression/MultipleInfectionSuppressions.php'], [
             [
                 'Suppressing Infection mutations with @infection-ignore is not allowed.',
                 10,

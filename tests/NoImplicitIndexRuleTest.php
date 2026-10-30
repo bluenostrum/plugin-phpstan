@@ -57,13 +57,13 @@ final class NoImplicitIndexRuleTest extends RuleTestCase
     #[TestDox('Class-level declarations pass')]
     public function testClassLevelDeclarationsPass(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/ExplicitIndexes.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/ExplicitIndexes.php'], []);
     }
 
     #[TestDox('Other attributes and homonyms are ignored')]
     public function testOtherAttributesAndHomonymsAreIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/OtherAttributes.php'], []);
     }
 
     /**
@@ -85,7 +85,7 @@ final class NoImplicitIndexRuleTest extends RuleTestCase
     #[TestDox('Unique flags and table index parameters are flagged')]
     public function testUniqueFlagsAndTableIndexParametersAreFlagged(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/ImplicitIndexes.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/ImplicitIndexes.php'], [
             [$this->table('indexes'), 10],
             [$this->table('uniqueConstraints'), 10],
             [$this->column('Column'), 23],

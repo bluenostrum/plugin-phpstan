@@ -24,13 +24,13 @@ final class NoIsNullRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('is_null() is reported')]
     public function testForbidsIsNull(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/IsNullClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/IsNullClass.php'], [
             [
                 'Use of is_null() is not allowed. Use === null instead.',
                 11,

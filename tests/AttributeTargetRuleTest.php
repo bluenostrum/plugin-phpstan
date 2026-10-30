@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\AttributeTargetRule;
-use Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\AccessControl;
-use Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\Authenticated;
-use Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\Message;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\AttributeTarget\AccessControl;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\AttributeTarget\Authenticated;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\AttributeTarget\Message;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -20,14 +20,14 @@ use function sprintf;
 #[CoversClass(AttributeTargetRule::class)]
 final class AttributeTargetRuleTest extends RuleTestCase
 {
-    private const string DATA_NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Data\AttributeTarget\\';
+    private const string DATA_NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Fixture\AttributeTarget\\';
 
     /** @var class-string */
     private string $attributeClass = AccessControl::class;
 
     private function fixture(string $class): string
     {
-        return __DIR__ . '/../data/AttributeTarget/' . $class . '.php';
+        return __DIR__ . '/Fixture/AttributeTarget/' . $class . '.php';
     }
 
     #[Override]

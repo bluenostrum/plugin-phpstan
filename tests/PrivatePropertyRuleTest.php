@@ -24,31 +24,31 @@ final class PrivatePropertyRuleTest extends RuleTestCase
     #[TestDox('Ignores inherited properties')]
     public function testIgnoresInheritedProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedPublicPropertyChild.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/InheritedPublicPropertyChild.php'], []);
     }
 
     #[TestDox('Interface ignored')]
     public function testInterfaceIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/EmptyInterface.php'], []);
     }
 
     #[TestDox('An interface declaring a hooked property is ignored')]
     public function testInterfaceWithHookedPropertyIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/HookedPropertyInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/HookedPropertyInterface.php'], []);
     }
 
     #[TestDox('Mixed visibility reports all non-private properties')]
     public function testMixedVisibilityReportsAllNonPrivateProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/MixedVisibilityClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/MixedVisibilityClass.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityClass' property '\$publicProp' is public but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityClass' property '\$publicProp' is public but must be private.",
                 7,
             ],
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\MixedVisibilityClass' property '\$protectedProp' is protected but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityClass' property '\$protectedProp' is protected but must be private.",
                 7,
             ],
         ]);
@@ -57,13 +57,13 @@ final class PrivatePropertyRuleTest extends RuleTestCase
     #[TestDox('Public properties are reported')]
     public function testPublicProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/PublicPropertyClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/PublicPropertyClass.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be private.",
                 7,
             ],
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
                 7,
             ],
         ]);
@@ -72,9 +72,9 @@ final class PrivatePropertyRuleTest extends RuleTestCase
     #[TestDox('Reports own properties declared after inherited ones')]
     public function testReportsOwnPropertiesNextToInheritedOnes(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedAndOwnPublicPropertyChild.php'], [
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/InheritedAndOwnPublicPropertyChild.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\InheritedAndOwnPublicPropertyChild' property '\$ownProp' is public but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\InheritedAndOwnPublicPropertyChild' property '\$ownProp' is public but must be private.",
                 7,
             ],
         ]);
@@ -83,12 +83,12 @@ final class PrivatePropertyRuleTest extends RuleTestCase
     #[TestDox('Trait ignored')]
     public function testTraitIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/TestTrait.php'], []);
     }
 
     #[TestDox('A class with only private properties passes')]
     public function testValidPrivateClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/PrivateOnlyClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/PrivateOnlyClass.php'], []);
     }
 }

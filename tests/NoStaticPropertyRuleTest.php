@@ -24,19 +24,19 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
     #[TestDox('Allows instance properties')]
     public function testAllowsInstanceProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/NoStaticPropertyClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/NoStaticPropertyClass.php'], []);
     }
 
     #[TestDox('Reports every static property declared after an instance property')]
     public function testForbidsEveryStaticPropertyAfterInstanceProperty(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/MixedStaticPropertyClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/MixedStaticPropertyClass.php'], [
             [
-                "Static property '\$first' in class 'Bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock\MixedStaticPropertyClass' is not allowed. Avoid mutable shared state.",
+                "Static property '\$first' in class 'Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock\MixedStaticPropertyClass' is not allowed. Avoid mutable shared state.",
                 7,
             ],
             [
-                "Static property '\$second' in class 'Bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock\MixedStaticPropertyClass' is not allowed. Avoid mutable shared state.",
+                "Static property '\$second' in class 'Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock\MixedStaticPropertyClass' is not allowed. Avoid mutable shared state.",
                 7,
             ],
         ]);
@@ -45,9 +45,9 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
     #[TestDox('Forbids static properties')]
     public function testForbidsStaticProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/StaticPropertyClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/StaticPropertyClass.php'], [
             [
-                "Static property '\$counter' in class 'Bluenostrum\PhpStan\Tests\Rule\Data\BuildingBlock\StaticPropertyClass' is not allowed. Avoid mutable shared state.",
+                "Static property '\$counter' in class 'Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock\StaticPropertyClass' is not allowed. Avoid mutable shared state.",
                 7,
             ],
         ]);
@@ -56,6 +56,6 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
     #[TestDox('Ignores inherited static properties')]
     public function testIgnoresInheritedStaticProperties(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/InheritedStaticPropertyChild.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/InheritedStaticPropertyChild.php'], []);
     }
 }

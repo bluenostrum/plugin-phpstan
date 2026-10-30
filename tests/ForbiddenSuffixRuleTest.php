@@ -39,9 +39,9 @@ final class ForbiddenSuffixRuleTest extends RuleTestCase
     #[TestDox('A class ending in a forbidden suffix is reported')]
     public function testForbiddenSuffix(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/BadSuffix.php'], [
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/BadSuffix.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\BuildingBlock\\BadSuffix' must not end with 'Suffix' suffix.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\BadSuffix' must not end with 'Suffix' suffix.",
                 7,
             ],
         ]);
@@ -50,15 +50,15 @@ final class ForbiddenSuffixRuleTest extends RuleTestCase
     #[TestDox('Interface ignored')]
     public function testInterfaceIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/EmptyInterface.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/EmptyInterface.php'], []);
     }
 
     #[TestDox('Miscased suffixes are flagged')]
     public function testMiscasedSuffixesAreFlagged(): void
     {
-        $prefix = 'Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\MiscasedSuffix\\';
+        $prefix = 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\MiscasedSuffix\\';
 
-        $this->analyse([__DIR__ . '/../data/MiscasedSuffix/MiscasedSuffixFixture.php'], [
+        $this->analyse([__DIR__ . '/Fixture/MiscasedSuffix/MiscasedSuffixFixture.php'], [
             ["Class '" . $prefix . "CreateUserHANDLER' must not end with 'Handler' suffix.", 8],
             ["Class '" . $prefix . "CreateUserCOMMAND' must not end with 'Command' suffix.", 12],
             ["Class '" . $prefix . "FindUserquery' must not end with 'Query' suffix.", 16],
@@ -73,18 +73,18 @@ final class ForbiddenSuffixRuleTest extends RuleTestCase
     #[TestDox('A class without a forbidden suffix passes')]
     public function testNoForbiddenSuffixFound(): void
     {
-        $this->analyse([__DIR__ . '/../data/ValidFinalClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/ValidFinalClass.php'], []);
     }
 
     #[TestDox('Trait ignored')]
     public function testTraitIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/TestTrait.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/TestTrait.php'], []);
     }
 
     #[TestDox('A class whose name merely contains the suffix passes')]
     public function testValidClass(): void
     {
-        $this->analyse([__DIR__ . '/../data/BuildingBlock/SuffixedClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/SuffixedClass.php'], []);
     }
 }

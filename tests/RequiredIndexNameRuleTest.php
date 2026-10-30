@@ -75,7 +75,7 @@ final class RequiredIndexNameRuleTest extends RuleTestCase
     #[TestDox('Missing and blank names are flagged')]
     public function testMissingAndBlankNamesAreFlagged(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/UnnamedIndexes.php'], [
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/UnnamedIndexes.php'], [
             [$this->message('UniqueConstraint'), 12],
             [$this->message('Index'), 13],
             [$this->message('UniqueConstraint'), 14],
@@ -90,7 +90,7 @@ final class RequiredIndexNameRuleTest extends RuleTestCase
     #[TestDox('Named indexes and constraints pass')]
     public function testNamedIndexesAndConstraintsPass(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/NamedIndexes.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/NamedIndexes.php'], []);
     }
 
     /**
@@ -121,6 +121,6 @@ final class RequiredIndexNameRuleTest extends RuleTestCase
     #[TestDox('Other attributes and homonyms are ignored')]
     public function testOtherAttributesAndHomonymsAreIgnored(): void
     {
-        $this->analyse([__DIR__ . '/../data/Doctrine/OtherAttributes.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/OtherAttributes.php'], []);
     }
 }

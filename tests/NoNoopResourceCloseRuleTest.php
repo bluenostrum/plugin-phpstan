@@ -24,13 +24,13 @@ final class NoNoopResourceCloseRuleTest extends RuleTestCase
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {
-        $this->analyse([__DIR__ . '/../data/MatchClass.php'], []);
+        $this->analyse([__DIR__ . '/Fixture/MatchClass.php'], []);
     }
 
     #[TestDox('Forbids noop resource close')]
     public function testForbidsNoopResourceClose(): void
     {
-        $this->analyse([__DIR__ . '/../data/ForbiddenFunction/NoopResourceCloseClass.php'], [
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/NoopResourceCloseClass.php'], [
             [
                 'Use of curl_close() is not allowed. Remove the call and let the object be destroyed automatically.',
                 13,

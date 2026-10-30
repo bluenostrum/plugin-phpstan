@@ -17,7 +17,7 @@ use function sprintf;
 #[CoversClass(ModuleBoundaryRule::class)]
 final class ModuleBoundaryRuleTest extends RuleTestCase
 {
-    private const string ROOT = 'Bluenostrum\PhpStan\Tests\Rule\Data\ModuleBoundary';
+    private const string ROOT = 'Bluenostrum\PhpStan\Tests\Rule\Fixture\ModuleBoundary';
 
     private function forbiddenMessage(
         string $currentModule,
@@ -57,7 +57,7 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
     public function testAllowedDependenciesAreListedInTheMessage(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/ModuleBoundary/Billing/Service/BillingService.php'],
+            [__DIR__ . '/Fixture/ModuleBoundary/Billing/Service/BillingService.php'],
             [
                 [
                     $this->forbiddenMessage(
@@ -77,7 +77,7 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
     {
         // Same-module, allowed-edge, non-governed-module and vendor imports must stay silent.
         $this->analyse(
-            [__DIR__ . '/../data/ModuleBoundary/Catalog/Service/CatalogService.php'],
+            [__DIR__ . '/Fixture/ModuleBoundary/Catalog/Service/CatalogService.php'],
             [[$this->forbiddenMessage('Catalog', 'Billing', 'Billing\Entity\Invoice', 'Authorization'), 8]],
         );
     }
@@ -86,7 +86,7 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
     public function testImportsFromANonGovernedModuleAreIgnored(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/ModuleBoundary/Platform/Adapter/PlatformAdapter.php'],
+            [__DIR__ . '/Fixture/ModuleBoundary/Platform/Adapter/PlatformAdapter.php'],
             [],
         );
     }
@@ -95,7 +95,7 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
     public function testKnownDebtExemptionIsHonoredButOtherImportsAreNot(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/ModuleBoundary/Account/CommandHandler/VerifyThing.php'],
+            [__DIR__ . '/Fixture/ModuleBoundary/Account/CommandHandler/VerifyThing.php'],
             [
                 [
                     $this->forbiddenMessage('Account', 'Authentication', 'Authentication\Service\OtherService', 'Authorization'),
@@ -109,7 +109,7 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
     public function testModuleWithNoAllowedDependenciesReportsNone(): void
     {
         $this->analyse(
-            [__DIR__ . '/../data/ModuleBoundary/Ghost/Service/GhostService.php'],
+            [__DIR__ . '/Fixture/ModuleBoundary/Ghost/Service/GhostService.php'],
             [[$this->forbiddenMessage('Ghost', 'Billing', 'Billing\Entity\Invoice', 'none'), 7]],
         );
     }
