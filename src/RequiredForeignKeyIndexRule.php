@@ -339,51 +339,65 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
                 continue;
             }
 
-            $association = $this->owningAssociation($reflectionProperty);
+            $error = $this->propertyError($reflectionProperty, $nativeClass, $declaredIndexes, $primaryKeyLeader);
 
-            if ($association === null) {
+            if (! $error instanceof IdentifierRuleError) {
                 continue;
             }
 
-            $joinColumns = $this->attributes($reflectionProperty, JoinColumn::class);
-
-            if (array_any($joinColumns, $this->isUnique(...))) {
-                $errors[] = $this->error($reflectionProperty, $nativeClass, sprintf(
-                    '#[JoinColumn] on %s must not set unique: true;'
-                    . ' declare a named #[UniqueConstraint] on the column instead.'
-                    . ' Doctrine otherwise adds a UNIQ_<hash> index that changes with the table or columns.',
-                    $this->describe($reflectionProperty, $nativeClass),
-                ));
-
-                continue;
-            }
-
-            $columns = $this->joinColumnNames($reflectionProperty, $joinColumns);
-
-            if ($columns === null || $reflectionProperty->getName() === $primaryKeyLeader) {
-                continue;
-            }
-
-            $isCovered = array_any(
-                $declaredIndexes,
-                fn (array $index): bool => $this->covers($index, $columns, $reflectionProperty->getName()),
-            );
-
-            if ($isCovered) {
-                continue;
-            }
-
-            $errors[] = $this->error($reflectionProperty, $nativeClass, sprintf(
-                '#[%s] on %s needs a declared index: add an #[Index] or #[UniqueConstraint]'
-                . ' to the entity whose columns start with %s. %s',
-                $this->shortName($association),
-                $this->describe($reflectionProperty, $nativeClass),
-                implode(', ', array_map(static fn (string $column): string => sprintf("'%s'", $column), $columns)),
-                self::REASON,
-            ));
+            $errors[] = $error;
         }
 
         return $errors;
+    }
+
+    /** @param list<array{columns: list<string>, fields: list<string>}> $declaredIndexes */
+    private function propertyError(
+        ReflectionProperty $reflectionProperty,
+        ReflectionClass $reflectionClass,
+        array $declaredIndexes,
+        string|null $primaryKeyLeader,
+    ): IdentifierRuleError|null {
+        $association = $this->owningAssociation($reflectionProperty);
+
+        if ($association === null) {
+            return null;
+        }
+
+        $joinColumns = $this->attributes($reflectionProperty, JoinColumn::class);
+
+        if (array_any($joinColumns, $this->isUnique(...))) {
+            return $this->error($reflectionProperty, $reflectionClass, sprintf(
+                '#[JoinColumn] on %s must not set unique: true;'
+                . ' declare a named #[UniqueConstraint] on the column instead.'
+                . ' Doctrine otherwise adds a UNIQ_<hash> index that changes with the table or columns.',
+                $this->describe($reflectionProperty, $reflectionClass),
+            ));
+        }
+
+        $columns = $this->joinColumnNames($reflectionProperty, $joinColumns);
+
+        if ($columns === null || $reflectionProperty->getName() === $primaryKeyLeader) {
+            return null;
+        }
+
+        $isCovered = array_any(
+            $declaredIndexes,
+            fn (array $index): bool => $this->covers($index, $columns, $reflectionProperty->getName()),
+        );
+
+        if ($isCovered) {
+            return null;
+        }
+
+        return $this->error($reflectionProperty, $reflectionClass, sprintf(
+            '#[%s] on %s needs a declared index: add an #[Index] or #[UniqueConstraint]'
+            . ' to the entity whose columns start with %s. %s',
+            $this->shortName($association),
+            $this->describe($reflectionProperty, $reflectionClass),
+            implode(', ', array_map(static fn (string $column): string => sprintf("'%s'", $column), $columns)),
+            self::REASON,
+        ));
     }
 
     private function shortName(ReflectionAttribute|FakeReflectionAttribute $attribute): string

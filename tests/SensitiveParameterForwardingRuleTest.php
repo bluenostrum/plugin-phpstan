@@ -6,9 +6,11 @@ namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\SensitiveParameterForwardingRule;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\EndpointMetadata;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\KeyRing;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\MessageDispatcher;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\SensitiveParameterForwardingFixture;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\SensitiveParameterPassedDownFixture;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\SensitiveParameterSpreadFixture;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\Vault;
 use Override;
 use PHPStan\Rules\Rule;
@@ -59,6 +61,20 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
             $caller,
             $target,
             $callee,
+        );
+    }
+
+    #[TestDox('A sensitive parameter spread into several unmarked parameters is flagged for each')]
+    public function testASensitiveParameterSpreadIntoSeveralUnmarkedParametersIsFlaggedForEach(): void
+    {
+        $caller = SensitiveParameterSpreadFixture::class . '::spreadsIntoSeveralUnmarked()';
+
+        $this->analyse(
+            [__DIR__ . '/Fixture/Sensitive/SensitiveParameterSpreadFixture.php'],
+            [
+                [$this->passedDownMessage('secrets', $caller, 'key', KeyRing::class . '::verify()'), 14],
+                [$this->passedDownMessage('secrets', $caller, 'signature', KeyRing::class . '::verify()'), 14],
+            ],
         );
     }
 

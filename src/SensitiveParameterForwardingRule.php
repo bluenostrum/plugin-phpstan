@@ -103,6 +103,30 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         return null;
     }
 
+    /**
+     * @param array<string, array{ParameterReflection, bool}> $targets
+     *
+     * @return list<IdentifierRuleError>
+     */
+    private function forwardingErrors(
+        PhpFunctionFromParserNodeReflection $caller,
+        ParameterReflection $callerParameter,
+        ExtendedMethodReflection|FunctionReflection $callee,
+        array $targets,
+    ): array {
+        if (! $this->sensitiveParameterMarker->isMarked($callerParameter)) {
+            $error = $this->unmarkedForwardingError($caller, $callerParameter, $callee, $targets);
+
+            return $error instanceof IdentifierRuleError ? [$error] : [];
+        }
+
+        if ($this->isOutOfReach($callee)) {
+            return [];
+        }
+
+        return $this->markedForwardingErrors($caller, $callerParameter, $callee, $targets);
+    }
+
     #[Override]
     public function getNodeType(): string
     {
@@ -153,6 +177,37 @@ final readonly class SensitiveParameterForwardingRule implements Rule
                 $declaringClass->getName() . '::' . $callee->getName(),
                 $parameter->getName(),
             );
+    }
+
+    /**
+     * @param array<string, array{ParameterReflection, bool}> $targets
+     *
+     * @return list<IdentifierRuleError>
+     */
+    private function markedForwardingErrors(
+        ExtendedMethodReflection|FunctionReflection $caller,
+        ParameterReflection $callerParameter,
+        ExtendedMethodReflection|FunctionReflection $callee,
+        array $targets,
+    ): array {
+        $errors = [];
+
+        foreach ($targets as [$calleeParameter, $sensitive]) {
+            if ($sensitive) {
+                continue;
+            }
+
+            $errors[] = RuleErrorBuilder::message(sprintf(
+                'Sensitive parameter $%s of %s is passed to the parameter $%s of %s,'
+                . ' which must be marked #[\SensitiveParameter].',
+                $callerParameter->getName(),
+                $this->describe($caller),
+                $calleeParameter->getName(),
+                $this->describe($callee),
+            ))->identifier(self::IDENTIFIER)->build();
+        }
+
+        return $errors;
     }
 
     /**
@@ -218,44 +273,8 @@ final readonly class SensitiveParameterForwardingRule implements Rule
 
             $targets = $this->targetParameters($callee, $arg, $position);
 
-            if (! $this->sensitiveParameterMarker->isMarked($callerParameter)) {
-                foreach ($targets as [$calleeParameter, $sensitive]) {
-                    if (! $sensitive) {
-                        continue;
-                    }
-
-                    $errors[] = RuleErrorBuilder::message(sprintf(
-                        'Parameter $%s of %s is passed to the sensitive parameter $%s of %s'
-                        . ' and must be marked #[\SensitiveParameter].',
-                        $callerParameter->getName(),
-                        $this->describe($caller),
-                        $calleeParameter->getName(),
-                        $this->describe($callee),
-                    ))->identifier(self::IDENTIFIER)->build();
-
-                    break;
-                }
-
-                continue;
-            }
-
-            if ($this->isOutOfReach($callee)) {
-                continue;
-            }
-
-            foreach ($targets as [$calleeParameter, $sensitive]) {
-                if ($sensitive) {
-                    continue;
-                }
-
-                $errors[] = RuleErrorBuilder::message(sprintf(
-                    'Sensitive parameter $%s of %s is passed to the parameter $%s of %s,'
-                    . ' which must be marked #[\SensitiveParameter].',
-                    $callerParameter->getName(),
-                    $this->describe($caller),
-                    $calleeParameter->getName(),
-                    $this->describe($callee),
-                ))->identifier(self::IDENTIFIER)->build();
+            foreach ($this->forwardingErrors($caller, $callerParameter, $callee, $targets) as $error) {
+                $errors[] = $error;
             }
         }
 
@@ -265,15 +284,7 @@ final readonly class SensitiveParameterForwardingRule implements Rule
     private function resolveCallee(CallLike $callLike, Scope $scope): ExtendedMethodReflection|FunctionReflection|null
     {
         if ($callLike instanceof FuncCall) {
-            if (! $callLike->name instanceof Name) {
-                return null;
-            }
-
-            if (! $this->reflectionProvider->hasFunction($callLike->name, $scope)) {
-                return null;
-            }
-
-            return $this->reflectionProvider->getFunction($callLike->name, $scope);
+            return $this->resolveFunction($callLike, $scope);
         }
 
         if ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall) {
@@ -297,6 +308,19 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         }
 
         return null;
+    }
+
+    private function resolveFunction(FuncCall $funcCall, Scope $scope): FunctionReflection|null
+    {
+        if (! $funcCall->name instanceof Name) {
+            return null;
+        }
+
+        if (! $this->reflectionProvider->hasFunction($funcCall->name, $scope)) {
+            return null;
+        }
+
+        return $this->reflectionProvider->getFunction($funcCall->name, $scope);
     }
 
     private function resolveMethod(Node $class, string $methodName, Scope $scope): ExtendedMethodReflection|null
@@ -344,5 +368,30 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         }
 
         return $targets;
+    }
+
+    /** @param array<string, array{ParameterReflection, bool}> $targets */
+    private function unmarkedForwardingError(
+        ExtendedMethodReflection|FunctionReflection $caller,
+        ParameterReflection $callerParameter,
+        ExtendedMethodReflection|FunctionReflection $callee,
+        array $targets,
+    ): IdentifierRuleError|null {
+        foreach ($targets as [$calleeParameter, $sensitive]) {
+            if (! $sensitive) {
+                continue;
+            }
+
+            return RuleErrorBuilder::message(sprintf(
+                'Parameter $%s of %s is passed to the sensitive parameter $%s of %s'
+                . ' and must be marked #[\SensitiveParameter].',
+                $callerParameter->getName(),
+                $this->describe($caller),
+                $calleeParameter->getName(),
+                $this->describe($callee),
+            ))->identifier(self::IDENTIFIER)->build();
+        }
+
+        return null;
     }
 }
