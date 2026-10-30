@@ -145,17 +145,7 @@ final readonly class NoInheritedAssertCallRule implements Rule
             return null;
         }
 
-        $lowerName = $class->toLowerString();
-
-        if ($lowerName === 'parent') {
-            $currentClass = $scope->getClassReflection();
-
-            return $currentClass instanceof ClassReflection
-                ? $currentClass->getParentClass()
-                : null;
-        }
-
-        if (in_array($lowerName, ['self', 'static'], true)) {
+        if (in_array($class->toLowerString(), ['self', 'static'], true)) {
             return $scope->getClassReflection();
         }
 

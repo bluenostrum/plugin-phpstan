@@ -58,6 +58,7 @@ final readonly class AttributeTargetRule implements Rule
         return ClassLike::class;
     }
 
+    /** Null when the class may carry any matching attribute, since the verdict depends on the class alone. */
     private function misplacementMessage(ClassReflection $classReflection, string $attributeName): string|null
     {
         $kind = match (true) {
@@ -118,10 +119,10 @@ final readonly class AttributeTargetRule implements Rule
                 continue;
             }
 
-            $message = $this->misplacementMessage($classReflection, $this->shortName($declaredType));
+            $message = $this->misplacementMessage($classReflection, $this->shortName($attribute->getName()));
 
             if ($message === null) {
-                continue;
+                return [];
             }
 
             $errors[] = RuleErrorBuilder::message($message)
@@ -132,9 +133,10 @@ final readonly class AttributeTargetRule implements Rule
         return $errors;
     }
 
-    private function shortName(ObjectType $objectType): string
+    /** @param string $attributeName a known class, possibly miscased */
+    private function shortName(string $attributeName): string
     {
-        $className = $objectType->getClassReflection()?->getName() ?? $objectType->getClassName();
+        $className = $this->reflectionProvider->getClass($attributeName)->getName();
         $separator = strrchr($className, '\\');
 
         if ($separator === false) {

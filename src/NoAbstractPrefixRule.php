@@ -34,7 +34,7 @@ final readonly class NoAbstractPrefixRule implements Rule
     {
         $classReflection = $node->getClassReflection();
 
-        if (! $classReflection->isAbstract() || $classReflection->isInterface() || $classReflection->isTrait()) {
+        if (! $classReflection->isAbstract()) {
             return [];
         }
 

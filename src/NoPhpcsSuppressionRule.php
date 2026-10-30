@@ -13,6 +13,7 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
+use function array_unique;
 use function preg_match;
 
 /** @implements Rule<FileNode> */
@@ -35,29 +36,26 @@ final readonly class NoPhpcsSuppressionRule implements Rule
         $nodeFinder = new NodeFinder();
         $allNodes   = $nodeFinder->find($node->getNodes(), static fn (): bool => true);
 
-        $errors = [];
-        $seen   = [];
+        $lines = [];
 
         foreach ($allNodes as $allNode) {
             foreach ($allNode->getComments() as $comment) {
-                $line = $comment->getStartLine();
-
-                if (($seen[$line] ?? null) !== null) {
-                    continue;
-                }
-
                 if (preg_match('/@phpcsSuppress|phpcs:ignore|phpcs:disable/', $comment->getText()) !== 1) {
                     continue;
                 }
 
-                $seen[$line] = true;
-
-                $errors[] = RuleErrorBuilder::message(
-                    'Suppressing PHPCS errors is not allowed.',
-                )->identifier('bluenostrum.phpcsSuppression.forbidden')
-                    ->line($line)
-                    ->build();
+                $lines[] = $comment->getStartLine();
             }
+        }
+
+        $errors = [];
+
+        foreach (array_unique($lines) as $line) {
+            $errors[] = RuleErrorBuilder::message(
+                'Suppressing PHPCS errors is not allowed.',
+            )->identifier('bluenostrum.phpcsSuppression.forbidden')
+                ->line($line)
+                ->build();
         }
 
         return $errors;

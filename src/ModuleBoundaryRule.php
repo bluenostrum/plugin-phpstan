@@ -97,11 +97,7 @@ final readonly class ModuleBoundaryRule implements Rule
 
         $importedModule = $this->moduleResolver->moduleOf($importedClass);
 
-        if ($importedModule === null) {
-            return [];
-        }
-
-        if (! array_key_exists($importedModule, $this->allowedDependencies)) {
+        if ($importedModule === null || ! array_key_exists($importedModule, $this->allowedDependencies)) {
             return [];
         }
 
