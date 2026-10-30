@@ -6,14 +6,21 @@ This file provides guidance to AI coding agents when working with code in this r
 
 This is a PHPStan extension package (`bluenostrum/plugin-phpstan`) providing custom static analysis rules that enforce bluenostrum architectural patterns. It has no runtime dependency on any other bluenostrum package: interface-constrained rules are generic building blocks that consumers wire to their own interfaces (by FQCN) in their `phpstan.neon`, so the rules stay decoupled from the framework.
 
-## Common Development Commands
+## Commands
 
-- **Run All Checks**: `composer dev:test`
-- **Unit Tests**: `composer dev:phpunit`
-- **Static Analysis**: `composer dev:phpstan` and `composer dev:psalm`
-- **Code Style Check**: `composer dev:phpcs`
-- **Auto-fix Code**: `composer dev:fix`
-- **Linting**: `composer dev:lint`
+A composer script runs one tool and passes arguments through (`composer phpstan -- src/Rule`): `phpstan`, `psalm`, `phpunit`, `phpcs`, `phpcbf`, `rector` (dry run), `fix` (rector then phpcbf), `lint`, `coverage`. Also `composer audit`, `composer validate --strict`, `composer normalize --dry-run`.
+
+| Pipeline | Runs | Use |
+|---|---|---|
+| `bin/setup` | `composer install`, then `bin/check` | Fresh checkout or worktree |
+| `bin/check` | Every tool in parallel; prints only failed logs and a summary line (`CHECK_VERBOSE=1` for all) | An answer without a stamp |
+| `bin/pre-commit` | `bin/check`, skipped when the tree is unchanged since its last pass | Once before committing; the commit hook trusts its stamp |
+| `bin/pre-push` | `bin/check`, same stamp rule under its own stamp | Push hook |
+| `bin/ci` | Every tool serially | CI, on PHP 8.5 (`.github/workflows/test.yml`) |
+
+### Validation Loop
+
+Iterate with the scoped composer scripts, then run `bin/pre-commit` once. Every step passes with zero errors.
 
 ## Architecture
 

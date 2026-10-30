@@ -47,13 +47,6 @@
             "Bluenostrum\\PhpStan\\Tests\\Rule\\Data\\": "data/"
         }
     },
-    "extra": {
-        "phpstan": {
-            "includes": [
-                "extension.neon"
-            ]
-        }
-    },
     "config": {
         "allow-plugins": {
             "captainhook/captainhook-phar": true,
@@ -63,33 +56,50 @@
         },
         "sort-packages": true
     },
+    "extra": {
+        "phpstan": {
+            "includes": [
+                "extension.neon"
+            ]
+        }
+    },
     "scripts": {
-        "dev:fix": [
+        "coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "php -d memory_limit=2G vendor/bin/phpunit --configuration phpunit.xml.dist --coverage-html var/coverage"
+        ],
+        "fix": [
             "@putenv XDEBUG_MODE=off",
             "rector process",
-            "@dev:phpcbf"
+            "@phpcbf"
         ],
-        "dev:lint": "parallel-lint ./src",
-        "dev:phpcbf": "phpcbf",
-        "dev:phpcs": "phpcs -s --colors",
-        "dev:phpstan": "phpstan analyse --memory-limit 2G",
-        "dev:coverage": [
-            "@putenv XDEBUG_MODE=coverage",
-            "php vendor/bin/phpunit --configuration phpunit.xml.dist"
-        ],
-        "dev:phpunit": "php vendor/bin/phpunit --configuration phpunit.xml.dist --no-coverage",
-        "dev:psalm": "psalm --config psalm.xml",
-        "dev:rector": "rector process --dry-run",
-        "dev:audit": "@composer audit",
-        "dev:test": [
+        "lint": [
             "@putenv XDEBUG_MODE=off",
-            "@dev:audit",
-            "@dev:lint",
-            "@dev:phpcs",
-            "@dev:rector",
-            "@dev:phpstan",
-            "@dev:psalm",
-            "@dev:phpunit"
+            "parallel-lint ./src"
+        ],
+        "phpcbf": [
+            "@putenv XDEBUG_MODE=off",
+            "php -d memory_limit=1G vendor/bin/phpcbf"
+        ],
+        "phpcs": [
+            "@putenv XDEBUG_MODE=off",
+            "php -d memory_limit=1G vendor/bin/phpcs -s --colors --cache"
+        ],
+        "phpstan": [
+            "@putenv XDEBUG_MODE=off",
+            "phpstan analyse --memory-limit 2G"
+        ],
+        "phpunit": [
+            "@putenv XDEBUG_MODE=off",
+            "phpunit --configuration phpunit.xml.dist --no-coverage"
+        ],
+        "psalm": [
+            "@putenv XDEBUG_MODE=off",
+            "psalm --config psalm.xml"
+        ],
+        "rector": [
+            "@putenv XDEBUG_MODE=off",
+            "rector process --dry-run"
         ]
     }
 }
