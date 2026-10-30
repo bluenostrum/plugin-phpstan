@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0178ca3a47c97893750c185c3b2be49a",
+    "content-hash": "ae0f8d602eee2f20b116ef1847751103",
     "packages": [
         {
             "name": "entropy/entropy",
@@ -1589,6 +1589,69 @@
                 "issues": "https://github.com/bluenostrum/plugin-captainhook/issues"
             },
             "time": "2026-10-30T09:54:06+00:00"
+        },
+        {
+            "name": "bluenostrum/plugin-infection",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:bluenostrum/plugin-infection.git",
+                "reference": "ea3adbb85fb4b0b94397deeb15af214f4f4d14a1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bluenostrum/plugin-infection/zipball/ea3adbb85fb4b0b94397deeb15af214f4f4d14a1",
+                "reference": "ea3adbb85fb4b0b94397deeb15af214f4f4d14a1",
+                "shasum": ""
+            },
+            "require": {
+                "infection/infection": "^0.35",
+                "php": "^8.5.12"
+            },
+            "require-dev": {
+                "bluenostrum/plugin-captainhook": "^1.0.2",
+                "ergebnis/composer-normalize": "^2.54",
+                "roave/security-advisories": "dev-latest"
+            },
+            "type": "library",
+            "extra": {
+                "bluenostrum-dev": {
+                    "check": [
+                        "composer audit",
+                        "composer validate --strict",
+                        "composer normalize --dry-run",
+                        "composer lint"
+                    ],
+                    "watch": [
+                        "infection.json"
+                    ]
+                },
+                "captainhook": {
+                    "config": "vendor/bluenostrum/plugin-captainhook/captainhook.json",
+                    "force-install": true
+                }
+            },
+            "scripts": {
+                "lint": [
+                    "@putenv XDEBUG_MODE=off",
+                    "@php -r \"json_decode((string) file_get_contents('infection.json'), flags: JSON_THROW_ON_ERROR);\""
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Antonio del Olmo",
+                    "email": "adelolmo@bluenostrum.com"
+                }
+            ],
+            "description": "The bluenostrum Infection standard, shipped as the configuration every repository runs Infection with",
+            "support": {
+                "source": "https://github.com/bluenostrum/plugin-infection/tree/1.0.0",
+                "issues": "https://github.com/bluenostrum/plugin-infection/issues"
+            },
+            "time": "2026-10-30T14:10:54+00:00"
         },
         {
             "name": "bluenostrum/plugin-phpcs",
@@ -9944,16 +10007,16 @@
         },
         {
             "name": "symfony/console",
-            "version": "v8.1.9",
+            "version": "v8.1.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/console.git",
-                "reference": "630e74196a2635ec0f06c12bd3fb47cfedf85157"
+                "reference": "5b6d9b127ec27bc6db59bf65e2e37b6fe5b00083"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/console/zipball/630e74196a2635ec0f06c12bd3fb47cfedf85157",
-                "reference": "630e74196a2635ec0f06c12bd3fb47cfedf85157",
+                "url": "https://api.github.com/repos/symfony/console/zipball/5b6d9b127ec27bc6db59bf65e2e37b6fe5b00083",
+                "reference": "5b6d9b127ec27bc6db59bf65e2e37b6fe5b00083",
                 "shasum": ""
             },
             "require": {
@@ -10020,7 +10083,7 @@
                 "terminal"
             ],
             "support": {
-                "source": "https://github.com/symfony/console/tree/v8.1.9"
+                "source": "https://github.com/symfony/console/tree/v8.1.10"
             },
             "funding": [
                 {
@@ -10040,7 +10103,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T19:11:16+00:00"
+            "time": "2026-10-28T11:16:19+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -10916,16 +10979,16 @@
         },
         {
             "name": "symfony/process",
-            "version": "v8.1.9",
+            "version": "v8.1.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/process.git",
-                "reference": "59a682fd049b2d4d37c444f5ac21b7d01b8c7189"
+                "reference": "08aa69fa0998bb65a089f9e148a2c0f8b391398e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/process/zipball/59a682fd049b2d4d37c444f5ac21b7d01b8c7189",
-                "reference": "59a682fd049b2d4d37c444f5ac21b7d01b8c7189",
+                "url": "https://api.github.com/repos/symfony/process/zipball/08aa69fa0998bb65a089f9e148a2c0f8b391398e",
+                "reference": "08aa69fa0998bb65a089f9e148a2c0f8b391398e",
                 "shasum": ""
             },
             "require": {
@@ -10957,7 +11020,7 @@
             "description": "Executes commands in sub-processes",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/process/tree/v8.1.9"
+                "source": "https://github.com/symfony/process/tree/v8.1.10"
             },
             "funding": [
                 {
@@ -10977,7 +11040,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-08T16:57:43+00:00"
+            "time": "2026-10-25T14:40:25+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -11068,16 +11131,16 @@
         },
         {
             "name": "symfony/string",
-            "version": "v8.1.9",
+            "version": "v8.1.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/string.git",
-                "reference": "07fb208558f941eab50ec49c89c2a6a93fb11f01"
+                "reference": "6c6110979c0150393bbb336170e286d51ab4d76c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/string/zipball/07fb208558f941eab50ec49c89c2a6a93fb11f01",
-                "reference": "07fb208558f941eab50ec49c89c2a6a93fb11f01",
+                "url": "https://api.github.com/repos/symfony/string/zipball/6c6110979c0150393bbb336170e286d51ab4d76c",
+                "reference": "6c6110979c0150393bbb336170e286d51ab4d76c",
                 "shasum": ""
             },
             "require": {
@@ -11134,7 +11197,7 @@
                 "utf8"
             ],
             "support": {
-                "source": "https://github.com/symfony/string/tree/v8.1.9"
+                "source": "https://github.com/symfony/string/tree/v8.1.10"
             },
             "funding": [
                 {
@@ -11154,7 +11217,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-03T15:16:03+00:00"
+            "time": "2026-10-23T17:06:53+00:00"
         },
         {
             "name": "symfony/var-exporter",
