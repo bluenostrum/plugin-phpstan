@@ -8,7 +8,7 @@ This is a PHPStan extension package (`bluenostrum/plugin-phpstan`) providing cus
 
 ## Commands
 
-A composer script runs one tool and passes arguments through (`composer phpstan -- src/Rule`): `phpstan`, `psalm`, `phpunit`, `phpcs`, `phpcbf`, `rector` (dry run), `fix` (rector then phpcbf), `lint`, `coverage`. Also `composer audit`, `composer validate --strict`, `composer normalize --dry-run`.
+A composer script runs one tool and passes arguments through (`composer phpstan -- src/Rule`): `phpstan`, `psalm`, `phpunit`, `phpcs`, `phpcbf`, `rector` (dry run), `fix` (rector then phpcbf), `lint`, `deps` (configured in `composer-dependency-analyser.php`), `coverage`. Also `composer audit`, `composer validate --strict`, `composer normalize --dry-run`.
 
 | Pipeline | Runs | Use |
 |---|---|---|
