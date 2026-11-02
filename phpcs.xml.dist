@@ -14,12 +14,6 @@
     <!-- Exclude test fixtures -->
     <exclude-pattern>tests/Fixture</exclude-pattern>
 
-    <rule ref="Generic.Files.LineEndings">
-        <properties>
-            <property name="eolChar" value="\n"/>
-        </properties>
-    </rule>
-
     <!-- Exclude line length rule for test files -->
     <rule ref="Generic.Files.LineLength">
         <exclude-pattern>tests/*</exclude-pattern>
