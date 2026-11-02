@@ -17,8 +17,10 @@ final class SensitiveParameterInheritanceFixture extends Signer implements Hashe
         return $input;
     }
 
-    public function sign(string $key, string $payload): string
-    {
+    public function sign(
+        string $key,
+        string $payload,
+    ): string {
         return $payload;
     }
 

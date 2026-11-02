@@ -30,9 +30,10 @@ final readonly class DeclareStrictTypesRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        $nodes = $node->getNodes();
+        $nodes     = $node->getNodes();
+        $firstNode = $nodes[0] ?? null;
 
-        if ($nodes === []) {
+        if (! $firstNode instanceof Node) {
             return [];
         }
 
@@ -56,7 +57,7 @@ final readonly class DeclareStrictTypesRule implements Rule
             RuleErrorBuilder::message(
                 'File is missing declare(strict_types=1).',
             )->identifier('bluenostrum.strictTypes.missing')
-                ->line($nodes[0]->getStartLine())
+                ->line($firstNode->getStartLine())
                 ->build(),
         ];
     }

@@ -139,7 +139,7 @@ final readonly class SensitiveParameterInheritanceRule implements Rule
                 $marking->getName(),
             ))
                 ->identifier(self::IDENTIFIER)
-                ->line($paramNodes[$position]->getStartLine())
+                ->line(($paramNodes[$position] ?? $node->getOriginalNode())->getStartLine())
                 ->build();
         }
 

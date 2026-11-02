@@ -15,7 +15,6 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\MixedType;
 
-use function count;
 use function in_array;
 
 /** @implements Rule<FuncCall> */
@@ -80,12 +79,7 @@ final readonly class NoAssertIsTypeRule implements Rule
             return [];
         }
 
-        $args = $node->getArgs();
-        if (count($args) === 0) {
-            return [];
-        }
-
-        $firstArg = $args[0]->value;
+        $firstArg = $node->getArgs()[0]->value ?? null;
         if (! $firstArg instanceof FuncCall) {
             return [];
         }
@@ -99,12 +93,12 @@ final readonly class NoAssertIsTypeRule implements Rule
             return [];
         }
 
-        $innerArgs = $firstArg->getArgs();
-        if ($innerArgs === []) {
+        $checkedArg = $firstArg->getArgs()[0] ?? null;
+        if ($checkedArg === null) {
             return [];
         }
 
-        $checkedExprType = $scope->getType($innerArgs[0]->value);
+        $checkedExprType = $scope->getType($checkedArg->value);
         if (! $checkedExprType instanceof MixedType) {
             return [];
         }

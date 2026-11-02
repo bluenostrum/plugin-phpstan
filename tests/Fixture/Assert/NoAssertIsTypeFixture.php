@@ -83,3 +83,25 @@ class SomeService
         return (string) $data;
     }
 }
+
+// (g) NEGATIVE: assert() without arguments in a matched class — NOT flagged, and no warning reading the missing argument
+class NoArgumentRepository
+{
+    public function check(): void
+    {
+        assert(); // no error
+    }
+}
+
+const IS_NUMERIC = true;
+
+// (h) NEGATIVE: assert() on a constant named like a target function, in a matched class — NOT flagged
+// Kills the ReturnRemoval mutant on the `instanceof FuncCall` guard: a constant
+// fetch has a name but no arguments to check.
+class ConstantRepository
+{
+    public function check(): void
+    {
+        assert(IS_NUMERIC); // no error
+    }
+}

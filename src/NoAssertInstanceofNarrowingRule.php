@@ -15,8 +15,6 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-use function count;
-
 /** @implements Rule<FuncCall> */
 final readonly class NoAssertInstanceofNarrowingRule implements Rule
 {
@@ -63,12 +61,7 @@ final readonly class NoAssertInstanceofNarrowingRule implements Rule
             return [];
         }
 
-        $args = $node->getArgs();
-        if (count($args) === 0) {
-            return [];
-        }
-
-        $firstArg = $args[0]->value;
+        $firstArg = $node->getArgs()[0]->value ?? null;
         if (! $firstArg instanceof Instanceof_) {
             return [];
         }

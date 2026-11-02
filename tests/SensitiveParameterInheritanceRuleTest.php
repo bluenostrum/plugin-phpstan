@@ -62,12 +62,13 @@ final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
     {
         // A renamed parameter is matched by position; a constructor is not
         // compared with its parent class; a private parent method is not
-        // overridden.
+        // overridden. The error points at the parameter's line, not the
+        // method's.
         $this->analyse(
             [__DIR__ . '/Fixture/Sensitive/SensitiveParameterInheritanceFixture.php'],
             [
                 [$this->message('input', 'SensitiveParameterInheritanceFixture', 'hash', 'Hasher'), 15],
-                [$this->message('key', 'SensitiveParameterInheritanceFixture', 'sign', 'Signer'), 20],
+                [$this->message('key', 'SensitiveParameterInheritanceFixture', 'sign', 'Signer'), 21],
             ],
         );
     }

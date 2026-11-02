@@ -33,3 +33,22 @@ function testInstanceofNarrowing_exactType(RuntimeException $e): void
 {
     assert($e instanceof RuntimeException); // no error
 }
+
+// (e) NEGATIVE: assert() without arguments — NOT flagged, and no warning reading the missing argument
+function testInstanceofNarrowing_noArguments(): void
+{
+    assert(); // no error
+}
+
+final class InstanceofNarrowingFlags
+{
+    public const bool ENABLED = true;
+}
+
+// (f) NEGATIVE: assert() on an expression naming a class that is not instanceof — NOT flagged
+// Kills the ReturnRemoval mutant on the `instanceof Instanceof_` guard: a class
+// constant fetch has a class name but no expression to narrow.
+function testInstanceofNarrowing_classConstant(): void
+{
+    assert(InstanceofNarrowingFlags::ENABLED); // no error
+}
