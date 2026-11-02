@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "05cc06fe406e84dd48b25ec4a00e8617",
+    "content-hash": "c1e95c5d709fff8318ccb3049ad16685",
     "packages": [
         {
             "name": "entropy/entropy",
@@ -11749,8 +11749,6 @@
     "platform": {
         "php": "^8.5.12"
     },
-    "platform-dev": {
-        "ext-xdebug": "*"
-    },
+    "platform-dev": {},
     "plugin-api-version": "2.9.0"
 }
