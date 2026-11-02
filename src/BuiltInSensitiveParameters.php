@@ -17,6 +17,77 @@ use function strtolower;
  */
 final readonly class BuiltInSensitiveParameters
 {
+    /** The lowercased names of the php-src extensions the stubs come from, core for the engine. */
+    private const array EXTENSIONS = [
+        'bcmath',
+        'bz2',
+        'calendar',
+        'com_dotnet',
+        'core',
+        'ctype',
+        'curl',
+        'date',
+        'dba',
+        'dom',
+        'enchant',
+        'exif',
+        'ffi',
+        'fileinfo',
+        'filter',
+        'ftp',
+        'gd',
+        'gettext',
+        'gmp',
+        'hash',
+        'iconv',
+        'intl',
+        'json',
+        'ldap',
+        'libxml',
+        'mbstring',
+        'mysqli',
+        'odbc',
+        'opcache',
+        'openssl',
+        'pcntl',
+        'pcre',
+        'pdo',
+        'pdo_dblib',
+        'pdo_firebird',
+        'pdo_mysql',
+        'pdo_odbc',
+        'pdo_pgsql',
+        'pdo_sqlite',
+        'pgsql',
+        'phar',
+        'posix',
+        'random',
+        'readline',
+        'reflection',
+        'session',
+        'shmop',
+        'simplexml',
+        'snmp',
+        'soap',
+        'sockets',
+        'sodium',
+        'spl',
+        'sqlite3',
+        'standard',
+        'sysvmsg',
+        'sysvsem',
+        'sysvshm',
+        'tidy',
+        'tokenizer',
+        'uri',
+        'xml',
+        'xmlreader',
+        'xmlwriter',
+        'xsl',
+        'zip',
+        'zlib',
+    ];
+
     /** Keyed by lowercased function name or declaring class::method name. */
     private const array PARAMETERS = [
         'crypt' => ['string'],
@@ -148,6 +219,23 @@ final readonly class BuiltInSensitiveParameters
         'ziparchive::setencryptionname' => ['password'],
         'ziparchive::setpassword' => ['password'],
     ];
+
+    /**
+     * Whether the map was built from the stubs of the extension PHP reports
+     * under this name: a php-src extension declaring functions or classes. A
+     * PECL extension is not covered.
+     */
+    public function coversExtension(string $extension): bool
+    {
+        $extension = strtolower($extension);
+
+        // OPcache reports itself as "Zend OPcache"; its stubs live in ext/opcache.
+        if ($extension === 'zend opcache') {
+            $extension = 'opcache';
+        }
+
+        return in_array($extension, self::EXTENSIONS, true);
+    }
 
     /** @param string $callable a function name, or a declaring class::method name */
     public function isSensitive(string $callable, string $parameter): bool

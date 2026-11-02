@@ -6,7 +6,8 @@ declare(strict_types=1);
 // Regenerates src/BuiltInSensitiveParameters.php from the #[\SensitiveParameter]
 // marks declared in the *.stub.php files of php-src. The stubs are what php-src
 // compiles its arginfo from, so the list does not depend on which extensions
-// the running PHP loads. PECL extensions are not covered.
+// the running PHP loads. PECL extensions are not covered; the generated class
+// lists the extensions it covers.
 //
 // Bump PHP_SRC_TAG with the PHP minimum in composer.json, then rerun.
 //
@@ -29,8 +30,8 @@ const TARGET = __DIR__ . '/../src/BuiltInSensitiveParameters.php';
 
 const PHP_SRC_TAG = 'php-8.5.12';
 
-/** Stubs of test-only extensions and test fixtures. */
-const EXCLUDED_PATHS = ['/tests/', '/ext/zend_test/', '/ext/dl_test/'];
+/** Stubs of test-only extensions, test fixtures and the template for new extensions. */
+const EXCLUDED_PATHS = ['/tests/', '/ext/zend_test/', '/ext/dl_test/', '/ext/skeleton/'];
 
 /** @return iterable<string, string> stub path => source */
 function stubs(string $workDirectory): iterable
@@ -94,7 +95,14 @@ $parser     = new ParserFactory()->createForHostVersion();
 $nodeFinder = new NodeFinder();
 $map        = [];
 
-foreach (stubs($workDirectory) as $code) {
+// The engine's stubs (Zend/, main/) belong to what PHP reports as "Core".
+$extensions = ['core' => true];
+
+foreach (stubs($workDirectory) as $path => $code) {
+    if (preg_match('#/ext/([^/]+)/#', $path, $matches) === 1) {
+        $extensions[strtolower($matches[1])] = true;
+    }
+
     $traverser = new NodeTraverser(new NameResolver());
     $nodes     = $traverser->traverse($parser->parse($code) ?? []);
 
@@ -123,6 +131,13 @@ array_map('unlink', glob($workDirectory . '/*') ?: []);
 rmdir($workDirectory);
 
 ksort($map);
+ksort($extensions);
+
+$extensionEntries = '';
+
+foreach (array_keys($extensions) as $extension) {
+    $extensionEntries .= sprintf("        %s,\n", var_export($extension, true));
+}
 
 $entries = '';
 
@@ -154,9 +169,30 @@ use function strtolower;
  */
 final readonly class BuiltInSensitiveParameters
 {
+    /** The lowercased names of the php-src extensions the stubs come from, core for the engine. */
+    private const array EXTENSIONS = [
+%s    ];
+
     /** Keyed by lowercased function name or declaring class::method name. */
     private const array PARAMETERS = [
 %s    ];
+
+    /**
+     * Whether the map was built from the stubs of the extension PHP reports
+     * under this name: a php-src extension declaring functions or classes. A
+     * PECL extension is not covered.
+     */
+    public function coversExtension(string \$extension): bool
+    {
+        \$extension = strtolower(\$extension);
+
+        // OPcache reports itself as "Zend OPcache"; its stubs live in ext/opcache.
+        if (\$extension === 'zend opcache') {
+            \$extension = 'opcache';
+        }
+
+        return in_array(\$extension, self::EXTENSIONS, true);
+    }
 
     /** @param string \$callable a function name, or a declaring class::method name */
     public function isSensitive(string \$callable, string \$parameter): bool
@@ -170,6 +206,6 @@ final readonly class BuiltInSensitiveParameters
 
 PHP;
 
-file_put_contents(TARGET, sprintf($source, PHP_SRC_TAG, $entries));
+file_put_contents(TARGET, sprintf($source, PHP_SRC_TAG, $extensionEntries, $entries));
 
-printf("Wrote %d entries to %s\n", count($map), realpath(TARGET));
+printf("Wrote %d entries for %d extensions to %s\n", count($map), count($extensions), realpath(TARGET));

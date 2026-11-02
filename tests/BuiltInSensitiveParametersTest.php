@@ -28,8 +28,34 @@ final class BuiltInSensitiveParametersTest extends TestCase
         return new BuiltInSensitiveParameters();
     }
 
-    /** Fails when the running PHP marks a parameter the generated map lacks: bump the generator's refs and rerun it. */
-    #[TestDox('Every parameter the running PHP marks is listed')]
+    private function isCovered(string|false $extension): bool
+    {
+        return $extension !== false && $this->builtInSensitiveParameters()->coversExtension($extension);
+    }
+
+    #[TestDox('coversExtension() accepts php-src extensions under the names PHP reports')]
+    public function testCoversExtensionAcceptsPhpSrcExtensionsUnderTheNamesPhpReports(): void
+    {
+        Assert::assertTrue($this->builtInSensitiveParameters()->coversExtension('standard'));
+        Assert::assertTrue($this->builtInSensitiveParameters()->coversExtension('Core'));
+        Assert::assertTrue($this->builtInSensitiveParameters()->coversExtension('SPL'));
+        Assert::assertTrue($this->builtInSensitiveParameters()->coversExtension('Zend OPcache'));
+    }
+
+    #[TestDox('coversExtension() rejects PECL extensions and the php-src template')]
+    public function testCoversExtensionRejectsPeclExtensionsAndThePhpSrcTemplate(): void
+    {
+        Assert::assertFalse($this->builtInSensitiveParameters()->coversExtension('redis'));
+        Assert::assertFalse($this->builtInSensitiveParameters()->coversExtension('xdebug'));
+        Assert::assertFalse($this->builtInSensitiveParameters()->coversExtension('skeleton'));
+        Assert::assertFalse($this->builtInSensitiveParameters()->coversExtension('zend_test'));
+    }
+
+    /**
+     * Fails when the running PHP marks a parameter the generated map lacks: bump the generator's refs and rerun it.
+     * Extensions the map does not cover, PECL ones such as redis or imap, are skipped.
+     */
+    #[TestDox('Every parameter the running PHP marks in a covered extension is listed')]
     public function testEveryParameterTheRunningPhpMarksIsListed(): void
     {
         $missing = [];
@@ -37,13 +63,17 @@ final class BuiltInSensitiveParametersTest extends TestCase
         foreach (get_defined_functions()['internal'] as $function) {
             $reflectionFunction = new ReflectionFunction($function);
 
+            if (! $this->isCovered($reflectionFunction->getExtensionName())) {
+                continue;
+            }
+
             $missing = array_merge($missing, $this->unlisted($function, $reflectionFunction));
         }
 
         foreach ([...get_declared_classes(), ...get_declared_interfaces()] as $class) {
             $reflectionClass = new ReflectionClass($class);
 
-            if (! $reflectionClass->isInternal()) {
+            if (! $reflectionClass->isInternal() || ! $this->isCovered($reflectionClass->getExtensionName())) {
                 continue;
             }
 
