@@ -1,0 +1,409 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Regenerates src/ConfigurationReference.php, the configuration NoWeakenedConfigurationRule holds every
+// project to: it runs PHPStan on extension.neon alone and records the rules that run (classes
+// and instances), every scalar parameter but those of the machine, the run or the project, and
+// the value of each list in ConfigurationAudit::GUARDED_LISTS.
+//
+// Rerun it after changing extension.neon or updating PHPStan or an extension: composer reference
+// (this script with --check) fails while the file is out of date.
+//
+// Usage: bin/generate-configuration-reference [--check]
+
+use Bluenostrum\PhpStan\Rule\ConfigurationAudit;
+use Composer\InstalledVersions;
+
+require __DIR__ . '/../vendor/autoload.php';
+
+const ROOT = __DIR__ . '/..';
+
+const TARGET = ROOT . '/src/ConfigurationReference.php';
+
+const DUMP_RULE = 'BluenostrumConfigurationReferenceDumpRule';
+
+/** Seconds the PHPStan run may take before it is killed. */
+const TIMEOUT = 300;
+
+/**
+ * Parameters left out of the reference, with every key below them: they describe the machine,
+ * the run or the project, not how strictly PHPStan analyses. The project's paths, ignores and
+ * excludes are checked by ConfigurationAudit on their own.
+ */
+const UNLOCKED = [
+    '__validate',
+    'cache',
+    'cliArgumentsVariablesRegistered',
+    'cliAutoloadFile',
+    'currentWorkingDirectory',
+    'debugMode',
+    'doctrine.allCollectionsSelectable',
+    'doctrine.objectManagerLoader',
+    'doctrine.odmRepositoryClass',
+    'doctrine.ormRepositoryClass',
+    'doctrine.queryBuilderClass',
+    'doctrine.repositoryClass',
+    'editorUrl',
+    'editorUrlTitle',
+    'env',
+    'errorFormat',
+    'generateBaselineFile',
+    'internalErrorsCountLimit',
+    'parallel',
+    'phpVersion',
+    'pro',
+    'productionMode',
+    'resultCacheChecksProjectExtensionFilesDependencies',
+    'resultCachePath',
+    'resultCacheSkipIfOlderThanDays',
+    'rootDir',
+    'singleReflectionFile',
+    'singleReflectionInsteadOfFile',
+    'sourceLocatorPlaygroundMode',
+    'symfony.consoleApplicationLoader',
+    'symfony.containerXmlPath',
+    'sysGetTempDir',
+    'tempDir',
+    'tips',
+    'tipsOfTheDay',
+    'tmpDir',
+];
+
+function unlocked(string $name): bool
+{
+    return array_any(
+        UNLOCKED,
+        static fn (string $prefix): bool => $name === $prefix || str_starts_with($name, $prefix . '.'),
+    );
+}
+
+/**
+ * The scalar parameters by dotted name, lists and unlocked parameters left out.
+ *
+ * @param array<array-key, mixed> $parameters
+ *
+ * @return array<string, scalar|null>
+ */
+function scalars(array $parameters, string $prefix = ''): array
+{
+    $scalars = [];
+
+    foreach ($parameters as $name => $value) {
+        $name = $prefix . $name;
+
+        if (unlocked($name) || in_array($name, ConfigurationAudit::GUARDED_LISTS, true)) {
+            continue;
+        }
+
+        if (is_array($value)) {
+            $scalars += array_is_list($value) && $value !== [] ? [] : scalars($value, $name . '.');
+
+            continue;
+        }
+
+        $scalars[$name] = $value;
+    }
+
+    return $scalars;
+}
+
+function export(mixed $value, string $indent = '        '): string
+{
+    if (is_array($value)) {
+        if ($value === []) {
+            return '[]';
+        }
+
+        $lines = array_map(
+            static fn (int|string $key, mixed $item): string => sprintf(
+                "%s    %s%s,\n",
+                $indent,
+                array_is_list($value) ? '' : export($key) . ' => ',
+                export($item, $indent . '    '),
+            ),
+            array_keys($value),
+            $value,
+        );
+
+        return "[\n" . implode('', $lines) . $indent . ']';
+    }
+
+    return match (true) {
+        $value === null => 'null',
+        is_bool($value) => $value ? 'true' : 'false',
+        is_int($value) => (string) $value,
+        // var_export writes a float that reads back as the same float, whatever the precision.
+        is_float($value) => var_export($value, true),
+        default => sprintf("'%s'", addcslashes((string) $value, "'\\")),
+    };
+}
+
+/**
+ * The value at the dotted name, or null when there is none.
+ *
+ * @param array<array-key, mixed> $parameters
+ */
+function at(array $parameters, string $name): mixed
+{
+    $value = $parameters;
+
+    foreach (explode('.', $name) as $key) {
+        if (! is_array($value) || ! array_key_exists($key, $value)) {
+            return null;
+        }
+
+        $value = $value[$key];
+    }
+
+    return $value;
+}
+
+/** @param array<string, mixed> $entries */
+function entries(array $entries): string
+{
+    ksort($entries);
+
+    return implode('', array_map(
+        static fn (string $key, mixed $value): string => sprintf("        %s => %s,\n", export($key), export($value)),
+        array_keys($entries),
+        $entries,
+    ));
+}
+
+/**
+ * Runs the command from the project root with its output in the file, killing it after TIMEOUT
+ * seconds, and returns its exit status.
+ *
+ * @param list<string> $command
+ */
+function run(array $command, string $output): int
+{
+    $process = proc_open(
+        $command,
+        [0 => ['file', '/dev/null', 'r'], 1 => ['file', $output, 'w'], 2 => ['file', $output, 'a']],
+        $pipes,
+        realpath(ROOT),
+    );
+
+    if ($process === false) {
+        throw new RuntimeException('Could not start PHPStan.');
+    }
+
+    $deadline = time() + TIMEOUT;
+
+    while (($status = proc_get_status($process))['running']) {
+        if (time() > $deadline) {
+            proc_terminate($process, 9);
+            proc_close($process);
+
+            throw new RuntimeException(sprintf('PHPStan did not finish within %d seconds.', TIMEOUT));
+        }
+
+        usleep(100_000);
+    }
+
+    proc_close($process);
+
+    return $status['exitcode'];
+}
+
+function removeDirectory(string $directory): void
+{
+    $files = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST,
+    );
+
+    foreach ($files as $file) {
+        $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+    }
+
+    rmdir($directory);
+}
+
+/**
+ * Runs PHPStan on extension.neon alone with a rule that writes the classes of the rules that run
+ * and the parameters, the environment left out.
+ *
+ * @return array{rules: list<string>, parameters: array<array-key, mixed>}
+ */
+function dump(string $work): array
+{
+    $dumpFile = $work . '/dump.json';
+    $rule = DUMP_RULE;
+
+    file_put_contents($work . '/dump.php', <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        /** @implements \PHPStan\Rules\Rule<\PHPStan\Node\CollectedDataNode> */
+        final class {$rule} implements \PHPStan\Rules\Rule
+        {
+            public function __construct(private \PHPStan\DependencyInjection\Container \$container)
+            {
+            }
+
+            public function getNodeType(): string
+            {
+                return \PHPStan\Node\CollectedDataNode::class;
+            }
+
+            public function processNode(\PhpParser\Node \$node, \PHPStan\Analyser\Scope \$scope): array
+            {
+                \$parameters = \$this->container->getParameters();
+                unset(\$parameters['env']);
+
+                file_put_contents('{$dumpFile}', json_encode([
+                    'rules' => array_map(get_debug_type(...), \$this->container->getServicesByTag('phpstan.rules.rule')),
+                    'parameters' => \$parameters,
+                ], JSON_THROW_ON_ERROR));
+
+                return [];
+            }
+        }
+        PHP);
+
+    file_put_contents($work . '/dump.neon', sprintf(
+        "includes:\n    - %s\nparameters:\n    tmpDir: %s\nservices:\n    -\n        class: %s\n        tags: [phpstan.rules.rule]\n",
+        realpath(ROOT . '/extension.neon'),
+        $work . '/cache',
+        DUMP_RULE,
+    ));
+
+    $output = $work . '/output.txt';
+    $status = run(
+        [
+            PHP_BINARY,
+            'vendor/bin/phpstan',
+            'analyse',
+            '--no-progress',
+            '--no-interaction',
+            '--error-format=raw',
+            '--memory-limit=2G',
+            '-c',
+            $work . '/dump.neon',
+            '--autoload-file',
+            $work . '/dump.php',
+            'src/AnalysedFileCollector.php',
+        ],
+        $output,
+    );
+
+    // 1 means PHPStan reported problems, such as the reference being out of date; only the dump
+    // matters then. Anything else is a failed run.
+    if (! in_array($status, [0, 1], true) || ! is_file($dumpFile)) {
+        fwrite(STDERR, (string) file_get_contents($output));
+
+        throw new RuntimeException(sprintf('PHPStan exited with %d and wrote no dump; its output is above.', $status));
+    }
+
+    return json_decode((string) file_get_contents($dumpFile), true, flags: JSON_THROW_ON_ERROR);
+}
+
+function source(string $version, array $rules, array $parameters, array $lists): string
+{
+    return sprintf(<<<'PHP'
+        <?php
+
+        declare(strict_types=1);
+
+        namespace Bluenostrum\PhpStan\Rule;
+
+        /**
+         * The configuration NoWeakenedConfigurationRule holds every project to: the rules a PHPStan %s
+         * run on extension.neon alone registers, and the parameters it runs with, those of the
+         * machine, the run and the project aside.
+         *
+         * Generated by bin/generate-configuration-reference; do not edit. composer reference fails while
+         * it is out of date.
+         */
+        final readonly class ConfigurationReference
+        {
+            /** The class of every rule that runs, with its number of instances. */
+            public const array RULES = [
+        %s    ];
+
+            /** Every locked scalar parameter, by dotted name. */
+            public const array PARAMETERS = [
+        %s    ];
+
+            /** The value of each list in ConfigurationAudit::GUARDED_LISTS, by dotted name. */
+            public const array LISTS = [
+        %s    ];
+        }
+
+        PHP, $version, entries($rules), entries($parameters), entries($lists));
+}
+
+$check       = in_array('--check', $argv, true);
+$placeholder = false;
+
+if (! is_file(TARGET)) {
+    if ($check) {
+        fwrite(STDERR, "src/ConfigurationReference.php is missing: run bin/generate-configuration-reference.\n");
+
+        exit(1);
+    }
+
+    // NoWeakenedConfigurationRule needs the class to exist during the run that generates it.
+    file_put_contents(TARGET, source('none', [], [], []));
+    $placeholder = true;
+}
+
+// Inside the project's var/, which git and the package archive ignore, under a name nobody can
+// guess, readable by the owner alone.
+$work = ROOT . '/var/configuration-reference-' . bin2hex(random_bytes(8));
+
+if (! mkdir($work, 0700, true)) {
+    throw new RuntimeException(sprintf('Could not create %s.', $work));
+}
+
+register_shutdown_function(static function () use ($work): void {
+    if (is_dir($work)) {
+        removeDirectory($work);
+    }
+});
+
+try {
+    $dump = dump($work);
+} catch (Throwable $exception) {
+    // A failed first generation leaves no empty reference behind.
+    if ($placeholder) {
+        unlink(TARGET);
+    }
+
+    throw $exception;
+}
+
+$rules = array_count_values(array_filter($dump['rules'], static fn (string $rule): bool => $rule !== DUMP_RULE));
+$lists = [];
+
+foreach (ConfigurationAudit::GUARDED_LISTS as $name) {
+    $lists[$name] = at($dump['parameters'], $name) ?? [];
+}
+
+$source = source(
+    (string) InstalledVersions::getPrettyVersion('phpstan/phpstan'),
+    $rules,
+    scalars($dump['parameters']),
+    $lists,
+);
+
+if ($check) {
+    if (file_get_contents(TARGET) !== $source) {
+        fwrite(STDERR, "src/ConfigurationReference.php is out of date: run bin/generate-configuration-reference and commit the result.\n");
+
+        exit(1);
+    }
+
+    echo "src/ConfigurationReference.php is up to date.\n";
+
+    exit(0);
+}
+
+file_put_contents(TARGET, $source);
+
+printf("Wrote %d rule classes and %d parameters to %s\n", count($rules), count(scalars($dump['parameters'])), realpath(TARGET));

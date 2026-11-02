@@ -16,6 +16,36 @@ A project's `phpstan.neon` lists only the other paths it analyses (`bin`, `publi
 `resources/migrations`): PHPStan appends them, and listing `src` or `tests` again analyses them
 twice.
 
+### The configuration is enforced
+
+`NoWeakenedConfigurationRule` fails the analysis when the configuration PHPStan runs with is weaker
+than this one, with errors that cannot be ignored or baselined, reported on the project's
+`phpstan.neon`. It compares what PHPStan actually runs, after every include, override and
+command-line option, with a standard taken from a PHPStan run on this package's `extension.neon`
+alone (`src/ConfigurationReference.php`):
+
+- **Rules:** every rule of the reference runs, as many times. A lower level, a strict rule switched
+  off or an extension left out drops rules and is reported; more rules are fine, and a rule class
+  the installed PHPStan or extension does not have is not missed.
+- **Parameters:** every parameter keeps the reference's value, PHPStan's defaults included, except
+  those of the machine, the run or the project (paths, caches, the PHP version, Doctrine and
+  Symfony wiring), or moves to a stricter one: a higher number (`type_coverage`), level 10 for
+  `max`, any value where the reference has none, and true for options that only add checks
+  (`featureToggles`, `exceptions.check`, `type_perfect`, and a few more). A parameter the
+  installed PHPStan or extension does not have is not held.
+- **Lists that switch checks off:** `universalObjectCratesClasses`, the unchecked exceptions, the
+  early-terminating calls, `dynamicConstantNames`, `additionalConstructors` and the
+  property-always tags add nothing to the reference's entries.
+- **Ignores and paths:** no `ignoreErrors` entry without `path`/`paths`, with a baseline's
+  `count`, with `reportUnmatched: false`, or covering all of `src/`; `src/` and `tests/`
+  analysed, and `excludePaths` covering neither. Coverage is decided the way PHPStan matches
+  paths, so `*.php`, `**`, `*/src/*` or an optional `src (?)` cover `src/` as plainly as `src`.
+
+Scoped ignores and excludes stay allowed: an identifier ignored for `tests/*`, a fixture directory
+excluded. Not checked here: the paths a run is given on the command line (`phpstan analyse
+src/Rule` while iterating), `stubFiles`, `bootstrapFiles` and `scanFiles`, and inline
+`@phpstan-ignore` comments.
+
 ## Rules included automatically
 
 These rules are registered by `extension.neon` and apply to any project using this package.

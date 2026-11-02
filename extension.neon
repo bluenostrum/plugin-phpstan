@@ -29,6 +29,15 @@ includes:
     - %rootDir%/../../tomasvotruba/type-coverage/config/extension.neon
 
 services:
+    # Fails the analysis, unignorably, when the configuration PHPStan runs with is weaker than
+    # this one: the rules and parameters in src/ConfigurationReference.php, which
+    # bin/generate-configuration-reference takes from a run on this file alone.
+    -
+        class: Bluenostrum\PhpStan\Rule\NoWeakenedConfigurationRule
+        tags: [phpstan.rules.rule]
+    -
+        class: Bluenostrum\PhpStan\Rule\AnalysedFileCollector
+        tags: [phpstan.collector]
     -
         class: Bluenostrum\PhpStan\Rule\ForbiddenAttributeRule
         tags: [phpstan.rules.rule]

@@ -27,6 +27,7 @@
         "bluenostrum/plugin-rector": "^1.2.1",
         "doctrine/orm": "^3.7",
         "ergebnis/composer-normalize": "^2.56",
+        "nette/neon": "^4.0",
         "nikic/php-parser": "^5.9",
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpunit/phpunit": "^13.4.6",
@@ -78,6 +79,19 @@
     },
     "extra": {
         "bluenostrum-dev": {
+            "check": [
+                "composer audit",
+                "composer validate --strict",
+                "composer normalize --dry-run",
+                "composer lint",
+                "composer deps",
+                "composer phpcs",
+                "composer rector",
+                "composer phpstan",
+                "composer psalm",
+                "composer phpunit",
+                "composer reference"
+            ],
             "ci": [
                 "composer audit",
                 "composer validate --strict",
@@ -89,6 +103,7 @@
                 "composer phpstan",
                 "composer psalm",
                 "composer phpunit",
+                "composer reference",
                 "composer infection"
             ]
         },
@@ -154,6 +169,10 @@
         "rector": [
             "@putenv XDEBUG_MODE=off",
             "rector process --dry-run"
+        ],
+        "reference": [
+            "@putenv XDEBUG_MODE=off",
+            "bin/generate-configuration-reference --check"
         ]
     }
 }

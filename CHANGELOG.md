@@ -9,6 +9,21 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Added
+
+- `NoWeakenedConfigurationRule` fails the analysis, with errors that cannot be ignored, when the configuration a consumer runs PHPStan with is weaker than this package's. It compares what PHPStan actually runs, after every include, override and command-line option, with `src/ConfigurationReference.php`, taken from a PHPStan run on `extension.neon` alone:
+  - every rule of the reference must run, as many times: a lower level, a strict rule switched off or an extension left out is reported, more rules are fine;
+  - every parameter keeps its value or moves to a stricter one, PHPStan's defaults included, except those of the machine, the run or the project; a higher `type_coverage`, level 10 for `max` and options that only add checks pass;
+  - the lists that only switch checks off, such as `universalObjectCratesClasses` and the unchecked exceptions, add nothing to the reference's;
+  - no `ignoreErrors` entry without a path, with a baseline's `count`, with `reportUnmatched: false`, or covering all of `src/`; `src/` and `tests/` analysed, and `excludePaths` covering neither, however the path or glob is spelled.
+
+  A rule class or parameter the installed PHPStan or extension does not have is skipped, so consumers on a newer or older release are compared on what they have. `AnalysedFileCollector` makes the rule run once per analysis.
+- `bin/generate-configuration-reference` regenerates `src/ConfigurationReference.php`, and `composer reference`, now in `check` and `ci`, fails while it is out of date: rerun the generator after changing `extension.neon` or updating PHPStan or an extension.
+
+### Changed
+
+- `nette/neon` is a dev requirement, for the generator and the test that checks the reference against `extension.neon`.
+
 ## [1.31.2] - 2026-11-02
 
 ### Fixed
