@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-11-02
+
 ### Added
 
 - `NoWeakenedConfigurationRule` fails the analysis, with errors that cannot be ignored, when the configuration a consumer runs PHPStan with is weaker than this package's. It compares what PHPStan actually runs, after every include, override and command-line option, with `src/ConfigurationReference.php`, taken from a PHPStan run on `extension.neon` alone:
@@ -43,7 +45,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.2...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/1.32.0...HEAD
+[1.32.0]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.2...1.32.0
 [1.31.2]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.1...1.31.2
 [1.31.1]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.0...1.31.1
 [1.31.0]: https://github.com/bluenostrum/plugin-phpstan/compare/1.30.0...1.31.0
