@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Rule;
 
 /**
- * The configuration NoWeakenedConfigurationRule holds every project to: the rules a PHPStan 2.3.3
+ * The configuration NoWeakenedConfigurationRule holds every project to: the rules a PHPStan 2.3.4
  * run on extension.neon alone registers, and the parameters it runs with, those of the
  * machine, the run and the project aside.
  *
@@ -549,6 +549,7 @@ final readonly class ConfigurationReference
         'featureToggles.reportNestedTooWideType' => false,
         'featureToggles.reportPreciseLineForUnusedFunctionParameter' => false,
         'featureToggles.reportTooWideBool' => false,
+        'featureToggles.reuseCollectedDataRuleErrors' => false,
         'featureToggles.sortWithoutEffect' => false,
         'featureToggles.staticVariablesFromUsages' => false,
         'featureToggles.stricterFunctionMap' => false,
