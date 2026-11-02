@@ -26,13 +26,13 @@
         "bluenostrum/plugin-phpcs": "^1.12",
         "bluenostrum/plugin-rector": "^1.2.1",
         "doctrine/orm": "^3.7",
-        "ergebnis/composer-normalize": "^2.52",
+        "ergebnis/composer-normalize": "^2.56",
         "nikic/php-parser": "^5.9",
         "php-parallel-lint/php-parallel-lint": "^1.4",
-        "phpunit/phpunit": "^13.4.4",
+        "phpunit/phpunit": "^13.4.6",
         "roave/security-advisories": "dev-latest",
         "shipmonk/composer-dependency-analyser": "^1.8",
-        "vimeo/psalm": "^6.19"
+        "vimeo/psalm": "^6.20.5"
     },
     "repositories": [
         {
