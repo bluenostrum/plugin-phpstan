@@ -1,6 +1,9 @@
 # bluenostrum/plugin-phpstan
 
-Custom PHPStan rules for enforcing bluenostrum architectural patterns: CQRS message immutability, handler structure, clock/UUID abstraction, transaction boundaries, and more.
+Custom PHPStan rules for enforcing bluenostrum architectural patterns: CQRS message immutability,
+handler structure, clock/UUID abstraction, transaction boundaries, and more, with the
+`composer phpstan` command that runs them on every bluenostrum repository with the same
+configuration.
 
 ## Installation
 
@@ -8,47 +11,103 @@ Custom PHPStan rules for enforcing bluenostrum architectural patterns: CQRS mess
 composer require --dev bluenostrum/plugin-phpstan
 ```
 
-The extension is auto-registered via PHPStan's `composer.json` `extra.phpstan.includes`.
+The package is a Composer plugin; allow it in `config.allow-plugins`, and delete the repository's
+`phpstan.neon` and its `phpstan` script, which the command replaces:
 
-`extension.neon` sets `level: max`, analyses `src/` and `tests/` and keeps its
-cache in `var/phpstan/`, all against the working directory, so run PHPStan from the project root.
-A project's `phpstan.neon` lists only the other paths it analyses (`bin`, `public`,
-`resources/migrations`): PHPStan appends them, and listing `src` or `tests` again analyses them
-twice.
+```json
+"config": {
+    "allow-plugins": {
+        "bluenostrum/plugin-phpstan": true
+    }
+}
+```
 
-### The configuration is enforced
+## Usage
 
-`NoWeakenedConfigurationRule` fails the analysis when the configuration PHPStan runs with is weaker
-than this one, with errors that cannot be ignored or baselined, reported on the project's
-`phpstan.neon`. It compares what PHPStan actually runs, after every include, override and
-command-line option, with a standard taken from a PHPStan run on this package's `extension.neon`
-alone (`src/ConfigurationReference.php`):
+```bash
+composer phpstan
+```
 
-- **Rules:** every rule of the reference runs, as many times. A lower level, a strict rule switched
-  off or an extension left out drops rules and is reported; more rules are fine, and a rule class
-  the installed PHPStan or extension does not have is not missed.
-- **Parameters:** every parameter keeps the reference's value, PHPStan's defaults included, except
-  those of the machine, the run or the project (paths, caches, the PHP version, Doctrine and
-  Symfony wiring), or moves to a stricter one: a higher number (`type_coverage`), level 10 for
-  `max`, any value where the reference has none, and true for options that only add checks
-  (`featureToggles`, `exceptions.check`, `type_perfect`, and a few more). A parameter the
-  installed PHPStan or extension does not have is not held.
-- **Lists that switch checks off:** `universalObjectCratesClasses`, the unchecked exceptions, the
-  early-terminating calls, `dynamicConstantNames`, `additionalConstructors` and the
-  property-always tags add nothing to the reference's entries.
-- **Ignores and paths:** no `ignoreErrors` entry without `path`/`paths`, with a baseline's
-  `count`, with `reportUnmatched: false`, or covering all of `src/`; `src/` and `tests/`
-  analysed, and `excludePaths` covering neither. Coverage is decided the way PHPStan matches
-  paths, so `*.php`, `**`, `*/src/*` or an optional `src (?)` cover `src/` as plainly as `src`.
+The command writes `phpstan.neon` at the project root from the package's `extension.neon` and the
+project's settings in `composer.json`, then runs PHPStan on it from the root, with
+`XDEBUG_MODE=off` and a 2G memory limit. Nothing on the command line is the project's, so nothing
+narrows the run. Composer writes the file again after every `composer install` and
+`composer update`, so an editor's PHPStan integration finds the configuration the command runs
+with; settings it would refuse are reported as a warning there and leave the install alone. The
+file is generated: do not edit it, and keep it out of git.
 
-Scoped ignores and excludes stay allowed: an identifier ignored for `tests/*`, a fixture directory
-excluded. Not checked here: the paths a run is given on the command line (`phpstan analyse
-src/Rule` while iterating), `stubFiles`, `bootstrapFiles` and `scanFiles`, and inline
-`@phpstan-ignore` comments.
+`extension.neon` sets `level: max`, analyses `src/` and `tests/` and keeps its cache in
+`var/phpstan/`, all against the working directory; turns on the strictness options level max
+leaves off; registers the rules below; and includes the upstream PHPStan extensions (deprecation,
+doctrine, phpunit, strict, symfony, webmozart-assert).
+
+## Settings
+
+What a project adds goes under `extra.bluenostrum.phpstan` in `composer.json`:
+
+```json
+"extra": {
+    "bluenostrum": {
+        "phpstan": {
+            "paths": ["bin", "public"],
+            "excludePaths": [
+                {
+                    "paths": ["tests/Fixture/*"],
+                    "reason": "The fixtures hold the code the rule tests report."
+                }
+            ],
+            "ignoreErrors": [
+                {
+                    "identifier": "missingType.checkedException",
+                    "paths": ["tests/*"],
+                    "reason": "Tests declare no @throws."
+                }
+            ],
+            "stubFiles": ["resources/stubs/symfony.php"],
+            "includes": ["vendor/bluenostrum/framework/extension.neon"],
+            "rules": ["App\\PhpStan\\NoDateTimeRule"],
+            "services": [
+                {
+                    "class": "Bluenostrum\\PhpStan\\Rule\\FinalClassRule",
+                    "arguments": {"identifier": "app.finalClass"}
+                }
+            ]
+        }
+    }
+}
+```
+
+| Setting | Holds |
+|---|---|
+| `paths` | Paths analysed besides `src` and `tests`, relative to the root; each must exist and lie outside the paths analysed already |
+| `excludePaths` | Exclusions, each the `paths` PHPStan leaves alone and the `reason` it cannot analyse the code there; a path or pattern starts strictly inside an analysed path (`tests/Fixture/*`, not `tests` or `tests/*`) |
+| `ignoreErrors` | Ignores, each an `identifier` or a `message` (one of the two), the `paths` it is scoped to and the `reason` the error cannot be fixed there; a path may cover all of `tests`, never all of `src` |
+| `stubFiles` | Stub files, relative to the root; each must exist |
+| `includes` | `.neon` files under `vendor/bluenostrum/`, or the project's own `extension.neon` at the root, the extension it ships to its consumers |
+| `rules` | Rule classes added to `rules:` |
+| `services` | Rule services added to `services:`, each a `class` with its `arguments`, tagged `phpstan.rules.rule` |
+
+The command refuses, with every problem at once, settings that would weaken the shared
+configuration, and writes nothing:
+
+- An exclusion or ignore without `reason` or `paths`; an ignore with both an identifier and a
+  message, or neither.
+- A path that is absolute, climbs out with `..`, does not exist, lies in no analysed path or
+  covers one whole; a pattern that starts at all of one (`src/*`) or matches the whole project
+  (`*.php`).
+- An include from anywhere but `vendor/bluenostrum/` or the root `extension.neon`.
+- A field or setting it does not know.
+
+Nothing a setting can say switches a shared rule or check off: the level, the strictness options,
+the shared rules and the upstream extensions are not settings.
+
+`extra.bluenostrum.plugin` in this package's `composer.json` declares the command, the settings
+key and the generated file to `bluenostrum/plugin-captainhook`, whose `check` runs
+`composer phpstan`.
 
 ## Rules included automatically
 
-These rules are registered by `extension.neon` and apply to any project using this package.
+These rules are registered by `extension.neon` and apply to every project running `composer phpstan`.
 
 ### Forbidden constructs
 
@@ -174,7 +233,7 @@ These rules are registered by `extension.neon` and apply to any project using th
 
 ## Building block rules
 
-These are parameterized rules not auto-registered — they are used to compose higher-level rules or can be registered directly as services in your project's `phpstan.neon`:
+These are parameterized rules not auto-registered — they are used to compose higher-level rules or can be registered directly as services under `extra.bluenostrum.phpstan.services` in your project's `composer.json`:
 
 | Rule | What it enforces |
 |------|-----------------|
@@ -190,12 +249,19 @@ These are parameterized rules not auto-registered — they are used to compose h
 
 ## Configuration example
 
-```neon
-services:
-    -
-        class: Bluenostrum\PhpStan\Rule\FinalClassRule
-        arguments:
-            identifier: 'app.finalClass'
-        tags:
-            - phpstan.rules.rule
+```json
+"extra": {
+    "bluenostrum": {
+        "phpstan": {
+            "services": [
+                {
+                    "class": "Bluenostrum\\PhpStan\\Rule\\FinalClassRule",
+                    "arguments": {"identifier": "app.finalClass"}
+                }
+            ]
+        }
+    }
+}
 ```
+
+`composer phpstan` writes it to `phpstan.neon` as a service tagged `phpstan.rules.rule`.

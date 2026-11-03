@@ -14,7 +14,7 @@
         <directory name="tests"/>
         <ignoreFiles>
             <directory name="vendor"/>
-            <directory name="tests/Fixture"/>
+            <directory name="tests/Rule/Fixture"/>
         </ignoreFiles>
     </projectFiles>
 </psalm>

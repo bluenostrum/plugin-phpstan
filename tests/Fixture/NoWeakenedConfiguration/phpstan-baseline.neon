@@ -1,7 +1,0 @@
-# A baseline, for NoWeakenedConfigurationRuleTest: an entry counting occurrences.
-parameters:
-    ignoreErrors:
-        -
-            identifier: missingType.iterableValue
-            count: 1
-            path: AnalysedClass.php

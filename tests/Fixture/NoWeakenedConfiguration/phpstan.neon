@@ -1,4 +1,0 @@
-# A project configuration that weakens the reference, for NoWeakenedConfigurationRuleTest:
-# a locked option switched off, and phpstan-baseline.neon beside it.
-parameters:
-    checkUninitializedProperties: false

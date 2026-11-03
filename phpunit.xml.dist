@@ -31,7 +31,7 @@
   <testsuites>
     <testsuite name="rules">
       <directory>tests</directory>
-      <exclude>tests/Fixture</exclude>
+      <exclude>tests/Rule/Fixture</exclude>
     </testsuite>
   </testsuites>
   <source>

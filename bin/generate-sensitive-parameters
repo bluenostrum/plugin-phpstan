@@ -26,7 +26,7 @@ use PhpParser\ParserFactory;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-const TARGET = __DIR__ . '/../src/BuiltInSensitiveParameters.php';
+const TARGET = __DIR__ . '/../src/Rule/BuiltInSensitiveParameters.php';
 
 const PHP_SRC_TAG = 'php-8.5.12';
 
