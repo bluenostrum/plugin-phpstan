@@ -21,13 +21,12 @@
         "tomasvotruba/type-coverage": "^2.5"
     },
     "require-dev": {
-        "bluenostrum/plugin-captainhook": "^1.4",
+        "bluenostrum/plugin-captainhook": "^1.5",
         "bluenostrum/plugin-dependency-analyser": "^1.2",
         "bluenostrum/plugin-infection": "^1.1",
         "bluenostrum/plugin-phpcs": "^1.14",
         "bluenostrum/plugin-rector": "^1.3",
         "doctrine/orm": "^3.7",
-        "ergebnis/composer-normalize": "^2.56",
         "nette/neon": "^4.0",
         "nikic/php-parser": "^5.9",
         "php-parallel-lint/php-parallel-lint": "^1.4",
