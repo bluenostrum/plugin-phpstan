@@ -98,7 +98,12 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
             [__DIR__ . '/Fixture/ModuleBoundary/Account/CommandHandler/VerifyThing.php'],
             [
                 [
-                    $this->forbiddenMessage('Account', 'Authentication', 'Authentication\Service\OtherService', 'Authorization'),
+                    $this->forbiddenMessage(
+                        'Account',
+                        'Authentication',
+                        'Authentication\Service\OtherService',
+                        'Authorization',
+                    ),
                     8,
                 ],
             ],

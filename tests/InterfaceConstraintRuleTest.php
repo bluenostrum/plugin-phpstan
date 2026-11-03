@@ -36,7 +36,8 @@ final class InterfaceConstraintRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/NonFinalTestInterfaceImpl.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\NonFinalTestInterfaceImpl' must be final.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\NonFinalTestInterfaceImpl'"
+                    . ' must be final.',
                 9,
             ],
         ]);

@@ -63,7 +63,8 @@ final class ConfigurationAuditTest extends TestCase
         'Acme\PhpStan\ExtraRule',
     ];
 
-    private const string MISSING = ': restore the level, the strictRules switches and the extensions the shared configuration includes.';
+    private const string MISSING = ': restore the level, the strictRules switches and the extensions'
+        . ' the shared configuration includes.';
 
     private function configuration(): ConfigurationAudit
     {
@@ -95,10 +96,17 @@ final class ConfigurationAuditTest extends TestCase
             'universalObjectCratesClasses' => ['stdClass'],
             'earlyTerminatingMethodCalls' => [Assert::class => ['markTestSkipped']],
             'paths' => [self::ROOT . '/src', self::ROOT . '/tests/', self::ROOT . '/bin'],
-            'excludePaths' => ['analyse' => [], 'analyseAndScan' => [self::ROOT . '/tests/Fixture', self::ROOT . '/src/Legacy/*', self::ROOT . '/sr']],
+            'excludePaths' => [
+                'analyse' => [],
+                'analyseAndScan' => [self::ROOT . '/tests/Fixture', self::ROOT . '/src/Legacy/*', self::ROOT . '/sr'],
+            ],
             'ignoreErrors' => [
                 ['identifier' => 'missingType.checkedException', 'path' => self::ROOT . '/tests/*'],
-                ['messages' => ['#Legacy#'], 'paths' => [self::ROOT . '/src/Legacy/Thing.php'], 'reportUnmatched' => true],
+                [
+                    'messages' => ['#Legacy#'],
+                    'paths' => [self::ROOT . '/src/Legacy/Thing.php'],
+                    'reportUnmatched' => true,
+                ],
             ],
             'allConfigFiles' => [
                 self::ROOT . '/vendor/bluenostrum/plugin-phpstan/extension.neon',
@@ -117,7 +125,10 @@ final class ConfigurationAuditTest extends TestCase
     public function testANonNumericLevelIsReported(): void
     {
         Assert::assertSame(
-            ['Parameter usedLevel is "highest/1", but bluenostrum/plugin-phpstan runs with "max": remove the override.'],
+            [
+                'Parameter usedLevel is "highest/1", '
+                    . 'but bluenostrum/plugin-phpstan runs with "max": remove the override.',
+            ],
             $this->weakenings(['usedLevel' => 'highest/1']),
         );
     }
@@ -126,19 +137,30 @@ final class ConfigurationAuditTest extends TestCase
     public function testARuleWithFewerInstancesIsReported(): void
     {
         Assert::assertSame(
-            ['1 of the rules bluenostrum/plugin-phpstan runs do not run here, among them ' . ForbiddenAttributeRule::class . self::MISSING],
-            $this->weakenings(rules: [ForbiddenAttributeRule::class, NoGotoRule::class, NoEvalRule::class, NoDieRule::class]),
+            [
+                '1 of the rules bluenostrum/plugin-phpstan runs do not run here, among them '
+                    . ForbiddenAttributeRule::class . self::MISSING,
+            ],
+            $this->weakenings(rules: [
+                ForbiddenAttributeRule::class,
+                NoGotoRule::class,
+                NoEvalRule::class,
+                NoDieRule::class,
+            ]),
         );
     }
 
-    #[TestDox("Entries added to a list that switches checks off are reported, each once; the reference's own entries pass")]
+    #[TestDox("Entries added to a list that switches checks off are reported once each; the reference's own pass")]
     public function testEntriesAddedToGuardedListsAreReported(): void
     {
         Assert::assertSame(
             [
-                'Parameter earlyTerminatingMethodCalls adds entries that switch checks off (1, among them App\Kernel: abort): remove them.',
-                'Parameter exceptions.uncheckedExceptionClasses adds entries that switch checks off (1, among them Throwable): remove them.',
-                'Parameter universalObjectCratesClasses adds entries that switch checks off (4, among them App\Crate, App\A, App\B): remove them.',
+                'Parameter earlyTerminatingMethodCalls adds entries that switch checks off'
+                    . ' (1, among them App\Kernel: abort): remove them.',
+                'Parameter exceptions.uncheckedExceptionClasses adds entries that switch checks off (1, among them '
+                    . 'Throwable): remove them.',
+                'Parameter universalObjectCratesClasses adds entries that switch checks off (4, among them App\Crate, '
+                    . 'App\A, App\B): remove them.',
             ],
             $this->weakenings([
                 'earlyTerminatingMethodCalls' => [
@@ -156,14 +178,21 @@ final class ConfigurationAuditTest extends TestCase
     {
         Assert::assertSame(
             [
-                'Parameter checkUninitializedProperties is "\\ufffd", but bluenostrum/plugin-phpstan runs with true: remove the override.',
-                'Parameter exceptions.checkedExceptionsOnly is true, but bluenostrum/plugin-phpstan runs with false: remove the override.',
-                'Parameter featureToggles.bleedingEdge is array, but bluenostrum/plugin-phpstan runs with false: remove the override.',
+                'Parameter checkUninitializedProperties is "\\ufffd", '
+                    . 'but bluenostrum/plugin-phpstan runs with true: remove the override.',
+                'Parameter exceptions.checkedExceptionsOnly is true, '
+                    . 'but bluenostrum/plugin-phpstan runs with false: remove the override.',
+                'Parameter featureToggles.bleedingEdge is array, '
+                    . 'but bluenostrum/plugin-phpstan runs with false: remove the override.',
                 'Parameter level is 8, but bluenostrum/plugin-phpstan runs with "max": remove the override.',
-                'Parameter polluteScopeWithLoopInitialAssignments is true, but bluenostrum/plugin-phpstan runs with false: remove the override.',
-                'Parameter treatPhpDocTypesAsCertain is null, but bluenostrum/plugin-phpstan runs with true: remove the override.',
-                'Parameter type_coverage.param is 99.0, but bluenostrum/plugin-phpstan runs with 100: remove the override.',
-                'Parameter type_coverage.param_type is "100", but bluenostrum/plugin-phpstan runs with 99: remove the override.',
+                'Parameter polluteScopeWithLoopInitialAssignments is true, '
+                    . 'but bluenostrum/plugin-phpstan runs with false: remove the override.',
+                'Parameter treatPhpDocTypesAsCertain is null, '
+                    . 'but bluenostrum/plugin-phpstan runs with true: remove the override.',
+                'Parameter type_coverage.param is 99.0, '
+                    . 'but bluenostrum/plugin-phpstan runs with 100: remove the override.',
+                'Parameter type_coverage.param_type is "100", '
+                    . 'but bluenostrum/plugin-phpstan runs with 99: remove the override.',
                 'Parameter usedLevel is "5", but bluenostrum/plugin-phpstan runs with "max": remove the override.',
             ],
             $this->weakenings([
@@ -179,15 +208,19 @@ final class ConfigurationAuditTest extends TestCase
         );
     }
 
-    #[TestDox('An ignoreErrors entry without a path, counting like a baseline, hiding from reportUnmatchedIgnoredErrors or covering all of src/ is reported')]
+    #[TestDox('An ignoreErrors entry with no path, a count, reportUnmatched off or covering all of src/ is reported')]
     public function testIgnoreErrorsEntriesThatReachTooFarAreReported(): void
     {
         Assert::assertSame(
             [
-                'ignoreErrors entries name no path or paths (4, among them #Call to an undefined method#, argument.type, #Dead code#): scope each to the files that need it.',
-                'ignoreErrors entries count occurrences, as a baseline does (2, among them argument.type, Unreachable.): fix the errors, or scope entries without count to the files that need them.',
-                'ignoreErrors entries set reportUnmatched to false (1, among them #Dead code#): drop the setting, so an ignore that no longer matches is reported.',
-                'ignoreErrors entries cover all of src/ (3, among them #Unused#, Raw., missingType.iterableValue): scope each to the files that need it.',
+                'ignoreErrors entries name no path or paths (4, among them #Call to an undefined method#, '
+                    . 'argument.type, #Dead code#): scope each to the files that need it.',
+                'ignoreErrors entries count occurrences, as a baseline does (2, among them argument.type, '
+                    . 'Unreachable.): fix the errors, or scope entries without count to the files that need them.',
+                'ignoreErrors entries set reportUnmatched to false (1, among them #Dead code#): drop the setting, so '
+                    . 'an ignore that no longer matches is reported.',
+                'ignoreErrors entries cover all of src/ (3, among them #Unused#, Raw., missingType.iterableValue): '
+                    . 'scope each to the files that need it.',
             ],
             $this->weakenings([
                 'ignoreErrors' => [
@@ -195,17 +228,23 @@ final class ConfigurationAuditTest extends TestCase
                     ['identifier' => 'argument.type', 'count' => 3],
                     ['message' => '#Dead code#', 'reportUnmatched' => false],
                     ['messages' => ['#Unused#'], 'path' => '*.php'],
-                    ['rawMessages' => ['Raw.'], 'paths' => [self::ROOT . '/src/Legacy.php', '*/src/*', self::ROOT . '/src']],
+                    [
+                        'rawMessages' => ['Raw.'],
+                        'paths' => [self::ROOT . '/src/Legacy.php', '*/src/*', self::ROOT . '/src'],
+                    ],
                     ['rawMessage' => 'Unreachable.', 'path' => self::ROOT . '/src/Thing.php', 'count' => 2],
                     ['identifiers' => ['missingType.iterableValue'], 'path' => '*.php'],
-                    ['identifier' => 'missingType.checkedException', 'paths' => [self::ROOT . '/tests', self::ROOT . '/src/Legacy/*']],
+                    [
+                        'identifier' => 'missingType.checkedException',
+                        'paths' => [self::ROOT . '/tests', self::ROOT . '/src/Legacy/*'],
+                    ],
                     ['messages' => []],
                 ],
             ]),
         );
     }
 
-    #[TestDox('Rules that do not run, or run fewer times, are counted and the first three named; a rule class the running PHPStan lacks is not missed')]
+    #[TestDox('Rules missing or run fewer times are counted, three named; a rule class PHPStan lacks is not missed')]
     public function testMissingRulesAreReported(): void
     {
         Assert::assertSame(
@@ -221,7 +260,10 @@ final class ConfigurationAuditTest extends TestCase
     public function testNoFileIsReportedWithoutAProjectConfiguration(): void
     {
         Assert::assertNull($this->configuration()->reportedFile($this->parameters([
-            'allConfigFiles' => ['phar:///opt/phpstan.phar/conf/config.neon', self::ROOT . '/vendor/acme/extension.neon'],
+            'allConfigFiles' => [
+                'phar:///opt/phpstan.phar/conf/config.neon',
+                self::ROOT . '/vendor/acme/extension.neon',
+            ],
         ])));
     }
 
@@ -229,8 +271,15 @@ final class ConfigurationAuditTest extends TestCase
     public function testOneKindOfIgnoreErrorsProblemIsReportedAlone(): void
     {
         Assert::assertSame(
-            ['ignoreErrors entries count occurrences, as a baseline does (1, among them argument.type): fix the errors, or scope entries without count to the files that need them.'],
-            $this->weakenings(['ignoreErrors' => [['identifier' => 'argument.type', 'path' => self::ROOT . '/src/Thing.php', 'count' => 1]]]),
+            [
+                'ignoreErrors entries count occurrences, as a baseline does (1, among them argument.type): '
+                    . 'fix the errors, or scope entries without count to the files that need them.',
+            ],
+            $this->weakenings([
+                'ignoreErrors' => [
+                    ['identifier' => 'argument.type', 'path' => self::ROOT . '/src/Thing.php', 'count' => 1],
+                ],
+            ]),
         );
     }
 
@@ -238,12 +287,15 @@ final class ConfigurationAuditTest extends TestCase
     public function testPathsThatDropOnlyTestsAreReported(): void
     {
         Assert::assertSame(
-            ['Parameter paths no longer holds tests/, which bluenostrum/plugin-phpstan analyses: add to paths instead of replacing it.'],
+            [
+                'Parameter paths no longer holds tests/, which bluenostrum/plugin-phpstan analyses: '
+                    . 'add to paths instead of replacing it.',
+            ],
             $this->weakenings(['currentWorkingDirectory' => self::ROOT . '/', 'paths' => [self::ROOT . '/src']]),
         );
     }
 
-    #[TestDox('Replaced analysed paths, and excludes covering src/ or tests/ by any spelling, optional ones included, are reported')]
+    #[TestDox('Replaced analysed paths, and excludes of src/ or tests/ in any spelling, even optional, are reported')]
     public function testPathsThatDropTheStandardDirectoriesAreReported(): void
     {
         $optional       = new stdClass();
@@ -251,8 +303,10 @@ final class ConfigurationAuditTest extends TestCase
 
         Assert::assertSame(
             [
-                'Parameter paths no longer holds src/, which bluenostrum/plugin-phpstan analyses: add to paths instead of replacing it.',
-                'Parameter paths no longer holds tests/, which bluenostrum/plugin-phpstan analyses: add to paths instead of replacing it.',
+                'Parameter paths no longer holds src/, which bluenostrum/plugin-phpstan analyses: '
+                    . 'add to paths instead of replacing it.',
+                'Parameter paths no longer holds tests/, which bluenostrum/plugin-phpstan analyses: '
+                    . 'add to paths instead of replacing it.',
                 'Parameter excludePaths covers all of tests/: exclude only the files that need it.',
                 'Parameter excludePaths covers all of src/: exclude only the files that need it.',
             ],
@@ -266,7 +320,7 @@ final class ConfigurationAuditTest extends TestCase
         );
     }
 
-    #[TestDox('Problems are reported on the first configuration file outside an archive and outside the vendor directory, wherever the project lives')]
+    #[TestDox('Problems go on the first configuration file outside an archive and vendor/, wherever the project lives')]
     public function testTheReportedFileIsTheProjectConfiguration(): void
     {
         $root = '/srv/vendor/app';

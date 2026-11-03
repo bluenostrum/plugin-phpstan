@@ -52,7 +52,8 @@ final class VendorBoundaryRuleTest extends RuleTestCase
     #[TestDox('Dev namespace gets dev vendors but not forbidden ones')]
     public function testDevNamespaceGetsDevVendorsButNotForbiddenOnes(): void
     {
-        $allowed = 'SharedVendor\Assert, SharedVendor\Log, AcmeVendor\Payments, TestVendor\TestKit, TestVendor\Faker, AcmeVendor\Cache, AcmeVendor\Clock';
+        $allowed = 'SharedVendor\Assert, SharedVendor\Log, AcmeVendor\Payments, TestVendor\TestKit, TestVendor\Faker, '
+            . 'AcmeVendor\Cache, AcmeVendor\Clock';
 
         $this->analyse(
             [__DIR__ . '/Fixture/VendorBoundary/Billing/Tests/PaymentGatewayTest.php'],
@@ -68,7 +69,14 @@ final class VendorBoundaryRuleTest extends RuleTestCase
         $this->analyse(
             [__DIR__ . '/Fixture/VendorBoundary/Ghost/Service/GhostService.php'],
             [
-                [$this->forbiddenMessage('Ghost', 'AcmeVendor\Anything\Thing', 'SharedVendor\Assert, SharedVendor\Log'), 7],
+                [
+                    $this->forbiddenMessage(
+                        'Ghost',
+                        'AcmeVendor\Anything\Thing',
+                        'SharedVendor\Assert, SharedVendor\Log',
+                    ),
+                    7,
+                ],
             ],
         );
     }

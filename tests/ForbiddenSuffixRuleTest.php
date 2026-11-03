@@ -41,7 +41,8 @@ final class ForbiddenSuffixRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/BadSuffix.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\BadSuffix' must not end with 'Suffix' suffix.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\BadSuffix'"
+                    . " must not end with 'Suffix' suffix.",
                 7,
             ],
         ]);

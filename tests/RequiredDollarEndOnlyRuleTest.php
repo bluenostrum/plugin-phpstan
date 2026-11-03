@@ -32,7 +32,7 @@ final class RequiredDollarEndOnlyRuleTest extends RuleTestCase
         );
     }
 
-    #[TestDox('Grouped pattern constants, every constant string of an argument, leading whitespace and extended-mode trailing space are flagged')]
+    #[TestDox('Grouped pattern constants, each string of an argument, and patterns with outer whitespace are flagged')]
     public function testEdgeCasesThatAreFlagged(): void
     {
         $this->analyse([__DIR__ . '/Fixture/Regex/DollarEdgeCases.php'], [

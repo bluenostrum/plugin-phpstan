@@ -86,7 +86,11 @@ final class NoWeakenedConfigurationRuleTest extends RuleTestCase
         Assert::assertSame(
             array_fill(0, count($errors), [$file, false, 'bluenostrum.configuration.weakened']),
             array_map(
-                static fn (Error $error): array => [$error->getFilePath(), $error->canBeIgnored(), $error->getIdentifier()],
+                static fn (Error $error): array => [
+                    $error->getFilePath(),
+                    $error->canBeIgnored(),
+                    $error->getIdentifier(),
+                ],
                 $errors,
             ),
         );
@@ -95,11 +99,15 @@ final class NoWeakenedConfigurationRuleTest extends RuleTestCase
 
         foreach (
             [
-                '1 of the rules bluenostrum/plugin-phpstan runs do not run here, among them PHPStan\Rules\Properties\UninitializedPropertyRule:'
-                . ' restore the level, the strictRules switches and the extensions the shared configuration includes.',
-                'Parameter checkUninitializedProperties is false, but bluenostrum/plugin-phpstan runs with true: remove the override.',
+                '1 of the rules bluenostrum/plugin-phpstan runs do not run here, among them '
+                    . 'PHPStan\Rules\Properties\UninitializedPropertyRule:'
+                    . ' restore the level, the strictRules switches and the extensions'
+                    . ' the shared configuration includes.',
+                'Parameter checkUninitializedProperties is false, '
+                    . 'but bluenostrum/plugin-phpstan runs with true: remove the override.',
                 'Parameter usedLevel is "0", but bluenostrum/plugin-phpstan runs with "max": remove the override.',
-                'ignoreErrors entries count occurrences, as a baseline does (1, among them missingType.iterableValue): fix the errors, or scope entries without count to the files that need them.',
+                'ignoreErrors entries count occurrences, as a baseline does (1, among them missingType.iterableValue): '
+                    . 'fix the errors, or scope entries without count to the files that need them.',
             ] as $expected
         ) {
             Assert::assertContains($expected, $messages);

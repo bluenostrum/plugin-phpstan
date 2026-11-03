@@ -32,7 +32,8 @@ final class EnumBackedTypeRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/Enum/UnitEnum.php'], [
             [
-                'Enum Bluenostrum\PhpStan\Tests\Rule\Fixture\Enum\UnitEnum must be backed by a scalar type (string or int) to ensure serialization compatibility.',
+                'Enum Bluenostrum\PhpStan\Tests\Rule\Fixture\Enum\UnitEnum must be backed by a scalar type (string or '
+                    . 'int) to ensure serialization compatibility.',
                 7,
             ],
         ]);

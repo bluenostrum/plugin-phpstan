@@ -44,7 +44,8 @@ final class NoAbstractPrefixRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/Naming/AbstractPrefixedClass.php'], [
             [
-                "Abstract class 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Naming\AbstractPrefixedClass' must not use the 'Abstract' prefix. The abstract keyword is sufficient.",
+                "Abstract class 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Naming\AbstractPrefixedClass' must not use the "
+                    . "'Abstract' prefix. The abstract keyword is sufficient.",
                 7,
             ],
         ]);

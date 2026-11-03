@@ -32,18 +32,20 @@ final class NoTestImportRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/TestImport/GlobalImportingTests.php'], [
             [
-                'Production code must not import test code (imports Acme\Tests\Billing\Mock\InMemoryInvoiceRepository).',
+                'Production code must not import test code (imports '
+                    . 'Acme\Tests\Billing\Mock\InMemoryInvoiceRepository).',
                 5,
             ],
         ]);
     }
 
-    #[TestDox('Production code importing a class, namespace or function with a Tests segment is reported, a segment merely starting with Tests is not')]
+    #[TestDox('Importing a class, namespace or function with a Tests segment is reported, a mere Tests prefix is not')]
     public function testReportsTestImportsInProductionCode(): void
     {
         $this->analyse([__DIR__ . '/Fixture/TestImport/ProductionImportingTests.php'], [
             [
-                'Production code must not import test code (imports Acme\Tests\Billing\Mock\InMemoryInvoiceRepository).',
+                'Production code must not import test code (imports '
+                    . 'Acme\Tests\Billing\Mock\InMemoryInvoiceRepository).',
                 8,
             ],
             [

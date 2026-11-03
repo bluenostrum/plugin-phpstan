@@ -44,11 +44,13 @@ final class PrivatePropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/MixedVisibilityClass.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityClass' property '\$publicProp' is public but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityClass' property "
+                    . "'\$publicProp' is public but must be private.",
                 7,
             ],
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityClass' property '\$protectedProp' is protected but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityClass' property "
+                    . "'\$protectedProp' is protected but must be private.",
                 7,
             ],
         ]);
@@ -59,11 +61,13 @@ final class PrivatePropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/PublicPropertyClass.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\PublicPropertyClass' property "
+                    . "'\$publicProp' is public but must be private.",
                 7,
             ],
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\PublicPropertyClass' property '\$protectedProp' is protected but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\PublicPropertyClass' property "
+                    . "'\$protectedProp' is protected but must be private.",
                 7,
             ],
         ]);
@@ -74,7 +78,8 @@ final class PrivatePropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/InheritedAndOwnPublicPropertyChild.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\InheritedAndOwnPublicPropertyChild' property '\$ownProp' is public but must be private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\InheritedAndOwnPublicPropertyChild' "
+                    . "property '\$ownProp' is public but must be private.",
                 7,
             ],
         ]);

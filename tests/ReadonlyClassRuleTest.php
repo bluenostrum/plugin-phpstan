@@ -32,7 +32,8 @@ final class ReadonlyClassRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/NonFinalNonReadonlyClass.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\NonFinalNonReadonlyClass' must be readonly.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\NonFinalNonReadonlyClass'"
+                    . ' must be readonly.',
                 7,
             ],
         ]);

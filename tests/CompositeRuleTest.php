@@ -31,11 +31,13 @@ final class CompositeRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/NonFinalNonReadonlyClass.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\NonFinalNonReadonlyClass' must be final.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\NonFinalNonReadonlyClass'"
+                    . ' must be final.',
                 7,
             ],
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\NonFinalNonReadonlyClass' must be readonly.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\NonFinalNonReadonlyClass'"
+                    . ' must be readonly.',
                 7,
             ],
         ]);

@@ -47,15 +47,18 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/DateTime/DateTimeUsage.php'], [
             [
-                "Property '" . DateTimeUsage::class . '::$createdAt\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                "Property '" . DateTimeUsage::class . '::$createdAt\' uses \'DateTime\''
+                    . ' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
             ],
             [
-                "Method '" . DateTimeUsage::class . '::setDate()\' parameter \'$date\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                "Method '" . DateTimeUsage::class . '::setDate()\' parameter \'$date\' uses \'DateTime\''
+                    . ' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
             ],
             [
-                "Method '" . DateTimeUsage::class . "::getDate()' return type uses 'DateTime' but only DateTimeImmutable (or classes extending it) are allowed.",
+                "Method '" . DateTimeUsage::class . "::getDate()' return type uses 'DateTime'"
+                    . ' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
             ],
         ]);
@@ -66,15 +69,18 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/DateTime/DateTimeInterfaceUsage.php'], [
             [
-                "Property '" . DateTimeInterfaceUsage::class . '::$createdAt\' uses \'DateTimeInterface\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                "Property '" . DateTimeInterfaceUsage::class . '::$createdAt\' uses \'DateTimeInterface\''
+                    . ' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
             ],
             [
-                "Method '" . DateTimeInterfaceUsage::class . '::setDate()\' parameter \'$date\' uses \'DateTimeInterface\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                "Method '" . DateTimeInterfaceUsage::class . '::setDate()\' parameter \'$date\''
+                    . " uses 'DateTimeInterface' but only DateTimeImmutable (or classes extending it) are allowed.",
                 7,
             ],
             [
-                "Method '" . DateTimeInterfaceUsage::class . "::getDate()' return type uses 'DateTimeInterface' but only DateTimeImmutable (or classes extending it) are allowed.",
+                "Method '" . DateTimeInterfaceUsage::class . "::getDate()' return type uses 'DateTimeInterface'"
+                    . ' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
             ],
         ]);
@@ -85,19 +91,23 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/DateTime/MixedDateTimeUsage.php'], [
             [
-                "Property '" . MixedDateTimeUsage::class . '::$nullable\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                "Property '" . MixedDateTimeUsage::class . '::$nullable\' uses \'DateTime\''
+                    . ' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
             ],
             [
-                "Property '" . MixedDateTimeUsage::class . '::$other\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                "Property '" . MixedDateTimeUsage::class . '::$other\' uses \'DateTime\''
+                    . ' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
             ],
             [
-                "Method '" . MixedDateTimeUsage::class . '::convert()\' parameter \'$date\' uses \'DateTime\' but only DateTimeImmutable (or classes extending it) are allowed.',
+                "Method '" . MixedDateTimeUsage::class . '::convert()\' parameter \'$date\' uses \'DateTime\''
+                    . ' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
             ],
             [
-                "Method '" . MixedDateTimeUsage::class . "::convert()' return type uses 'DateTime' but only DateTimeImmutable (or classes extending it) are allowed.",
+                "Method '" . MixedDateTimeUsage::class . "::convert()' return type uses 'DateTime'"
+                    . ' but only DateTimeImmutable (or classes extending it) are allowed.',
                 7,
             ],
         ]);

@@ -32,7 +32,8 @@ final class NoInterfaceSuffixRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/Naming/InterfaceSuffixedInterface.php'], [
             [
-                "Interface 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Naming\ProcessorInterface' must not use the 'Interface' suffix.",
+                "Interface 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Naming\ProcessorInterface'"
+                    . " must not use the 'Interface' suffix.",
                 7,
             ],
         ]);

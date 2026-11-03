@@ -93,22 +93,150 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         $this->analyse(
             [__DIR__ . '/Fixture/Sensitive/SensitiveParameterForwardingFixture.php'],
             [
-                [$this->message('password', self::FIXTURE . '::forwardsUnmarked()', 'secret', self::VAULT . '::store()'), 16],
-                [$this->message('password', self::FIXTURE . '::forwardsByName()', 'secret', self::VAULT . '::store()'), 21],
-                [$this->message('first', self::FIXTURE . '::forwardsIntoVariadic()', 'secrets', self::VAULT . '::seal()'), 26],
-                [$this->message('second', self::FIXTURE . '::forwardsIntoVariadic()', 'secrets', self::VAULT . '::seal()'), 26],
-                [$this->message('password', self::FIXTURE . '::forwardsIntoConstructor()', 'secret', self::VAULT . '::__construct()'), 31],
-                [$this->message('password', self::FIXTURE . '::forwardsIntoBuiltIn()', 'password', 'password_hash()'), 36],
-                [$this->message('password', self::FIXTURE . '::forwardsFromArrowFunction()', 'secret', self::VAULT . '::store()'), 41],
-                [$this->message('key', self::FIXTURE . '::forwardsIntoBuiltInByName()', 'key', 'hash_hmac()'), 75],
-                [$this->message('password', self::FIXTURE . '::forwardsIntoBuiltInConstructor()', 'password', 'PDO::__construct()'), 80],
-                [$this->message('password', self::FIXTURE . '::forwardsIntoInheritedBuiltInMethod()', 'password', 'PDO::connect()'), 85],
-                [$this->message('password', self::FIXTURE . '::forwardsIntoUserSubclassOfBuiltIn()', 'password', 'PDO::__construct()'), 90],
-                [$this->message('password', self::FIXTURE . '::forwardsIntoBuiltInOfAnUnloadedExtension()', 'password', 'ldap_bind()'), 105],
-                [$this->message('secrets', self::FIXTURE . '::spreadsUnmarkedIntoSensitive()', 'secret', self::VAULT . '::store()'), 111],
-                [$this->message('secrets', self::FIXTURE . '::spreadsUnmarkedIntoSeveralSensitive()', 'old', self::VAULT . '::rotate()'), 117],
-                [$this->message('key', self::FIXTURE . '::forwardsUnmarkedAfterMarkedIntoBuiltIn()', 'key', 'hash_hmac()'), 134],
-                [$this->message('token', 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\forwardsFromFunction()', 'secret', self::VAULT . '::store()'), 140],
+                [
+                    $this->message(
+                        'password',
+                        self::FIXTURE . '::forwardsUnmarked()',
+                        'secret',
+                        self::VAULT . '::store()',
+                    ),
+                    16,
+                ],
+                [
+                    $this->message(
+                        'password',
+                        self::FIXTURE . '::forwardsByName()',
+                        'secret',
+                        self::VAULT . '::store()',
+                    ),
+                    21,
+                ],
+                [
+                    $this->message(
+                        'first',
+                        self::FIXTURE . '::forwardsIntoVariadic()',
+                        'secrets',
+                        self::VAULT . '::seal()',
+                    ),
+                    26,
+                ],
+                [
+                    $this->message(
+                        'second',
+                        self::FIXTURE . '::forwardsIntoVariadic()',
+                        'secrets',
+                        self::VAULT . '::seal()',
+                    ),
+                    26,
+                ],
+                [
+                    $this->message(
+                        'password',
+                        self::FIXTURE . '::forwardsIntoConstructor()',
+                        'secret',
+                        self::VAULT . '::__construct()',
+                    ),
+                    31,
+                ],
+                [
+                    $this->message(
+                        'password',
+                        self::FIXTURE . '::forwardsIntoBuiltIn()',
+                        'password',
+                        'password_hash()',
+                    ),
+                    36,
+                ],
+                [
+                    $this->message(
+                        'password',
+                        self::FIXTURE . '::forwardsFromArrowFunction()',
+                        'secret',
+                        self::VAULT . '::store()',
+                    ),
+                    41,
+                ],
+                [
+                    $this->message(
+                        'key',
+                        self::FIXTURE . '::forwardsIntoBuiltInByName()',
+                        'key',
+                        'hash_hmac()',
+                    ),
+                    75,
+                ],
+                [
+                    $this->message(
+                        'password',
+                        self::FIXTURE . '::forwardsIntoBuiltInConstructor()',
+                        'password',
+                        'PDO::__construct()',
+                    ),
+                    80,
+                ],
+                [
+                    $this->message(
+                        'password',
+                        self::FIXTURE . '::forwardsIntoInheritedBuiltInMethod()',
+                        'password',
+                        'PDO::connect()',
+                    ),
+                    85,
+                ],
+                [
+                    $this->message(
+                        'password',
+                        self::FIXTURE . '::forwardsIntoUserSubclassOfBuiltIn()',
+                        'password',
+                        'PDO::__construct()',
+                    ),
+                    90,
+                ],
+                [
+                    $this->message(
+                        'password',
+                        self::FIXTURE . '::forwardsIntoBuiltInOfAnUnloadedExtension()',
+                        'password',
+                        'ldap_bind()',
+                    ),
+                    105,
+                ],
+                [
+                    $this->message(
+                        'secrets',
+                        self::FIXTURE . '::spreadsUnmarkedIntoSensitive()',
+                        'secret',
+                        self::VAULT . '::store()',
+                    ),
+                    111,
+                ],
+                [
+                    $this->message(
+                        'secrets',
+                        self::FIXTURE . '::spreadsUnmarkedIntoSeveralSensitive()',
+                        'old',
+                        self::VAULT . '::rotate()',
+                    ),
+                    117,
+                ],
+                [
+                    $this->message(
+                        'key',
+                        self::FIXTURE . '::forwardsUnmarkedAfterMarkedIntoBuiltIn()',
+                        'key',
+                        'hash_hmac()',
+                    ),
+                    134,
+                ],
+                [
+                    $this->message(
+                        'token',
+                        'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\forwardsFromFunction()',
+                        'secret',
+                        self::VAULT . '::store()',
+                    ),
+                    140,
+                ],
             ],
         );
     }
@@ -127,13 +255,69 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         $this->analyse(
             [__DIR__ . '/Fixture/Sensitive/SensitiveParameterPassedDownFixture.php'],
             [
-                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedStaticVariadic()', 'values', self::METADATA . '::describe()'), 17],
-                [$this->passedDownMessage('parameters', self::PASSED_DOWN_FIXTURE . '::passesByNameIntoUnmarked()', 'parameters', self::METADATA . '::getHydrationSource()'), 24],
-                [$this->passedDownMessage('parameters', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedConstructor()', 'defaults', self::METADATA . '::__construct()'), 29],
-                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\record()'), 34],
-                [$this->passedDownMessage('password', self::PASSED_DOWN_FIXTURE . '::passesFromArrowFunction()', 'value', 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\record()'), 39],
-                [$this->passedDownMessage('secrets', self::PASSED_DOWN_FIXTURE . '::spreadsIntoPartlyMarked()', 'label', self::VAULT . '::store()'), 45],
-                [$this->passedDownMessage('secrets', self::PASSED_DOWN_FIXTURE . '::spreadsIntoMarkedThenUnmarked()', 'note', self::VAULT . '::annotate()'), 57],
+                [
+                    $this->passedDownMessage(
+                        'password',
+                        self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedStaticVariadic()',
+                        'values',
+                        self::METADATA . '::describe()',
+                    ),
+                    17,
+                ],
+                [
+                    $this->passedDownMessage(
+                        'parameters',
+                        self::PASSED_DOWN_FIXTURE . '::passesByNameIntoUnmarked()',
+                        'parameters',
+                        self::METADATA . '::getHydrationSource()',
+                    ),
+                    24,
+                ],
+                [
+                    $this->passedDownMessage(
+                        'parameters',
+                        self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedConstructor()',
+                        'defaults',
+                        self::METADATA . '::__construct()',
+                    ),
+                    29,
+                ],
+                [
+                    $this->passedDownMessage(
+                        'password',
+                        self::PASSED_DOWN_FIXTURE . '::passesIntoUnmarkedFunction()',
+                        'value',
+                        'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\record()',
+                    ),
+                    34,
+                ],
+                [
+                    $this->passedDownMessage(
+                        'password',
+                        self::PASSED_DOWN_FIXTURE . '::passesFromArrowFunction()',
+                        'value',
+                        'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\record()',
+                    ),
+                    39,
+                ],
+                [
+                    $this->passedDownMessage(
+                        'secrets',
+                        self::PASSED_DOWN_FIXTURE . '::spreadsIntoPartlyMarked()',
+                        'label',
+                        self::VAULT . '::store()',
+                    ),
+                    45,
+                ],
+                [
+                    $this->passedDownMessage(
+                        'secrets',
+                        self::PASSED_DOWN_FIXTURE . '::spreadsIntoMarkedThenUnmarked()',
+                        'note',
+                        self::VAULT . '::annotate()',
+                    ),
+                    57,
+                ],
             ],
         );
     }
@@ -147,7 +331,15 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         $this->analyse(
             [__DIR__ . '/Fixture/Sensitive/MessageDispatcher.php'],
             [
-                [$this->passedDownMessage('parameters', MessageDispatcher::class . '::dispatch()', 'parameters', self::METADATA . '::getHydrationSource()'), 22],
+                [
+                    $this->passedDownMessage(
+                        'parameters',
+                        MessageDispatcher::class . '::dispatch()',
+                        'parameters',
+                        self::METADATA . '::getHydrationSource()',
+                    ),
+                    22,
+                ],
             ],
         );
     }

@@ -32,11 +32,15 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/MixedStaticPropertyClass.php'], [
             [
-                "Static property '\$first' in class 'Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock\MixedStaticPropertyClass' is not allowed. Avoid mutable shared state.",
+                "Static property '\$first' in class "
+                    . "'Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock\MixedStaticPropertyClass' is not allowed. "
+                    . 'Avoid mutable shared state.',
                 7,
             ],
             [
-                "Static property '\$second' in class 'Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock\MixedStaticPropertyClass' is not allowed. Avoid mutable shared state.",
+                "Static property '\$second' in class "
+                    . "'Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock\MixedStaticPropertyClass' is not allowed. "
+                    . 'Avoid mutable shared state.',
                 7,
             ],
         ]);
@@ -47,7 +51,9 @@ final class NoStaticPropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/StaticPropertyClass.php'], [
             [
-                "Static property '\$counter' in class 'Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock\StaticPropertyClass' is not allowed. Avoid mutable shared state.",
+                "Static property '\$counter' in class "
+                    . "'Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock\StaticPropertyClass' is not allowed. "
+                    . 'Avoid mutable shared state.',
                 7,
             ],
         ]);

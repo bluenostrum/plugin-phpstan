@@ -44,11 +44,13 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/MixedVisibilityForProtectedRule.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityForProtectedRule' property '\$publicPropOne' is public but must be protected or private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityForProtectedRule' "
+                    . "property '\$publicPropOne' is public but must be protected or private.",
                 7,
             ],
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityForProtectedRule' property '\$publicPropTwo' is public but must be protected or private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\MixedVisibilityForProtectedRule' "
+                    . "property '\$publicPropTwo' is public but must be protected or private.",
                 7,
             ],
         ]);
@@ -59,7 +61,8 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/PublicPropertyClass.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\PublicPropertyClass' property '\$publicProp' is public but must be protected or private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\PublicPropertyClass' property "
+                    . "'\$publicProp' is public but must be protected or private.",
                 7,
             ],
         ]);
@@ -70,7 +73,8 @@ final class ProtectedPropertyRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/Fixture/BuildingBlock/InheritedAndOwnPublicPropertyChild.php'], [
             [
-                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\InheritedAndOwnPublicPropertyChild' property '\$ownProp' is public but must be protected or private.",
+                "Class 'Bluenostrum\\PhpStan\\Tests\\Rule\\Fixture\\BuildingBlock\\InheritedAndOwnPublicPropertyChild' "
+                    . "property '\$ownProp' is public but must be protected or private.",
                 7,
             ],
         ]);
