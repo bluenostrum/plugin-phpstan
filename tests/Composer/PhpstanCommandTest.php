@@ -77,7 +77,7 @@ final class PhpstanCommandTest extends TestCase
         return $project;
     }
 
-    #[TestDox('passes a project whose settings ignore the error for the file, and leaves phpstan.neon in place')]
+    #[TestDox('passes a project whose settings ignore the error for the file, and leaves var/phpstan.neon in place')]
     public function testPassesWhenTheSettingsIgnoreTheError(): void
     {
         $project = $this->project([
@@ -90,7 +90,7 @@ final class PhpstanCommandTest extends TestCase
 
         Assert::assertSame(0, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
 
-        Assert::assertFileExists($project->root . '/phpstan.neon');
+        Assert::assertFileExists($project->root . '/var/phpstan.neon');
     }
 
     #[TestDox('fails without running PHPStan when the settings would weaken the configuration')]
@@ -109,7 +109,7 @@ final class PhpstanCommandTest extends TestCase
             $process->getErrorOutput(),
         );
 
-        Assert::assertFileDoesNotExist($project->root . '/phpstan.neon');
+        Assert::assertFileDoesNotExist($project->root . '/var/phpstan.neon');
     }
 
     #[TestDox('reports the errors the shared rules find')]

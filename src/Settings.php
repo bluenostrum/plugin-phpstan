@@ -55,13 +55,13 @@ final class Settings
     private array $analysed = self::ANALYSED;
 
     /**
-     * @param list<string>                             $paths        analysed besides src and tests
-     * @param list<string>                             $excludePaths
-     * @param list<array<string, string|list<string>>> $ignoreErrors each an identifier or message with its paths
-     * @param list<string>                             $stubFiles
-     * @param list<string>                             $includes
-     * @param list<string>                             $rules
-     * @param list<array<string, mixed>>               $services     each a class with its arguments
+     * @param list<string>                                                            $paths
+     * @param list<string>                                                            $excludePaths
+     * @param list<array{identifier?: string, message?: string, paths: list<string>}> $ignoreErrors
+     * @param list<string>                                                            $stubFiles
+     * @param list<string>                                                            $includes
+     * @param list<string>                                                            $rules
+     * @param list<array<string, mixed>>                                              $services
      */
     public function __construct(
         public readonly array $paths,
@@ -167,7 +167,7 @@ final class Settings
     /**
      * The ignores, each an identifier or a message scoped to paths, as ignoreErrors takes them.
      *
-     * @return list<array<string, string|list<string>>>
+     * @return list<array{identifier?: string, message?: string, paths: list<string>}>
      */
     private function ignores(mixed $value): array
     {
@@ -622,7 +622,7 @@ final class Settings
      *
      * @param array<mixed> $entry
      *
-     * @return array<string, string>|null
+     * @return array{identifier: string}|array{message: string}|null
      */
     private function subject(string $at, array $entry): array|null
     {

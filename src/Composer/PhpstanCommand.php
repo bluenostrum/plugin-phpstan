@@ -24,14 +24,14 @@ use function sprintf;
 use const PHP_BINARY;
 
 /**
- * composer phpstan: writes the project's phpstan.neon from the shared extension.neon and
- * extra.bluenostrum.phpstan, then runs PHPStan on it. The command line is the package's: the
- * project adds nothing to it, so nothing narrows the run; what a project adds goes in its
- * composer.json, where Settings refuses anything that would weaken the analysis.
+ * composer phpstan: writes the project's var/phpstan.neon from the shared extension.neon and
+ * extra.bluenostrum.phpstan, then runs PHPStan on it; the root holds no tool file. The command line
+ * is the package's: the project adds nothing to it, so nothing narrows the run; what a project adds
+ * goes in its composer.json, where Settings refuses anything that would weaken the analysis.
  */
 #[AsCommand(
     name: 'phpstan',
-    description: 'Writes phpstan.neon from the shared configuration and composer.json, and runs PHPStan on it',
+    description: 'Writes var/phpstan.neon from the shared configuration and composer.json, and runs PHPStan on it',
 )]
 final class PhpstanCommand extends BaseCommand
 {

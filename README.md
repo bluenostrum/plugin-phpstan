@@ -12,7 +12,8 @@ composer require --dev bluenostrum/plugin-phpstan
 ```
 
 The package is a Composer plugin; allow it in `config.allow-plugins`, and delete the repository's
-`phpstan.neon` and its `phpstan` script, which the command replaces:
+`phpstan.neon` and its `phpstan` script, which the command replaces. Nothing else changes: the
+command writes its file under `var/`, which every bluenostrum repository ignores already.
 
 ```json
 "config": {
@@ -28,13 +29,12 @@ The package is a Composer plugin; allow it in `config.allow-plugins`, and delete
 composer phpstan
 ```
 
-The command writes `phpstan.neon` at the project root from the package's `extension.neon` and the
-project's settings in `composer.json`, then runs PHPStan on it from the root, with
-`XDEBUG_MODE=off` and a 2G memory limit. Nothing on the command line is the project's, so nothing
-narrows the run. Composer writes the file again after every `composer install` and
-`composer update`, so an editor's PHPStan integration finds the configuration the command runs
-with; settings it would refuse are reported as a warning there and leave the install alone. The
-file is generated: do not edit it, and keep it out of git.
+The command writes `var/phpstan.neon` from the package's `extension.neon` and the project's
+settings in `composer.json`, then runs PHPStan on it from the root, with `XDEBUG_MODE=off` and a
+2G memory limit. Nothing on the command line is the project's, so nothing narrows the run. The
+root holds no tool file: the generated file lives under `var/`, with its paths written relative to
+itself, and is rewritten on every run, so do not edit it; point an editor's PHPStan integration at
+`var/phpstan.neon`, after one run of the command.
 
 `extension.neon` sets `level: max`, analyses `src/` and `tests/` and keeps its cache in
 `var/phpstan/`, all against the working directory; turns on the strictness options level max
@@ -101,9 +101,8 @@ configuration, and writes nothing:
 Nothing a setting can say switches a shared rule or check off: the level, the strictness options,
 the shared rules and the upstream extensions are not settings.
 
-`extra.bluenostrum.plugin` in this package's `composer.json` declares the command, the settings
-key and the generated file to `bluenostrum/plugin-captainhook`, whose `verify` runs
-`composer phpstan`.
+`extra.bluenostrum.plugin` in this package's `composer.json` declares the command and the
+settings key to `bluenostrum/plugin-captainhook`, whose `verify` runs `composer phpstan`.
 
 ## Rules included automatically
 
@@ -264,4 +263,4 @@ These are parameterized rules not auto-registered — they are used to compose h
 }
 ```
 
-`composer phpstan` writes it to `phpstan.neon` as a service tagged `phpstan.rules.rule`.
+`composer phpstan` writes it to `var/phpstan.neon` as a service tagged `phpstan.rules.rule`.
