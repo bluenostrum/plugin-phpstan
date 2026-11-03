@@ -68,6 +68,26 @@ final class PluginTest extends TestCase
         Assert::assertSame('phpstan', new PhpstanCommand()->getName());
     }
 
+    #[TestDox('An install reports a composer.json it cannot read as a warning and goes on')]
+    public function testReportsAnUnreadableComposerJsonAsAWarning(): void
+    {
+        $project = new TemporaryProject();
+
+        $project->write('composer.json', '{');
+
+        $io = new BufferIO();
+
+        $this->generate($project, $io);
+
+        Assert::assertFileDoesNotExist($project->root . '/phpstan.neon');
+
+        Assert::assertSame(
+            '<warning>phpstan.neon was not written: ' . $project->root
+            . "/composer.json is not valid JSON.</warning>\n",
+            $io->getOutput(),
+        );
+    }
+
     #[TestDox('An install reports settings it cannot write phpstan.neon from as a warning and goes on')]
     public function testReportsWeakenedSettingsAsAWarning(): void
     {

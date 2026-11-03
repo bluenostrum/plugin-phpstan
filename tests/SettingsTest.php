@@ -38,8 +38,9 @@ final class SettingsTest extends TestCase
     ];
 
     /**
-     * A project with src/, tests/, bin/ and resources/migrations/, a docs/ directory, a stub file,
-     * the framework's extension and its own, whose composer.json holds the settings.
+     * A project with src/, tests/, bin/ and resources/migrations/, a docs/ directory and the srcs/
+     * and tes/ siblings of the analysed paths, two stub files, the framework's extension and its
+     * own, whose composer.json holds the settings.
      */
     private function project(TemporaryProject $directory, mixed $settings): Project
     {
@@ -53,7 +54,10 @@ final class SettingsTest extends TestCase
             'bin/console',
             'resources/migrations/V1.php',
             'resources/stubs/symfony.php',
+            'resources/stubs/twig.php',
             'docs/example.php',
+            'srcs/D.php',
+            'tes/E.php',
             'extension.neon',
             'vendor/bluenostrum/framework/extension.neon',
             'vendor/acme/tool/extension.neon',
@@ -90,7 +94,7 @@ final class SettingsTest extends TestCase
 
         yield 'every setting' => [
             [
-                'paths' => ['bin', './resources/migrations/'],
+                'paths' => ['bin', './resources/migrations/', 'srcs'],
                 'excludePaths' => [
                     self::EXCLUSION,
                     ['paths' => ['src/Legacy/*', 'resources/migrations/V1.php'], 'reason' => 'R.'],
@@ -99,7 +103,7 @@ final class SettingsTest extends TestCase
                     self::IGNORE,
                     ['message' => '#^Call to#', 'paths' => ['src/A.php', 'tests'], 'reason' => 'R.'],
                 ],
-                'stubFiles' => ['resources/stubs/symfony.php'],
+                'stubFiles' => ['resources/stubs/symfony.php', 'resources/stubs/twig.php'],
                 'includes' => ['vendor/bluenostrum/framework/extension.neon', 'extension.neon'],
                 'rules' => ['App\\Rule\\A', 'App\\Rule\\B'],
                 'services' => [
@@ -108,13 +112,13 @@ final class SettingsTest extends TestCase
                 ],
             ],
             [
-                'paths' => ['bin', 'resources/migrations'],
+                'paths' => ['bin', 'resources/migrations', 'srcs'],
                 'excludePaths' => ['tests/Fixture', 'src/Legacy/*', 'resources/migrations/V1.php'],
                 'ignoreErrors' => [
                     ['identifier' => 'missingType.checkedException', 'paths' => ['tests/*']],
                     ['message' => '#^Call to#', 'paths' => ['src/A.php', 'tests']],
                 ],
-                'stubFiles' => ['resources/stubs/symfony.php'],
+                'stubFiles' => ['resources/stubs/symfony.php', 'resources/stubs/twig.php'],
                 'includes' => ['vendor/bluenostrum/framework/extension.neon', 'extension.neon'],
                 'rules' => ['App\\Rule\\A', 'App\\Rule\\B'],
                 'services' => [
@@ -137,6 +141,11 @@ final class SettingsTest extends TestCase
             [self::AT . '.level is no setting: the settings are ' . self::KEYS . '.'],
         ];
 
+        yield 'an unknown setting after a known one' => [
+            ['rules' => ['App\\Rule\\A'], 'level' => 5],
+            [self::AT . '.level is no setting: the settings are ' . self::KEYS . '.'],
+        ];
+
         $items = ['paths' => 'path', 'stubFiles' => 'file', 'includes' => 'extension', 'rules' => 'rule'];
 
         foreach ($items as $key => $item) {
@@ -144,7 +153,14 @@ final class SettingsTest extends TestCase
                 [$key => 'src'],
                 [self::AT . '.' . $key . ' must list at least one ' . $item . '.'],
             ];
+
+            yield $key . ' that are empty' => [
+                [$key => []],
+                [self::AT . '.' . $key . ' must list at least one ' . $item . '.'],
+            ];
         }
+
+        yield 'rules with a blank name' => [['rules' => [' ']], [self::AT . '.rules must hold class names only.']];
 
         yield 'rules with a number' => [['rules' => [1]], [self::AT . '.rules must hold class names only.']];
 
@@ -171,6 +187,29 @@ final class SettingsTest extends TestCase
                 self::AT . '.paths holds "lib", which does not exist.',
                 self::AT . '.stubFiles holds "resources/stubs/doctrine.php", which does not exist.',
                 self::AT . '.includes holds "vendor/bluenostrum/other/extension.neon", which does not exist.',
+            ],
+        ];
+
+        yield 'a path, stub file and extension each refused after another' => [
+            [
+                'paths' => ['/tmp/src', 'lib', 'src'],
+                'stubFiles' => ['/tmp/src', 'resources/stubs/doctrine.php', '/tmp/lib'],
+                'includes' => [
+                    '/tmp/src',
+                    'vendor/bluenostrum/other/extension.neon',
+                    'vendor/acme/tool/extension.neon',
+                ],
+            ],
+            [
+                self::AT . '.paths holds "/tmp/src' . self::OUTSIDE,
+                self::AT . '.paths holds "lib", which does not exist.',
+                self::AT . '.paths holds "src", which PHPStan analyses already: remove it.',
+                self::AT . '.stubFiles holds "/tmp/src' . self::OUTSIDE,
+                self::AT . '.stubFiles holds "resources/stubs/doctrine.php", which does not exist.',
+                self::AT . '.stubFiles holds "/tmp/lib' . self::OUTSIDE,
+                self::AT . '.includes holds "/tmp/src' . self::OUTSIDE,
+                self::AT . '.includes holds "vendor/bluenostrum/other/extension.neon", which does not exist.',
+                self::AT . '.includes holds "vendor/acme/tool/extension.neon' . self::NO_EXTENSION,
             ],
         ];
 
@@ -233,10 +272,17 @@ final class SettingsTest extends TestCase
             ],
         ];
 
-        yield 'exclusions outside the analysed paths, missing, and matching the whole project' => [
-            ['excludePaths' => [['paths' => ['docs/example.php', 'src/Missing', '*Probe.php'], 'reason' => 'R.']]],
+        yield 'exclusions outside the project and the analysed paths, missing, and matching the whole project' => [
             [
+                'excludePaths' => [
+                    ['paths' => ['/tmp/src', 'docs/example.php', 'tes', 'src/Missing', '*Probe.php'], 'reason' => 'R.'],
+                ],
+            ],
+            [
+                self::AT . '.excludePaths[0].paths holds "/tmp/src' . self::OUTSIDE,
                 self::AT . '.excludePaths[0].paths holds "docs/example.php", which lies in no path PHPStan analyses'
+                . ' (src, tests): name one inside them.',
+                self::AT . '.excludePaths[0].paths holds "tes", which lies in no path PHPStan analyses'
                 . ' (src, tests): name one inside them.',
                 self::AT . '.excludePaths[0].paths holds "src/Missing", which does not exist.',
                 self::AT . '.excludePaths[0].paths holds "*Probe.php", which matches the whole project: start the'
@@ -244,18 +290,35 @@ final class SettingsTest extends TestCase
             ],
         ];
 
-        yield 'an ignore without an identifier or a message, or with both' => [
+        yield 'an ignore without an identifier or a message, or with both, and one without paths' => [
             [
                 'ignoreErrors' => [
                     ['paths' => ['src/A.php'], 'reason' => 'R.'],
                     ['identifier' => 'a', 'message' => '#b#', 'paths' => ['src/A.php'], 'reason' => 'R.'],
                     ['identifier' => '', 'paths' => ['src/A.php'], 'reason' => 'R.'],
+                    ['identifier' => ' ', 'paths' => ['src/A.php'], 'reason' => 'R.'],
+                    ['identifier' => 'a', 'reason' => 'R.'],
                 ],
             ],
             [
                 self::AT . '.ignoreErrors[0] must name an identifier or a message, one of the two.',
                 self::AT . '.ignoreErrors[1] must name an identifier or a message, one of the two.',
                 self::AT . '.ignoreErrors[2] must name an identifier or a message, one of the two.',
+                self::AT . '.ignoreErrors[3] must name an identifier or a message, one of the two.',
+                self::AT . '.ignoreErrors[4].paths must list at least one path.',
+            ],
+        ];
+
+        yield 'an exclusion and an ignore with a blank reason' => [
+            [
+                'excludePaths' => [['paths' => ['tests/Fixture'], 'reason' => ' ']],
+                'ignoreErrors' => [['identifier' => 'a', 'paths' => ['src/A.php'], 'reason' => "\n"]],
+            ],
+            [
+                self::AT . '.excludePaths[0].reason must say why PHPStan cannot analyse the code there: no exclusion'
+                . ' goes without one.',
+                self::AT . '.ignoreErrors[0].reason must say why the error cannot be fixed there: no ignore goes'
+                . ' without one.',
             ],
         ];
 
@@ -276,11 +339,12 @@ final class SettingsTest extends TestCase
             ],
         ];
 
-        yield 'a service that is no object, without a class, with list arguments and an unknown field' => [
+        yield 'a service that is no object, without a class or with a blank one, with list arguments or a tag' => [
             [
                 'services' => [
                     'App\\Rule\\C',
                     ['arguments' => []],
+                    ['class' => ' '],
                     ['class' => 'App\\Rule\\C', 'arguments' => ['a']],
                     ['class' => 'App\\Rule\\C', 'tags' => ['phpstan.rules.rule']],
                 ],
@@ -288,8 +352,9 @@ final class SettingsTest extends TestCase
             [
                 self::AT . '.services[0] must be an object of class and arguments.',
                 self::AT . ".services[1].class must name the rule's class.",
-                self::AT . '.services[2].arguments must be an object of named arguments.',
-                self::AT . '.services[3].tags is no setting: an entry holds class and arguments.',
+                self::AT . ".services[2].class must name the rule's class.",
+                self::AT . '.services[3].arguments must be an object of named arguments.',
+                self::AT . '.services[4].tags is no setting: an entry holds class and arguments.',
             ],
         ];
     }

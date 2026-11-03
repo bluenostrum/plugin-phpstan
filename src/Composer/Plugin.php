@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Composer;
 
 use Bluenostrum\PhpStan\Configuration;
-use Bluenostrum\PhpStan\InvalidSettings;
 use Bluenostrum\PhpStan\Project;
 use Composer\Composer;
 use Composer\EventDispatcher\EventSubscriberInterface;
@@ -40,7 +39,8 @@ final class Plugin implements PluginInterface, Capable, EventSubscriberInterface
 
     /**
      * Writes phpstan.neon for the project Composer runs in; a composer.json the command would
-     * refuse is reported as a warning and leaves the install alone.
+     * refuse (InvalidSettings, or one it cannot read) is reported as a warning and leaves the
+     * install alone.
      */
     public function generate(Event $event): void
     {
@@ -48,11 +48,11 @@ final class Plugin implements PluginInterface, Capable, EventSubscriberInterface
 
         try {
             Configuration::write(Project::at($root === false ? '.' : $root));
-        } catch (InvalidSettings | RuntimeException $exception) {
+        } catch (RuntimeException $runtimeException) {
             $event->getIO()->writeError(sprintf(
                 '<warning>%s was not written: %s</warning>',
                 Configuration::FILE,
-                $exception->getMessage(),
+                $runtimeException->getMessage(),
             ));
         }
     }

@@ -137,31 +137,6 @@ final class Settings
     }
 
     /**
-     * The paths of one exclusion, after checking each names something strictly inside an analysed
-     * path that exists.
-     *
-     * @return list<string>
-     */
-    private function excludePaths(string $at, mixed $value): array
-    {
-        $paths = [];
-
-        foreach ($this->strings($at, 'paths', $value, 'path', required: true) as $path) {
-            $problem = $this->scopeProblem($at, $path, 'exclusion', null);
-
-            if ($problem !== null) {
-                $this->problems[] = $problem;
-
-                continue;
-            }
-
-            $paths[] = (string) Project::relative($path);
-        }
-
-        return $paths;
-    }
-
-    /**
      * The exclusions, each a reason and the paths it covers.
      *
      * @return list<string>
@@ -181,33 +156,9 @@ final class Settings
                 continue;
             }
 
-            $paths = [...$paths, ...$this->excludePaths($at, $entry['paths'] ?? null)];
+            $paths = [...$paths, ...$this->scoped($at, $entry['paths'] ?? null, 'exclusion', null)];
 
             $this->reason($at, $entry['reason'] ?? null, 'PHPStan cannot analyse the code there', 'exclusion');
-        }
-
-        return $paths;
-    }
-
-    /**
-     * The paths of one ignore: inside an analysed path, never covering all of src/.
-     *
-     * @return list<string>
-     */
-    private function ignoredPaths(string $at, mixed $value): array
-    {
-        $paths = [];
-
-        foreach ($this->strings($at, 'paths', $value, 'path', required: true) as $path) {
-            $problem = $this->scopeProblem($at, $path, 'ignore', 'src');
-
-            if ($problem !== null) {
-                $this->problems[] = $problem;
-
-                continue;
-            }
-
-            $paths[] = (string) Project::relative($path);
         }
 
         return $paths;
@@ -235,7 +186,7 @@ final class Settings
 
             $subject = $this->subject($at, $entry);
 
-            $paths = $this->ignoredPaths($at, $entry['paths'] ?? null);
+            $paths = $this->scoped($at, $entry['paths'] ?? null, 'ignore', 'src');
 
             $this->reason($at, $entry['reason'] ?? null, 'the error cannot be fixed there', 'ignore');
 
@@ -316,13 +267,13 @@ final class Settings
             return [];
         }
 
-        if (! is_array($value) || ! array_is_list($value)) {
-            $this->problems[] = sprintf('%s.%s must be a list.', self::AT, $key);
-
-            return [];
+        if (is_array($value) && array_is_list($value)) {
+            return $value;
         }
 
-        return $value;
+        $this->problems[] = sprintf('%s.%s must be a list.', self::AT, $key);
+
+        return [];
     }
 
     /** @param list<string> $fields */
@@ -460,18 +411,50 @@ final class Settings
     }
 
     /**
-     * Why $path is no path to scope $what to: outside the project, matching the whole project,
+     * The paths $what is scoped to, relative to the root: each strictly inside an analysed path
+     * that exists, never covering one whole (all of them, or $sacred alone).
+     *
+     * @return list<string>
+     */
+    private function scoped(string $at, mixed $value, string $what, string|null $sacred): array
+    {
+        $paths = [];
+
+        foreach ($this->strings($at, 'paths', $value, 'path', required: true) as $path) {
+            $relative = Project::relative($path);
+
+            if ($relative === null || $relative === '') {
+                $this->problems[] = $this->outside($at . '.paths', $path);
+
+                continue;
+            }
+
+            $problem = $this->scopeProblem($at, $path, $relative, $what, $sacred);
+
+            if ($problem !== null) {
+                $this->problems[] = $problem;
+
+                continue;
+            }
+
+            $paths[] = $relative;
+        }
+
+        return $paths;
+    }
+
+    /**
+     * Why $path, $relative to the root, is no path to scope $what to: matching the whole project,
      * missing, covering an analysed path whole (all of them, or $sacred alone), or inside none;
      * null when it is one.
      */
-    private function scopeProblem(string $at, string $path, string $what, string|null $sacred): string|null
-    {
-        $relative = Project::relative($path);
-
-        if ($relative === null || $relative === '') {
-            return $this->outside($at . '.paths', $path);
-        }
-
+    private function scopeProblem(
+        string $at,
+        string $path,
+        string $relative,
+        string $what,
+        string|null $sacred,
+    ): string|null {
         $prefix = $this->prefix($relative);
 
         if ($prefix === '') {
@@ -647,13 +630,17 @@ final class Settings
 
         $message = $this->text($entry['message'] ?? null);
 
-        if (($identifier === null) === ($message === null)) {
-            $this->problems[] = sprintf('%s must name an identifier or a message, one of the two.', $at);
-
-            return null;
+        if ($identifier !== null && $message === null) {
+            return ['identifier' => $identifier];
         }
 
-        return $identifier !== null ? ['identifier' => $identifier] : ['message' => (string) $message];
+        if ($message !== null && $identifier === null) {
+            return ['message' => $message];
+        }
+
+        $this->problems[] = sprintf('%s must name an identifier or a message, one of the two.', $at);
+
+        return null;
     }
 
     /** The value when it is a non-blank string, else null. */

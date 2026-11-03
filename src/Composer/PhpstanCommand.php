@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Composer;
 
 use Bluenostrum\PhpStan\Configuration;
-use Bluenostrum\PhpStan\InvalidSettings;
 use Bluenostrum\PhpStan\Project;
 use Composer\Command\BaseCommand;
 use Composer\Util\Platform;
@@ -49,8 +48,8 @@ final class PhpstanCommand extends BaseCommand
 
         try {
             Configuration::write(Project::at($root === false ? '.' : $root));
-        } catch (InvalidSettings | RuntimeException $exception) {
-            $this->getIO()->writeError($exception->getMessage());
+        } catch (RuntimeException $runtimeException) {
+            $this->getIO()->writeError($runtimeException->getMessage());
 
             return Command::INVALID;
         }

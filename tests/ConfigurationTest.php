@@ -26,14 +26,25 @@ final class ConfigurationTest extends TestCase
         return (string) realpath(__DIR__ . '/../extension.neon');
     }
 
-    /** A project with src/, tests/ and a stub file, whose composer.json holds the settings. */
+    /**
+     * A project with src/, tests/, a stub file and the framework's extension, whose composer.json
+     * holds the settings.
+     */
     private function project(mixed $settings): TemporaryProject
     {
         $project = new TemporaryProject();
 
         $project->settings($settings);
 
-        foreach (['src/A.php', 'src/Legacy/B.php', 'tests/ATest.php', 'resources/stubs/symfony.php'] as $file) {
+        $files = [
+            'src/A.php',
+            'src/Legacy/B.php',
+            'tests/ATest.php',
+            'resources/stubs/symfony.php',
+            'vendor/bluenostrum/framework/extension.neon',
+        ];
+
+        foreach ($files as $file) {
             $project->write($file);
         }
 
@@ -51,13 +62,14 @@ final class ConfigurationTest extends TestCase
                 ['message' => '#^Call to#', 'paths' => ['src/A.php'], 'reason' => 'R.'],
             ],
             'stubFiles' => ['resources/stubs/symfony.php'],
+            'includes' => ['vendor/bluenostrum/framework/extension.neon'],
             'rules' => ['App\\Rule\\A'],
             'services' => [['class' => 'App\\Rule\\B', 'arguments' => ['patterns' => ['#^App#']]]],
         ]);
 
         Assert::assertSame(
             self::HEADER
-            . "includes:\n    - " . $this->extension() . "\n\n"
+            . "includes:\n    - " . $this->extension() . "\n    - vendor/bluenostrum/framework/extension.neon\n\n"
             . "parameters:\n"
             . "    paths:\n        - resources/stubs\n\n"
             . "    excludePaths:\n        - src/Legacy/*\n\n"
