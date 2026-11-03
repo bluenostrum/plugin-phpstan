@@ -111,7 +111,8 @@ final class ConfigurationReferenceTest extends TestCase
     public function testTheReferenceRunsTheRulesExtensionNeonRegisters(): void
     {
         $registered = [];
-        $services   = $this->arrayAt(Neon::decodeFile(self::EXTENSION), 'services');
+
+        $services = $this->arrayAt(Neon::decodeFile(self::EXTENSION), 'services');
 
         foreach (array_keys($services) as $index) {
             $service = $this->arrayAt($services, $index);
@@ -120,14 +121,16 @@ final class ConfigurationReferenceTest extends TestCase
                 continue;
             }
 
-            $class              = $this->stringAt($service, 'class');
+            $class = $this->stringAt($service, 'class');
+
             $registered[$class] = ($registered[$class] ?? 0) + 1;
         }
 
         $rules = $this->arrayAt(Neon::decodeFile(self::EXTENSION), 'rules');
 
         foreach (array_keys($rules) as $index) {
-            $rule              = $this->stringAt($rules, $index);
+            $rule = $this->stringAt($rules, $index);
+
             $registered[$rule] = ($registered[$rule] ?? 0) + 1;
         }
 

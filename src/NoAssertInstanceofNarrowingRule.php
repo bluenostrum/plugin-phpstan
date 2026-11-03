@@ -39,7 +39,8 @@ final readonly class NoAssertInstanceofNarrowingRule implements Rule
             return false;
         }
 
-        $classReflection    = $this->reflectionProvider->getClass($childClass);
+        $classReflection = $this->reflectionProvider->getClass($childClass);
+
         $ancestorReflection = $this->reflectionProvider->getClass($ancestorClass);
 
         return $classReflection->isSubclassOfClass($ancestorReflection);
@@ -72,7 +73,8 @@ final readonly class NoAssertInstanceofNarrowingRule implements Rule
 
         $targetClassName = $scope->resolveName($firstArg->class);
 
-        $exprType         = $scope->getType($firstArg->expr);
+        $exprType = $scope->getType($firstArg->expr);
+
         $objectClassNames = $exprType->getObjectClassNames();
 
         foreach ($objectClassNames as $objectClassName) {

@@ -34,7 +34,8 @@ final readonly class NoPsalmSuppressionRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $nodeFinder = new NodeFinder();
-        $allNodes   = $nodeFinder->find($node->getNodes(), static fn (): bool => true);
+
+        $allNodes = $nodeFinder->find($node->getNodes(), static fn (): bool => true);
 
         $lines = [];
 

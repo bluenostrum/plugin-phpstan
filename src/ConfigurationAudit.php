@@ -225,11 +225,12 @@ final readonly class ConfigurationAudit
      */
     private function entryProblems(mixed $entry, string $root): array
     {
-        $entry    = $this->arrayOf($entry);
-        $paths    = [
+        $entry = $this->arrayOf($entry);
+        $paths = [
             ...$this->paths([$entry['path'] ?? null]),
             ...$this->paths($entry['paths'] ?? null),
         ];
+
         $problems = [];
 
         if ($paths === []) {
@@ -265,7 +266,8 @@ final readonly class ConfigurationAudit
     private function excludePaths(array $parameters): array
     {
         $excludePaths = $this->arrayOf($parameters['excludePaths'] ?? null);
-        $paths        = [];
+
+        $paths = [];
 
         foreach (array_keys($excludePaths) as $kind) {
             foreach ($this->paths($excludePaths[$kind]) as $path) {
@@ -299,7 +301,8 @@ final readonly class ConfigurationAudit
      */
     private function ignoreErrorsMessages(array $parameters, string $root): array
     {
-        $labels       = [];
+        $labels = [];
+
         $ignoreErrors = $this->arrayOf($parameters['ignoreErrors'] ?? null);
 
         foreach (array_keys($ignoreErrors) as $index) {
@@ -408,7 +411,8 @@ final readonly class ConfigurationAudit
             }
 
             [$count, $names] = $this->counted(array_unique($added));
-            $messages[]      = sprintf(self::LIST_ADDITION, $name, $count, $names);
+
+            $messages[] = sprintf(self::LIST_ADDITION, $name, $count, $names);
         }
 
         return $messages;
@@ -422,7 +426,8 @@ final readonly class ConfigurationAudit
     private function parameterMessages(array $parameters): array
     {
         $messages = [];
-        $locked   = $this->parameters;
+
+        $locked = $this->parameters;
         ksort($locked);
 
         foreach ($locked as $name => $expected) {
@@ -451,7 +456,8 @@ final readonly class ConfigurationAudit
     private function pathMessages(array $parameters, string $root): array
     {
         $messages = [];
-        $paths    = $this->paths($parameters['paths'] ?? null);
+
+        $paths = $this->paths($parameters['paths'] ?? null);
 
         foreach (['src', 'tests'] as $directory) {
             if (in_array(sprintf('%s/%s', $root, $directory), $paths, true)) {
@@ -535,7 +541,8 @@ final readonly class ConfigurationAudit
         }
 
         $missing = [];
-        $total   = 0;
+
+        $total = 0;
 
         foreach ($this->rules as $rule => $instances) {
             $deficit = $instances - ($counts[$rule] ?? 0);
@@ -545,7 +552,8 @@ final readonly class ConfigurationAudit
             }
 
             $missing[] = $rule;
-            $total    += $deficit;
+
+            $total += $deficit;
         }
 
         if ($missing === []) {

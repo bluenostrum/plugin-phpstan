@@ -61,9 +61,11 @@ final readonly class NoWeakenedConfigurationRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $configuration = ConfigurationAudit::againstReference();
-        $parameters    = $this->container->getParameters();
-        $file          = $configuration->reportedFile($parameters);
-        $rules         = array_map(
+
+        $parameters = $this->container->getParameters();
+
+        $file  = $configuration->reportedFile($parameters);
+        $rules = array_map(
             get_debug_type(...),
             $this->container->getServicesByTag('phpstan.rules.rule'),
         );

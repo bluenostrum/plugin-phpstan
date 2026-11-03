@@ -81,8 +81,10 @@ final readonly class RequiredForeignKeyNameRule implements Rule
     public function __construct()
     {
         $this->attributeReader = new AttributeReader();
-        $this->nonBlankName    = new NonBlankName();
-        $this->nodeFinder      = new NodeFinder();
+
+        $this->nonBlankName = new NonBlankName();
+
+        $this->nodeFinder = new NodeFinder();
     }
 
     /**
@@ -145,7 +147,8 @@ final readonly class RequiredForeignKeyNameRule implements Rule
 
         if ($joinTables !== []) {
             $joinTable = $joinTables[0];
-            $errors    = [];
+
+            $errors = [];
 
             foreach (self::JOIN_TABLE_SIDES as $name => $columns) {
                 if ($this->isJoinTableSideNamed($joinTable, $name, $columns, $scope)) {
@@ -256,7 +259,8 @@ final readonly class RequiredForeignKeyNameRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $attributes = $this->attributeReader->byClass($node->getAttrGroups(), $scope);
-        $property   = '$' . $node->getName();
+
+        $property = '$' . $node->getName();
 
         return [
             ...$this->checkJoinColumns($attributes, $property, $scope),

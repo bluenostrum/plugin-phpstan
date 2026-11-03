@@ -64,7 +64,8 @@ final readonly class SensitiveParameterForwardingRule implements Rule
     public function __construct(
         private ReflectionProvider $reflectionProvider,
     ) {
-        $this->sensitiveParameterMarker   = new SensitiveParameterMarker();
+        $this->sensitiveParameterMarker = new SensitiveParameterMarker();
+
         $this->builtInSensitiveParameters = new BuiltInSensitiveParameters();
     }
 
@@ -151,7 +152,8 @@ final readonly class SensitiveParameterForwardingRule implements Rule
     /** Built-in and vendor/ parameters cannot be marked by the application. */
     private function isOutOfReach(ExtendedMethodReflection|FunctionReflection $callee): bool
     {
-        $owner    = $callee instanceof FunctionReflection ? $callee : $callee->getDeclaringClass();
+        $owner = $callee instanceof FunctionReflection ? $callee : $callee->getDeclaringClass();
+
         $fileName = $owner->getFileName();
 
         return $owner->isBuiltin() || ($fileName !== null && str_contains($fileName, '/vendor/'));

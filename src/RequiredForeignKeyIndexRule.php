@@ -105,7 +105,8 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
     /** @return list<ReflectionAttribute|FakeReflectionAttribute> */
     private function attributes(ReflectionClass|ReflectionProperty $reflection, string $attributeClass): array
     {
-        $wanted     = strtolower($attributeClass);
+        $wanted = strtolower($attributeClass);
+
         $attributes = [];
 
         foreach ($reflection->getAttributes() as $attribute) {
@@ -323,16 +324,19 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $classReflection = $node->getClassReflection();
-        $nativeClass     = $classReflection->getNativeReflection();
+
+        $nativeClass = $classReflection->getNativeReflection();
 
         if (! $nativeClass instanceof ReflectionClass || ! $this->hasAttribute($nativeClass, Entity::class)) {
             return [];
         }
 
-        $lineage          = $this->lineage($classReflection, $nativeClass);
+        $lineage = $this->lineage($classReflection, $nativeClass);
+
         $declaredIndexes  = $this->declaredIndexes($lineage);
         $primaryKeyLeader = $this->primaryKeyLeader($lineage);
-        $errors           = [];
+
+        $errors = [];
 
         foreach ($nativeClass->getProperties() as $reflectionProperty) {
             if (! $this->isCheckedOn($reflectionProperty, $nativeClass)) {

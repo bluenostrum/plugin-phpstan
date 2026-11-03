@@ -30,7 +30,8 @@ final readonly class DeclareStrictTypesRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        $nodes     = $node->getNodes();
+        $nodes = $node->getNodes();
+
         $firstNode = $nodes[0] ?? null;
 
         if (! $firstNode instanceof Node) {

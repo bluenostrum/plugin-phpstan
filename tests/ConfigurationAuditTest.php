@@ -298,7 +298,8 @@ final class ConfigurationAuditTest extends TestCase
     #[TestDox('Replaced analysed paths, and excludes of src/ or tests/ in any spelling, even optional, are reported')]
     public function testPathsThatDropTheStandardDirectoriesAreReported(): void
     {
-        $optional       = new stdClass();
+        $optional = new stdClass();
+
         $optional->path = self::ROOT . '/src';
 
         Assert::assertSame(

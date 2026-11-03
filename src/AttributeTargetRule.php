@@ -109,8 +109,10 @@ final readonly class AttributeTargetRule implements Rule
         }
 
         $classReflection = $this->reflectionProvider->getClass($className);
-        $attributeType   = new ObjectType($this->attributeClass);
-        $errors          = [];
+
+        $attributeType = new ObjectType($this->attributeClass);
+
+        $errors = [];
 
         foreach ($classReflection->getNativeReflection()->getAttributes() as $attribute) {
             $declaredType = new ObjectType($attribute->getName());

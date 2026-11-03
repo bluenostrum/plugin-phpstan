@@ -108,13 +108,15 @@ final readonly class SensitiveParameterInheritanceRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $phpMethodFromParserNodeReflection = $node->getMethodReflection();
-        $ancestors                         = $this->ancestorMethods(
+
+        $ancestors = $this->ancestorMethods(
             $node->getClassReflection(),
             $phpMethodFromParserNodeReflection->getName(),
         );
 
         $paramNodes = $node->getOriginalNode()->params;
-        $errors     = [];
+
+        $errors = [];
 
         $parameters = $phpMethodFromParserNodeReflection->getOnlyVariant()->getParameters();
 

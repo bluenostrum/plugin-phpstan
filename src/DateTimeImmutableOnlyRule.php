@@ -179,7 +179,8 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
     private function isDateTimeRelated(string $className): bool
     {
         $dateTimeInterfaceType = new ObjectType(DateTimeInterface::class);
-        $classType             = new ObjectType($className);
+
+        $classType = new ObjectType($className);
 
         return $dateTimeInterfaceType->isSuperTypeOf($classType)->yes();
     }
@@ -217,7 +218,8 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
             }
 
             $property = $classReflection->getNativeProperty($propertyName);
-            $errors   = [...$errors, ...$this->checkPropertyType($property, $classReflection, $propertyName)];
+
+            $errors = [...$errors, ...$this->checkPropertyType($property, $classReflection, $propertyName)];
         }
 
         // Check methods using native reflection, then get PHPStan method

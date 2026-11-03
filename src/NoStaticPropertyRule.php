@@ -35,7 +35,8 @@ final readonly class NoStaticPropertyRule implements Rule
         $classReflection = $node->getClassReflection();
 
         $className = $classReflection->getDisplayName();
-        $errors    = [];
+
+        $errors = [];
 
         /** @var list<ReflectionProperty> $properties */
         $properties = $classReflection->getNativeReflection()->getProperties();

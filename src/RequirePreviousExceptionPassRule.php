@@ -181,7 +181,8 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $variableName = $node->var instanceof Variable ? $node->var->name : null;
-        $errors       = [];
+
+        $errors = [];
 
         assert($variableName === null || is_string($variableName));
 
