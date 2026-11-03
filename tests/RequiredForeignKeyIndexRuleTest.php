@@ -75,6 +75,7 @@ final class RequiredForeignKeyIndexRuleTest extends RuleTestCase
         $base = __DIR__ . '/Fixture/Doctrine/AuditedBase.php';
 
         $this->analyse([$base, __DIR__ . '/Fixture/Doctrine/IndexedAudited.php'], []);
+
         $this->analyse([$base, __DIR__ . '/Fixture/Doctrine/UnindexedAudited.php'], [
             [
                 $this->unindexed(

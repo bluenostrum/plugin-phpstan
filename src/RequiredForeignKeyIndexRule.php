@@ -333,7 +333,8 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
 
         $lineage = $this->lineage($classReflection, $nativeClass);
 
-        $declaredIndexes  = $this->declaredIndexes($lineage);
+        $declaredIndexes = $this->declaredIndexes($lineage);
+
         $primaryKeyLeader = $this->primaryKeyLeader($lineage);
 
         $errors = [];

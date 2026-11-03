@@ -157,7 +157,8 @@ final readonly class NoOwningOneToOneRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        $attributes  = $this->attributeReader->byClass($node->getAttrGroups(), $scope);
+        $attributes = $this->attributeReader->byClass($node->getAttrGroups(), $scope);
+
         $joinColumns = $attributes[strtolower(JoinColumn::class)] ?? [];
 
         $owningOneToOnes = array_filter(

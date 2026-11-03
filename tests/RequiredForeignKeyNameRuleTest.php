@@ -104,6 +104,7 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
         $version = InstalledVersions::getVersion('doctrine/orm');
 
         Assert::assertNotNull($version);
+
         Assert::assertTrue(version_compare($version, '3.0.0', '>='), sprintf('doctrine/orm %s is below 3.0', $version));
     }
 
@@ -128,6 +129,7 @@ final class RequiredForeignKeyNameRuleTest extends RuleTestCase
         $parameters = new ReflectionMethod($attributeClass, '__construct')->getParameters();
 
         Assert::assertArrayHasKey($position, $parameters);
+
         Assert::assertSame($parameter, $parameters[$position]->getName());
     }
 

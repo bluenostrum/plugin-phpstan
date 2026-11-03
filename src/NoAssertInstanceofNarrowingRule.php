@@ -63,6 +63,7 @@ final readonly class NoAssertInstanceofNarrowingRule implements Rule
         }
 
         $firstArg = $node->getArgs()[0]->value ?? null;
+
         if (! $firstArg instanceof Instanceof_) {
             return [];
         }

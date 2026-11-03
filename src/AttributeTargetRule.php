@@ -139,6 +139,7 @@ final readonly class AttributeTargetRule implements Rule
     private function shortName(string $attributeName): string
     {
         $className = $this->reflectionProvider->getClass($attributeName)->getName();
+
         $separator = strrchr($className, '\\');
 
         if ($separator === false) {

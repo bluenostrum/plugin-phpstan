@@ -79,6 +79,7 @@ final class NoImplicitIndexRuleTest extends RuleTestCase
         $parameters = new ReflectionMethod($attributeClass, '__construct')->getParameters();
 
         Assert::assertArrayHasKey($position, $parameters);
+
         Assert::assertSame($parameter, $parameters[$position]->getName());
     }
 

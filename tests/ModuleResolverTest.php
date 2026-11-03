@@ -28,7 +28,9 @@ final class ModuleResolverTest extends TestCase
     public function testIsWithinRootRejectsForeignRootsAndPrefixNearMisses(): void
     {
         Assert::assertFalse($this->moduleResolver()->isWithinRoot('Vendor\Billing\Invoice'));
+
         Assert::assertFalse($this->moduleResolver()->isWithinRoot('AppKit\Billing\Invoice'));
+
         Assert::assertFalse($this->moduleResolver()->isWithinRoot('App'));
     }
 
@@ -36,7 +38,9 @@ final class ModuleResolverTest extends TestCase
     public function testModuleOfReturnsNullOutsideTheRootOrAtModuleDepth(): void
     {
         Assert::assertNull($this->moduleResolver()->moduleOf('Vendor\Billing\Invoice'));
+
         Assert::assertNull($this->moduleResolver()->moduleOf('App\Billing'));
+
         Assert::assertNull($this->moduleResolver()->moduleOf('App'));
     }
 
@@ -44,6 +48,7 @@ final class ModuleResolverTest extends TestCase
     public function testModuleOfReturnsTheFirstSegmentBelowTheRoot(): void
     {
         Assert::assertSame('Billing', $this->moduleResolver()->moduleOf('App\Billing\Invoice'));
+
         Assert::assertSame('Billing', $this->moduleResolver()->moduleOf('App\Billing\Service\Gateway'));
     }
 
@@ -54,6 +59,7 @@ final class ModuleResolverTest extends TestCase
             ['Billing', 'Service', 'Gateway'],
             $this->moduleResolver()->segmentsBelowRoot('App\Billing\Service\Gateway'),
         );
+
         Assert::assertSame([], $this->moduleResolver()->segmentsBelowRoot('Vendor\Billing\Invoice'));
     }
 }

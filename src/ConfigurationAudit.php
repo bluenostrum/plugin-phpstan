@@ -226,6 +226,7 @@ final readonly class ConfigurationAudit
     private function entryProblems(mixed $entry, string $root): array
     {
         $entry = $this->arrayOf($entry);
+
         $paths = [
             ...$this->paths([$entry['path'] ?? null]),
             ...$this->paths($entry['paths'] ?? null),
@@ -338,6 +339,7 @@ final readonly class ConfigurationAudit
     private function items(mixed $value): array
     {
         $value = $this->arrayOf($value);
+
         $items = [];
 
         foreach (array_keys($value) as $key) {
@@ -428,6 +430,7 @@ final readonly class ConfigurationAudit
         $messages = [];
 
         $locked = $this->parameters;
+
         ksort($locked);
 
         foreach ($locked as $name => $expected) {
@@ -491,7 +494,8 @@ final readonly class ConfigurationAudit
     private function paths(mixed $values): array
     {
         $values = $this->arrayOf($values);
-        $paths  = [];
+
+        $paths = [];
 
         foreach (array_keys($values) as $key) {
             $path = is_object($values[$key])
@@ -575,7 +579,8 @@ final readonly class ConfigurationAudit
      */
     private function strings(mixed $values): array
     {
-        $values  = $this->arrayOf($values);
+        $values = $this->arrayOf($values);
+
         $strings = [];
 
         foreach (array_keys($values) as $key) {

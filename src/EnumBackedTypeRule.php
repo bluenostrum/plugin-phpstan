@@ -34,6 +34,7 @@ final readonly class EnumBackedTypeRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $classReflection = $scope->getClassReflection();
+
         if (! $classReflection instanceof ClassReflection) {
             return [];
         }

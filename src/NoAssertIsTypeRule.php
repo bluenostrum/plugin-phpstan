@@ -52,6 +52,7 @@ final readonly class NoAssertIsTypeRule implements Rule
     private function isInScope(Scope $scope): bool
     {
         $classReflection = $scope->getClassReflection();
+
         if (! $classReflection instanceof ClassReflection) {
             return false;
         }
@@ -80,6 +81,7 @@ final readonly class NoAssertIsTypeRule implements Rule
         }
 
         $firstArg = $node->getArgs()[0]->value ?? null;
+
         if (! $firstArg instanceof FuncCall) {
             return [];
         }
@@ -89,16 +91,19 @@ final readonly class NoAssertIsTypeRule implements Rule
         }
 
         $innerFunctionName = $firstArg->name->toLowerString();
+
         if (! in_array($innerFunctionName, self::TARGET_FUNCTIONS, true)) {
             return [];
         }
 
         $checkedArg = $firstArg->getArgs()[0] ?? null;
+
         if ($checkedArg === null) {
             return [];
         }
 
         $checkedExprType = $scope->getType($checkedArg->value);
+
         if (! $checkedExprType instanceof MixedType) {
             return [];
         }

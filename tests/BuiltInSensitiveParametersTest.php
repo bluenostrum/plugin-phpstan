@@ -37,8 +37,11 @@ final class BuiltInSensitiveParametersTest extends TestCase
     public function testCoversExtensionAcceptsPhpSrcExtensionsUnderTheNamesPhpReports(): void
     {
         Assert::assertTrue($this->builtInSensitiveParameters()->coversExtension('standard'));
+
         Assert::assertTrue($this->builtInSensitiveParameters()->coversExtension('Core'));
+
         Assert::assertTrue($this->builtInSensitiveParameters()->coversExtension('SPL'));
+
         Assert::assertTrue($this->builtInSensitiveParameters()->coversExtension('Zend OPcache'));
     }
 
@@ -46,8 +49,11 @@ final class BuiltInSensitiveParametersTest extends TestCase
     public function testCoversExtensionRejectsPeclExtensionsAndThePhpSrcTemplate(): void
     {
         Assert::assertFalse($this->builtInSensitiveParameters()->coversExtension('redis'));
+
         Assert::assertFalse($this->builtInSensitiveParameters()->coversExtension('xdebug'));
+
         Assert::assertFalse($this->builtInSensitiveParameters()->coversExtension('skeleton'));
+
         Assert::assertFalse($this->builtInSensitiveParameters()->coversExtension('zend_test'));
     }
 
@@ -96,6 +102,7 @@ final class BuiltInSensitiveParametersTest extends TestCase
     public function testIsSensitiveIgnoresTheCaseOfTheCallable(): void
     {
         Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('Password_Hash', 'password'));
+
         Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('pdo::__CONSTRUCT', 'password'));
     }
 
@@ -103,6 +110,7 @@ final class BuiltInSensitiveParametersTest extends TestCase
     public function testIsSensitiveMatchesMarkedFunctionAndMethodParameters(): void
     {
         Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('password_hash', 'password'));
+
         Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('PDO::__construct', 'password'));
     }
 
@@ -110,7 +118,9 @@ final class BuiltInSensitiveParametersTest extends TestCase
     public function testIsSensitiveRejectsUnmarkedParametersAndUnknownCallables(): void
     {
         Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('password_hash', 'algo'));
+
         Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('hash', 'data'));
+
         Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('PDO::__construct', 'dsn'));
     }
 

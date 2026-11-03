@@ -52,6 +52,7 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
         foreach ($methodReflection->getVariants() as $parametersAcceptor) {
             foreach ($parametersAcceptor->getParameters() as $parameter) {
                 $parameterType = $parameter->getType();
+
                 $forbiddenType = $this->findForbiddenDateTimeType($parameterType);
 
                 if ($forbiddenType === null) {
@@ -137,6 +138,7 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
         if ($type instanceof UnionType) {
             foreach ($type->getTypes() as $innerType) {
                 $forbiddenType = $this->findForbiddenDateTimeType($innerType);
+
                 if ($forbiddenType !== null) {
                     return $forbiddenType;
                 }
@@ -146,6 +148,7 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
         }
 
         $classNames = $type->getObjectClassNames();
+
         if ($classNames === []) {
             return null;
         }
@@ -205,6 +208,7 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
 
         // Check properties using native reflection, then get PHPStan property
         $nativeProperties = $classReflection->getNativeReflection()->getProperties();
+
         foreach ($nativeProperties as $nativeProperty) {
             if ($nativeProperty->getDeclaringClass()->getName() !== $className) {
                 continue;
@@ -224,6 +228,7 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
 
         // Check methods using native reflection, then get PHPStan method
         $nativeMethods = $classReflection->getNativeReflection()->getMethods();
+
         foreach ($nativeMethods as $nativeMethod) {
             $errors = [
                 ...$errors,

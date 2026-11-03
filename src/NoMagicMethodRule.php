@@ -46,6 +46,7 @@ final readonly class NoMagicMethodRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $classReflection = $scope->getClassReflection();
+
         if (! $classReflection instanceof ClassReflection) {
             return [];
         }

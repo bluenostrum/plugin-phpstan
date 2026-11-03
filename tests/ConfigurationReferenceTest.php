@@ -37,7 +37,9 @@ final class ConfigurationReferenceTest extends TestCase
     private function arrayAt(mixed $value, int|string $key): array
     {
         Assert::assertIsArray($value);
+
         Assert::assertArrayHasKey($key, $value);
+
         Assert::assertIsArray($value[$key]);
 
         return $value[$key];
@@ -87,6 +89,7 @@ final class ConfigurationReferenceTest extends TestCase
     private function stringAt(array $values, int|string $key): string
     {
         Assert::assertArrayHasKey($key, $values);
+
         Assert::assertIsString($values[$key]);
 
         return $values[$key];
@@ -96,6 +99,7 @@ final class ConfigurationReferenceTest extends TestCase
     public function testTheReferenceHoldsTheParametersExtensionNeonSets(): void
     {
         $set = $this->flatten($this->arrayAt(Neon::decodeFile(self::EXTENSION), 'parameters'));
+
         ksort($set);
 
         $held = [];

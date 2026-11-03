@@ -64,7 +64,8 @@ final readonly class NoWeakenedConfigurationRule implements Rule
 
         $parameters = $this->container->getParameters();
 
-        $file  = $configuration->reportedFile($parameters);
+        $file = $configuration->reportedFile($parameters);
+
         $rules = array_map(
             get_debug_type(...),
             $this->container->getServicesByTag('phpstan.rules.rule'),
