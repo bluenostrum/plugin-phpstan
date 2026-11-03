@@ -102,7 +102,7 @@ Nothing a setting can say switches a shared rule or check off: the level, the st
 the shared rules and the upstream extensions are not settings.
 
 `extra.bluenostrum.plugin` in this package's `composer.json` declares the command, the settings
-key and the generated file to `bluenostrum/plugin-captainhook`, whose `check` runs
+key and the generated file to `bluenostrum/plugin-captainhook`, whose `verify` runs
 `composer phpstan`.
 
 ## Rules included automatically

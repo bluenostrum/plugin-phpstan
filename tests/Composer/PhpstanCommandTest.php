@@ -35,7 +35,7 @@ final class PhpstanCommandTest extends TestCase
         $process = new Process(
             [PHP_BINARY, __DIR__ . '/run.php', 'phpstan', '--no-ansi', ...$arguments],
             $project->root,
-            ['XDEBUG_MODE' => 'off'],
+            ['COMPOSER' => false, 'XDEBUG_MODE' => 'off'],
         );
 
         $process->run();
