@@ -21,7 +21,7 @@
         "tomasvotruba/type-coverage": "^2.5"
     },
     "require-dev": {
-        "bluenostrum/plugin-captainhook": "^1.3",
+        "bluenostrum/plugin-captainhook": "^1.4",
         "bluenostrum/plugin-dependency-analyser": "^1.1",
         "bluenostrum/plugin-infection": "^1.1",
         "bluenostrum/plugin-phpcs": "^1.14",
@@ -84,6 +84,35 @@
     },
     "extra": {
         "bluenostrum": {
+            "captainhook": {
+                "check": [
+                    "composer audit",
+                    "composer validate --strict",
+                    "composer normalize --dry-run",
+                    "composer lint",
+                    "composer deps",
+                    "composer phpcs",
+                    "composer rector",
+                    "composer phpstan",
+                    "composer psalm",
+                    "composer phpunit",
+                    "composer reference"
+                ],
+                "ci": [
+                    "composer audit",
+                    "composer validate --strict",
+                    "composer normalize --dry-run",
+                    "composer lint",
+                    "composer deps",
+                    "composer phpcs",
+                    "composer rector",
+                    "composer phpstan",
+                    "composer psalm",
+                    "composer phpunit",
+                    "composer reference",
+                    "composer infection"
+                ]
+            },
             "dependency-analyser": {
                 "ignore": [
                     {
@@ -141,35 +170,6 @@
                     }
                 ]
             }
-        },
-        "bluenostrum-dev": {
-            "check": [
-                "composer audit",
-                "composer validate --strict",
-                "composer normalize --dry-run",
-                "composer lint",
-                "composer deps",
-                "composer phpcs",
-                "composer rector",
-                "composer phpstan",
-                "composer psalm",
-                "composer phpunit",
-                "composer reference"
-            ],
-            "ci": [
-                "composer audit",
-                "composer validate --strict",
-                "composer normalize --dry-run",
-                "composer lint",
-                "composer deps",
-                "composer phpcs",
-                "composer rector",
-                "composer phpstan",
-                "composer psalm",
-                "composer phpunit",
-                "composer reference",
-                "composer infection"
-            ]
         },
         "captainhook": {
             "config": "vendor/bluenostrum/plugin-captainhook/captainhook.json",
