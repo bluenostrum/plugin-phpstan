@@ -39,15 +39,16 @@ final class Problems
 
     /**
      * One entry of a list of objects, with its allowed fields checked; null when it is no object.
+     * $holder names what the entry is in the problem of a field it does not know.
      *
      * @param list<string> $fields
      *
      * @return array<mixed>|null
      */
-    public function entry(string $at, mixed $entry, array $fields): array|null
+    public function entry(string $at, mixed $entry, array $fields, string $holder = 'an entry'): array|null
     {
         if (! is_array($entry) || array_is_list($entry)) {
-            $this->problems[] = sprintf('%s must be an object of %s.', $at, self::named($fields));
+            $this->problems[] = sprintf('%s must be an object of %s.', $at, $this->named($fields));
 
             return null;
         }
@@ -57,18 +58,25 @@ final class Problems
                 continue;
             }
 
-            $this->problems[] = sprintf('%s.%s is no setting: an entry holds %s.', $at, $field, self::named($fields));
+            $this->problems[] = sprintf(
+                '%s.%s is no setting: %s holds %s.',
+                $at,
+                $field,
+                $holder,
+                $this->named($fields),
+            );
         }
 
         return $entry;
     }
 
     /**
-     * The entries of the list setting at $at; none, with a problem, when the setting is no list.
+     * The entries of the list setting at $at; none, with a problem saying what it must be, when
+     * the setting is no list.
      *
      * @return array<int, mixed>
      */
-    public function list(string $at, mixed $value): array
+    public function list(string $at, mixed $value, string $must = 'a list'): array
     {
         if ($value === null) {
             return [];
@@ -78,7 +86,7 @@ final class Problems
             return $value;
         }
 
-        $this->problems[] = sprintf('%s must be a list.', $at);
+        $this->problems[] = sprintf('%s must be %s.', $at, $must);
 
         return [];
     }
@@ -88,7 +96,7 @@ final class Problems
      *
      * @param list<string> $words
      */
-    public static function named(array $words): string
+    private function named(array $words): string
     {
         $last = array_pop($words);
 

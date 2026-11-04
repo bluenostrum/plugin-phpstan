@@ -8,6 +8,7 @@ use Bluenostrum\PhpStan\InvalidSettings;
 use Bluenostrum\PhpStan\Problems;
 use Bluenostrum\PhpStan\Project;
 use Bluenostrum\PhpStan\Settings;
+use Bluenostrum\PhpStan\SharedExclusions;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -15,10 +16,12 @@ use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 
 use function implode;
+use function mkdir;
 
 #[CoversClass(Settings::class)]
 #[CoversClass(InvalidSettings::class)]
 #[CoversClass(Problems::class)]
+#[CoversClass(SharedExclusions::class)]
 final class SettingsTest extends TestCase
 {
     private const string AT = 'extra.bluenostrum.phpstan';
@@ -40,9 +43,10 @@ final class SettingsTest extends TestCase
     ];
 
     /**
-     * A project with src/, tests/, bin/, public/ and resources/migrations/, a docs/ directory and
-     * the srcs/ and tes/ siblings of the analysed paths, two stub files, the framework's extension
-     * and its own, whose composer.json holds the settings and the paths every tool leaves alone.
+     * A project with src/, tests/, bin/ (with a dotfile), public/ and resources/migrations/, a
+     * docs/ directory with names holding *, ?, [ and ], the srcs/ and tes/ siblings of the
+     * analysed paths, two stub files, the framework's extension and its own, whose composer.json
+     * holds the settings and the paths every tool leaves alone.
      */
     private function project(TemporaryProject $directory, mixed $settings, mixed $exclude = null): Project
     {
@@ -54,7 +58,14 @@ final class SettingsTest extends TestCase
             'tests/ATest.php',
             'tests/Fixture/C.php',
             'bin/console',
+            'bin/.keep',
             'public/index.php',
+            'docs/a[b].php',
+            'docs/ab.php',
+            'docs/x?y/z.php',
+            'docs/xzy/z.php',
+            'docs/st*r.php',
+            'docs/c]d.php',
             'resources/migrations/V1.php',
             'resources/stubs/symfony.php',
             'resources/stubs/twig.php',
@@ -79,11 +90,13 @@ final class SettingsTest extends TestCase
     {
         $at = 'extra.bluenostrum.exclude';
 
-        $inside = ': name the files or directories that hold no code to check, not a whole layout directory.';
+        $noList = $at . ' must be a list of exclusions, each an object of paths and reason.';
 
-        yield 'an object' => [['paths' => ['docs'], 'reason' => 'R.'], [$at . ' must be a list.']];
+        $inside = '/: name the files or directories inside it that hold no code to check.';
 
-        yield 'a string' => ['docs', [$at . ' must be a list.']];
+        yield 'an object' => [['paths' => ['docs'], 'reason' => 'R.'], [$noList]];
+
+        yield 'a string' => ['docs', [$noList]];
 
         yield 'entries that are no object' => [
             ['docs', [], ['paths' => ['docs'], 'reason' => 'R.']],
@@ -96,7 +109,7 @@ final class SettingsTest extends TestCase
         yield 'an entry with an unknown field, no paths and no reason' => [
             [['path' => 'docs']],
             [
-                $at . '[0].path is no setting: an entry holds paths and reason.',
+                $at . '[0].path is no setting: an exclusion holds paths and reason.',
                 $at . '[0].paths must list at least one path.',
                 $at . '[0].reason must say why the paths hold no code to check: no exclusion goes without one.',
             ],
@@ -123,7 +136,7 @@ final class SettingsTest extends TestCase
             ],
         ];
 
-        yield 'paths outside the project, missing, matching nothing and covering the root' => [
+        yield 'paths outside the project, matching nothing and the whole project' => [
             [
                 [
                     'paths' => ['/tmp/docs', '../docs', 'docs/../src', 'lib', 'resources/*.php', 'd*/*.txt', '.', './'],
@@ -134,31 +147,53 @@ final class SettingsTest extends TestCase
                 $at . '[0].paths holds "/tmp/docs' . self::OUTSIDE,
                 $at . '[0].paths holds "../docs' . self::OUTSIDE,
                 $at . '[0].paths holds "docs/../src' . self::OUTSIDE,
-                $at . '[0].paths holds "lib", which does not exist.',
+                $at . '[0].paths holds "lib", which matches nothing.',
                 $at . '[0].paths holds "resources/*.php", which matches nothing.',
                 $at . '[0].paths holds "d*/*.txt", which matches nothing.',
-                $at . '[0].paths holds ".", which covers the whole project: name the files or directories that hold'
+                $at . '[0].paths holds ".", which is the whole project: name the files or directories in it that hold'
                 . ' no code to check.',
-                $at . '[0].paths holds "./", which covers the whole project: name the files or directories that hold'
+                $at . '[0].paths holds "./", which is the whole project: name the files or directories in it that hold'
                 . ' no code to check.',
             ],
         ];
 
-        yield 'paths covering a layout directory' => [
+        yield 'a ? or [ standing for itself, matching nothing' => [
+            [['paths' => ['docs/a?.php', 'docs/[a]b.php'], 'reason' => 'R.']],
+            [
+                $at . '[0].paths holds "docs/a?.php", which matches nothing.',
+                $at . '[0].paths holds "docs/[a]b.php", which matches nothing.',
+            ],
+        ];
+
+        yield 'paths that are a layout directory' => [
             [['paths' => ['src', './tests/', 'bin', 'public/', 'docs', 's*', 'p*'], 'reason' => 'R.']],
             [
-                $at . '[0].paths holds "src", which covers all of src/' . $inside,
-                $at . '[0].paths holds "./tests/", which covers all of tests/' . $inside,
-                $at . '[0].paths holds "bin", which covers all of bin/' . $inside,
-                $at . '[0].paths holds "public/", which covers all of public/' . $inside,
-                $at . '[0].paths holds "s*", which covers all of src/' . $inside,
-                $at . '[0].paths holds "p*", which covers all of public/' . $inside,
+                $at . '[0].paths holds "src", which covers all of src' . $inside,
+                $at . '[0].paths holds "./tests/", which covers all of tests' . $inside,
+                $at . '[0].paths holds "bin", which covers all of bin' . $inside,
+                $at . '[0].paths holds "public/", which covers all of public' . $inside,
+                $at . '[0].paths holds "s*", which covers all of src' . $inside,
+                $at . '[0].paths holds "p*", which covers all of public' . $inside,
             ],
         ];
 
-        yield 'a pattern covering every layout directory' => [
+        yield 'patterns matching everything inside a layout directory' => [
+            [['paths' => ['src/*', 'tests/*', 'public/*.php'], 'reason' => 'R.']],
+            [
+                $at . '[0].paths holds "src/*", which covers all of src' . $inside,
+                $at . '[0].paths holds "tests/*", which covers all of tests' . $inside,
+                $at . '[0].paths holds "public/*.php", which covers all of public' . $inside,
+            ],
+        ];
+
+        yield 'a pattern covering every layout directory, one problem each' => [
             [['paths' => ['*'], 'reason' => 'R.']],
-            [$at . '[0].paths holds "*", which covers all of bin/, public/, src/ and tests/' . $inside],
+            [
+                $at . '[0].paths holds "*", which covers all of bin' . $inside,
+                $at . '[0].paths holds "*", which covers all of public' . $inside,
+                $at . '[0].paths holds "*", which covers all of src' . $inside,
+                $at . '[0].paths holds "*", which covers all of tests' . $inside,
+            ],
         ];
     }
 
@@ -184,6 +219,16 @@ final class SettingsTest extends TestCase
         yield 'a pattern matching directories within one segment' => [
             [['paths' => ['resources/*'], 'reason' => 'R.']],
             ['resources/migrations', 'resources/phpstan', 'resources/stubs'],
+        ];
+
+        yield 'patterns matching part of a layout directory, a dotfile left out' => [
+            [['paths' => ['src/*.php', 'bin/*'], 'reason' => 'R.']],
+            ['src/A.php', 'bin/console'],
+        ];
+
+        yield 'names holding *, ? and [, standing for themselves, bracketed for PHPStan' => [
+            [['paths' => ['docs/a[b].php', 'docs/x?y', 'docs/st*r.php', 'docs/c]d.php'], 'reason' => 'R.']],
+            ['docs/a[[]b].php', 'docs/x[?]y/*', 'docs/st[*]r.php', 'docs/c]d.php'],
         ];
     }
 
@@ -505,7 +550,7 @@ final class SettingsTest extends TestCase
 
         $this->expectExceptionObject(new InvalidSettings(
             $project->file() . " weakens the PHPStan configuration:\n- " . self::AT . ".services must be a list.\n- "
-            . 'extra.bluenostrum.exclude must be a list.',
+            . 'extra.bluenostrum.exclude must be a list of exclusions, each an object of paths and reason.',
         ));
 
         Settings::of($project);
@@ -557,5 +602,36 @@ final class SettingsTest extends TestCase
         $parsed = Settings::of($this->project($directory, ['excludePaths' => [self::EXCLUSION]], $exclude));
 
         Assert::assertSame(['tests/Fixture', ...$expected], $parsed->excludePaths);
+    }
+
+    #[TestDox('An empty layout directory is not covered by a path outside it')]
+    public function testTakesSharedExclusionsBesideAnEmptyLayoutDirectory(): void
+    {
+        $directory = new TemporaryProject();
+
+        $directory->composer(['extra' => ['bluenostrum' => ['exclude' => [['paths' => ['docs'], 'reason' => 'R.']]]]]);
+
+        $directory->write('docs/A.php');
+
+        mkdir($directory->root . '/public');
+
+        Assert::assertSame(['docs'], Settings::of(Project::at($directory->root))->excludePaths);
+    }
+
+    #[TestDox('A root holding *, ? and [ stands for itself')]
+    public function testTakesSharedExclusionsUnderARootHoldingWildcards(): void
+    {
+        $directory = new TemporaryProject();
+
+        $root = 'r[o]o?t*';
+
+        $directory->write(
+            $root . '/composer.json',
+            '{"extra": {"bluenostrum": {"exclude": [{"paths": ["docs"], "reason": "R."}]}}}',
+        );
+
+        $directory->write($root . '/docs/A.php');
+
+        Assert::assertSame(['docs'], Settings::of(Project::at($directory->root . '/' . $root))->excludePaths);
     }
 }

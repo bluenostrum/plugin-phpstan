@@ -14,6 +14,7 @@ use Symfony\Component\Process\Process;
 
 use function dirname;
 use function sprintf;
+use function str_replace;
 use function symlink;
 
 use const PHP_BINARY;
@@ -47,14 +48,18 @@ final class PhpstanCommandTest extends TestCase
      * A project with one class is_null() leaves legacy, PHPStan installed as a consumer has it.
      *
      * @param array<string, mixed> $settings extra.bluenostrum.phpstan
+     * @param list<mixed>          $exclude  extra.bluenostrum.exclude
      */
-    private function project(array $settings = [], bool $phpstanInstalled = true): TemporaryProject
-    {
+    private function project(
+        array $settings = [],
+        bool $phpstanInstalled = true,
+        array $exclude = [],
+    ): TemporaryProject {
         $project = new TemporaryProject();
 
         $project->composer([
             'autoload' => ['psr-4' => ['Acme\\' => 'src/']],
-            'extra' => ['bluenostrum' => ['phpstan' => $settings]],
+            'extra' => ['bluenostrum' => ['phpstan' => $settings, 'exclude' => $exclude]],
         ]);
 
         $project->write('src/A.php', self::LEGACY);
@@ -75,6 +80,38 @@ final class PhpstanCommandTest extends TestCase
         }
 
         return $project;
+    }
+
+    #[TestDox('leaves out what the shared exclusions match, and nothing beside it sharing its name')]
+    public function testLeavesOutTheSharedExclusions(): void
+    {
+        $project = $this->project(exclude: [['paths' => ['tests/Fixture', 'tests/Odd[1]'], 'reason' => 'R.']]);
+
+        $legacy = [
+            'tests/Fixture/Excluded.php',
+            'tests/Odd[1]/Excluded.php',
+            'tests/FixtureTest.php',
+            'tests/Fixtures/Sibling.php',
+            'tests/Odd1/Sibling.php',
+        ];
+
+        foreach ($legacy as $index => $file) {
+            $project->write($file, str_replace('final class A', 'final class A' . $index, self::LEGACY));
+        }
+
+        $process = $this->phpstan($project);
+
+        Assert::assertSame(1, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+
+        $output = $process->getOutput();
+
+        $reported = ['src/A.php', 'tests/FixtureTest.php', 'tests/Fixtures/Sibling.php', 'tests/Odd1/Sibling.php'];
+
+        foreach ($reported as $file) {
+            Assert::assertStringContainsString($file, $output);
+        }
+
+        Assert::assertStringNotContainsString('Excluded.php', $output);
     }
 
     #[TestDox('passes a project whose settings ignore the error for the file, and leaves var/phpstan.neon in place')]

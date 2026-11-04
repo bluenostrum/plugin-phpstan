@@ -7,22 +7,17 @@ namespace Bluenostrum\PhpStan;
 use function array_any;
 use function array_is_list;
 use function array_keys;
-use function array_map;
 use function explode;
 use function file_exists;
-use function glob;
 use function implode;
 use function in_array;
 use function is_array;
 use function is_file;
 use function is_string;
 use function sprintf;
-use function str_contains;
 use function str_ends_with;
 use function str_starts_with;
-use function strlen;
 use function strpbrk;
-use function substr;
 use function trim;
 
 /**
@@ -53,11 +48,6 @@ final class Settings
 
     private const string OWN_EXTENSION = 'extension.neon';
 
-    /** Where a project lists, once for every tool, the paths that hold no code to check. */
-    private const string EXCLUDE = 'extra.bluenostrum.exclude';
-
-    /** The layout directories, which hold code to check whole: never excluded all at once. */
-    private const array LAYOUT = ['bin', 'public', 'src', 'tests'];
 
     private readonly Problems $problems;
 
@@ -246,43 +236,6 @@ final class Settings
         return $relative === self::OWN_EXTENSION || str_starts_with($relative, self::VENDOR);
     }
 
-    /**
-     * What a path of extra.bluenostrum.exclude matches, relative to the root, its * expanded within
-     * one segment; none, with a problem, when it lies outside the project, matches nothing, or
-     * covers the root or a layout directory.
-     *
-     * @return list<string>
-     */
-    private function matched(string $at, string $path): array
-    {
-        $relative = Project::relative($path);
-
-        if ($relative === null) {
-            $this->problems->outside($at, $path);
-
-            return [];
-        }
-
-        $root = $this->project->root . '/';
-
-        $matches = glob($root . $relative);
-
-        $matched = array_map(
-            static fn (string $match): string => substr($match, strlen($root)),
-            $matches === false ? [] : $matches,
-        );
-
-        $problem = $this->unexcludable($relative, $matched);
-
-        if ($problem === null) {
-            return $matched;
-        }
-
-        $this->problems->add(sprintf('%s holds "%s", which %s.', $at, $path, $problem));
-
-        return [];
-    }
-
     /** @throws InvalidSettings */
     public static function of(Project $project): self
     {
@@ -335,7 +288,7 @@ final class Settings
 
         return new self(
             $paths,
-            [...$excludePaths, ...$this->shared($this->project->exclude())],
+            [...$excludePaths, ...SharedExclusions::paths($this->project, $this->problems)],
             $ignoreErrors,
             $stubFiles,
             $includes,
@@ -537,37 +490,6 @@ final class Settings
     }
 
     /**
-     * The paths extra.bluenostrum.exclude says hold no code to check, which every tool leaves
-     * alone: each entry a reason and the paths or patterns, expanded against the root.
-     *
-     * @return list<string>
-     */
-    private function shared(mixed $value): array
-    {
-        $paths = [];
-
-        $entries = $this->problems->list(self::EXCLUDE, $value);
-
-        foreach (array_keys($entries) as $index) {
-            $at = sprintf('%s[%d]', self::EXCLUDE, $index);
-
-            $entry = $this->problems->entry($at, $entries[$index], ['paths', 'reason']);
-
-            if ($entry === null) {
-                continue;
-            }
-
-            foreach ($this->problems->strings($at, 'paths', $entry['paths'] ?? null, 'path', required: true) as $path) {
-                $paths = [...$paths, ...$this->matched($at . '.paths', $path)];
-            }
-
-            $this->problems->reason($at, $entry['reason'] ?? null, 'the paths hold no code to check', 'exclusion');
-        }
-
-        return $paths;
-    }
-
-    /**
      * The stub files: relative, existing files.
      *
      * @return list<string>
@@ -628,39 +550,5 @@ final class Settings
     private function text(mixed $value): string|null
     {
         return is_string($value) && trim($value) !== '' ? $value : null;
-    }
-
-    /**
-     * Why a path of extra.bluenostrum.exclude, $relative to the root and matching $matched, is no
-     * path to exclude: the whole project, matching nothing, or covering a layout directory; null
-     * when it is one.
-     *
-     * @param list<string> $matched
-     */
-    private function unexcludable(string $relative, array $matched): string|null
-    {
-        if ($relative === '') {
-            return 'covers the whole project: name the files or directories that hold no code to check';
-        }
-
-        if ($matched === []) {
-            return str_contains($relative, '*') ? 'matches nothing' : 'does not exist';
-        }
-
-        $layout = [];
-
-        foreach (self::LAYOUT as $directory) {
-            if (! in_array($directory, $matched, true)) {
-                continue;
-            }
-
-            $layout[] = $directory . '/';
-        }
-
-        return $layout === [] ? null : sprintf(
-            'covers all of %s: name the files or directories that hold no code to check, not a whole layout'
-            . ' directory',
-            Problems::named($layout),
-        );
     }
 }

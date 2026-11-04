@@ -11,7 +11,7 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ### Added
 
-- `extra.bluenostrum.exclude` in `composer.json`, read by every bluenostrum tool plugin, lists once the paths that hold no code to check: entries of `paths`, relative to the root, with a `*` matching within one segment, and the `reason`. `composer phpstan` adds every file or directory they match to `excludePaths`, alongside the `excludePaths` of `extra.bluenostrum.phpstan`. It refuses, with every problem at once, an entry with an unknown field or without `paths` or `reason`, a path that is absolute, climbs with `..` or matches nothing, and one that is or matches the root or a whole `bin`, `public`, `src` or `tests`.
+- `extra.bluenostrum.exclude` in `composer.json`, read by every bluenostrum tool plugin, lists once the paths that hold no code to check: exclusions of `paths`, relative to the root, with only `*` a wildcard, matching within one segment, and the `reason`. `composer phpstan` adds every file or directory they match to `excludePaths`, after the `excludePaths` of `extra.bluenostrum.phpstan`; a directory never excludes a sibling sharing its name, and a name holding `*`, `?`, `[` or `]` is bracketed so PHPStan reads it literally. It refuses, with every problem at once and after those of the other settings, an exclusion with an unknown field or without `paths` or `reason`, a path that is absolute, climbs with `..`, is the whole project or matches nothing, and, one problem per directory, a path that is a layout directory (`bin`, `public`, `src`, `tests`) or matches everything directly inside one, dotfiles included.
 
 ## [2.0.0] - 2026-11-04
 
