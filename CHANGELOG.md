@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-11-04
+
 ### Added
 
 - `composer phpstan` includes, after the shared `extension.neon`, every extension an installed `bluenostrum/*` package declares under `extra.phpstan.includes` in its own `composer.json`, the key `phpstan/extension-installer` reads, read from `vendor/composer/installed.json`. A package such as `bluenostrum/framework` ships its rules that way, and a project drops its own include of them from `extra.bluenostrum.phpstan.includes`, which now refuses an include a package declares, naming the package. A declared include that is no `.neon` file inside its package, or is missing, stops the command with the package to update or reinstall.
@@ -81,7 +83,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.2.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.3.0...HEAD
+[2.3.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.0.0...2.1.0
 [2.0.0]: https://github.com/bluenostrum/plugin-phpstan/compare/1.32.0...2.0.0
