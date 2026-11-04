@@ -27,6 +27,7 @@
         "bluenostrum/plugin-dependency-analyser": "^2.0",
         "bluenostrum/plugin-infection": "^2.0",
         "bluenostrum/plugin-phpcs": "^2.0",
+        "bluenostrum/plugin-phpunit": "^1.0",
         "bluenostrum/plugin-psalm": "^1.0",
         "bluenostrum/plugin-rector": "^2.0",
         "composer/composer": "^2.10",
@@ -67,6 +68,11 @@
             "name": "plugin-psalm",
             "type": "vcs",
             "url": "https://github.com/bluenostrum/plugin-psalm"
+        },
+        {
+            "name": "plugin-phpunit",
+            "type": "vcs",
+            "url": "https://github.com/bluenostrum/plugin-phpunit"
         }
     ],
     "autoload": {
@@ -81,12 +87,7 @@
     },
     "config": {
         "allow-plugins": {
-            "bluenostrum/plugin-captainhook": true,
-            "bluenostrum/plugin-dependency-analyser": true,
-            "bluenostrum/plugin-infection": true,
-            "bluenostrum/plugin-phpcs": true,
-            "bluenostrum/plugin-psalm": true,
-            "bluenostrum/plugin-rector": true,
+            "bluenostrum/plugin-*": true,
             "captainhook/captainhook-phar": true,
             "captainhook/plugin-composer": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
@@ -187,6 +188,21 @@
                         "reason": "The rule fixtures hold the code the rules report; they are not code to analyse."
                     }
                 ]
+            },
+            "phpunit": {
+                "ini": {
+                    "zend.assertions": "0"
+                },
+                "testsuites": {
+                    "rules": {
+                        "directories": [
+                            "tests"
+                        ],
+                        "exclude": [
+                            "tests/Rule/Fixture"
+                        ]
+                    }
+                }
             },
             "plugin": {
                 "settings": "phpstan",

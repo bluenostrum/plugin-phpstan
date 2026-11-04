@@ -11,14 +11,14 @@ configuration.
 composer require --dev bluenostrum/plugin-phpstan
 ```
 
-The package is a Composer plugin; allow it in `config.allow-plugins`, and delete the repository's
+The package is a Composer plugin; allow it in `config.allow-plugins`, through the `bluenostrum/plugin-*` pattern that covers every bluenostrum plugin, and delete the repository's
 `phpstan.neon` and its `phpstan` script, which the command replaces. Nothing else changes: the
 command writes its file under `var/`, which every bluenostrum repository ignores already.
 
 ```json
 "config": {
     "allow-plugins": {
-        "bluenostrum/plugin-phpstan": true
+        "bluenostrum/plugin-*": true
     }
 }
 ```
