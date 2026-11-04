@@ -43,6 +43,28 @@ final class SettingsTest extends TestCase
     ];
 
     /**
+     * Asserts that the project's settings are refused with exactly these problems, the whole
+     * message from start to end, nothing more.
+     *
+     * @param non-empty-list<string> $problems
+     */
+    private function assertRefused(Project $project, array $problems): void
+    {
+        try {
+            Settings::of($project);
+        } catch (InvalidSettings $invalidSettings) {
+            Assert::assertSame(
+                $project->file() . " weakens the PHPStan configuration:\n- " . implode("\n- ", $problems),
+                $invalidSettings->getMessage(),
+            );
+
+            return;
+        }
+
+        Assert::fail('The settings were taken.');
+    }
+
+    /**
      * A project with src/, tests/, bin/ (with a dotfile), public/ and resources/migrations/, a
      * docs/ directory with names holding *, ?, [ and ], the srcs/ and tes/ siblings of the
      * analysed paths, two stub files, the framework's extension and its own, whose composer.json
@@ -85,7 +107,7 @@ final class SettingsTest extends TestCase
         return Project::at($directory->root);
     }
 
-    /** @return iterable<string, array{mixed, list<string>}> */
+    /** @return iterable<string, array{mixed, non-empty-list<string>}> */
     public static function provideRefusedSharedExclusions(): iterable
     {
         $at = 'extra.bluenostrum.exclude';
@@ -290,7 +312,7 @@ final class SettingsTest extends TestCase
         ];
     }
 
-    /** @return iterable<string, array{mixed, list<string>}> */
+    /** @return iterable<string, array{mixed, non-empty-list<string>}> */
     public static function provideWeakenedSettings(): iterable
     {
         yield 'settings that are no object' => ['max', [self::AT . ' must be an object of ' . self::KEYS . '.']];
@@ -525,20 +547,14 @@ final class SettingsTest extends TestCase
         ];
     }
 
-    /** @param list<string> $problems */
+    /** @param non-empty-list<string> $problems */
     #[DataProvider('provideRefusedSharedExclusions')]
     #[TestDox('Paths every tool leaves alone are refused with every problem: $_dataName')]
     public function testRefusesSharedExclusions(mixed $exclude, array $problems): void
     {
         $directory = new TemporaryProject();
 
-        $project = $this->project($directory, null, $exclude);
-
-        $this->expectExceptionObject(new InvalidSettings(
-            $project->file() . " weakens the PHPStan configuration:\n- " . implode("\n- ", $problems),
-        ));
-
-        Settings::of($project);
+        $this->assertRefused($this->project($directory, null, $exclude), $problems);
     }
 
     #[TestDox('The problems of the shared exclusions follow those of the settings')]
@@ -546,30 +562,20 @@ final class SettingsTest extends TestCase
     {
         $directory = new TemporaryProject();
 
-        $project = $this->project($directory, ['services' => 'x'], 'docs');
-
-        $this->expectExceptionObject(new InvalidSettings(
-            $project->file() . " weakens the PHPStan configuration:\n- " . self::AT . ".services must be a list.\n- "
-            . 'extra.bluenostrum.exclude must be a list of exclusions, each an object of paths and reason.',
-        ));
-
-        Settings::of($project);
+        $this->assertRefused($this->project($directory, ['services' => 'x'], 'docs'), [
+            self::AT . '.services must be a list.',
+            'extra.bluenostrum.exclude must be a list of exclusions, each an object of paths and reason.',
+        ]);
     }
 
-    /** @param list<string> $problems */
+    /** @param non-empty-list<string> $problems */
     #[DataProvider('provideWeakenedSettings')]
     #[TestDox('Settings that weaken the configuration are refused with every problem: $_dataName')]
     public function testRefusesWeakenedSettings(mixed $settings, array $problems): void
     {
         $directory = new TemporaryProject();
 
-        $project = $this->project($directory, $settings);
-
-        $this->expectExceptionObject(new InvalidSettings(
-            $project->file() . " weakens the PHPStan configuration:\n- " . implode("\n- ", $problems),
-        ));
-
-        Settings::of($project);
+        $this->assertRefused($this->project($directory, $settings), $problems);
     }
 
     /** @param array<string, mixed> $expected */
