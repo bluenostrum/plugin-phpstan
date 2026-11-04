@@ -70,6 +70,19 @@ final readonly class TemporaryProject
         $this->write('composer.json', json_encode($composer, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
     }
 
+    /**
+     * Writes vendor/composer/installed.json listing the packages, as Composer 2 does.
+     *
+     * @param list<mixed> $packages
+     */
+    public function installed(array $packages): void
+    {
+        $this->write(
+            'vendor/composer/installed.json',
+            json_encode(['packages' => $packages], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+        );
+    }
+
     /** Writes composer.json with the settings under extra.bluenostrum.phpstan. */
     public function settings(mixed $settings): void
     {

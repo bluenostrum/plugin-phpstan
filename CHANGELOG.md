@@ -9,6 +9,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Added
+
+- `composer phpstan` includes, after the shared `extension.neon`, every extension an installed `bluenostrum/*` package declares under `extra.phpstan.includes` in its own `composer.json`, the key `phpstan/extension-installer` reads, read from `vendor/composer/installed.json`. A package such as `bluenostrum/framework` ships its rules that way, and a project drops its own include of them from `extra.bluenostrum.phpstan.includes`, which now refuses an include a package declares, naming the package. A declared include that is no `.neon` file inside its package, or is missing, stops the command with the package to update or reinstall.
+
 ### Changed
 
 - `BuiltInSensitiveParameters` keys the methods by declaring class and then method, apart from the functions, and `isSensitive($callable, $parameter)` becomes `isSensitiveFunctionParameter($function, $parameter)` and `isSensitiveMethodParameter($class, $method, $parameter)`. No generated key is a `Class::method` string any more, so the repository drops its skip of Rector's `UseClassKeywordForClassNameResolutionRector` on the file. `bin/generate-sensitive-parameters` writes the new shape; the marks are unchanged.

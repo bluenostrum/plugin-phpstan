@@ -8,6 +8,7 @@ use Nette\Neon\Neon;
 use RuntimeException;
 
 use function array_filter;
+use function array_keys;
 use function array_map;
 use function dirname;
 use function file_put_contents;
@@ -22,7 +23,8 @@ use function substr;
 
 /**
  * The phpstan.neon every bluenostrum repository runs PHPStan with, generated from the shared
- * extension.neon and the project's settings: what the settings add, nothing else. Written under
+ * extension.neon, the extensions the installed bluenostrum packages declare under
+ * extra.phpstan.includes, and the project's settings: what the settings add, nothing else. Written under
  * var/, which every bluenostrum repository ignores in git, on every run, so the root holds no tool
  * file; an editor integration points at var/phpstan.neon. PHPStan resolves a configuration file's
  * relative paths against the file's own directory, so the settings' root-relative paths are
@@ -72,7 +74,13 @@ final readonly class Configuration
     {
         $settings = Settings::of($project);
 
-        $data = ['includes' => [self::extension($project), ...self::up($settings->includes)]];
+        $data = [
+            'includes' => [
+                self::extension($project),
+                ...self::up(array_keys($project->packageExtensions())),
+                ...self::up($settings->includes),
+            ],
+        ];
 
         $parameters = array_filter(
             [

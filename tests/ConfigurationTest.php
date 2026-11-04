@@ -126,6 +126,25 @@ final class ConfigurationTest extends TestCase
         );
     }
 
+    #[TestDox('The extensions installed bluenostrum packages declare follow the shared one, before the own includes')]
+    public function testIncludesThePackageExtensions(): void
+    {
+        $project = $this->project(['includes' => ['vendor/bluenostrum/framework/extension.neon']]);
+
+        $project->write('vendor/bluenostrum/utility/phpstan.neon');
+
+        $project->installed([
+            ['name' => 'bluenostrum/utility', 'extra' => ['phpstan' => ['includes' => ['phpstan.neon']]]],
+        ]);
+
+        Assert::assertSame(
+            self::HEADER . "includes:\n    - " . $this->extension() . "\n"
+            . "    - ../vendor/bluenostrum/utility/phpstan.neon\n"
+            . "    - ../vendor/bluenostrum/framework/extension.neon\n",
+            Configuration::for(Project::at($project->root)),
+        );
+    }
+
     #[TestDox('The shared extension is referred to relative to the root when the package sits under it')]
     public function testRefersToTheExtensionRelativeToTheRootWhenInstalledUnderIt(): void
     {

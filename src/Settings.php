@@ -190,6 +190,8 @@ final class Settings
     {
         $includes = [];
 
+        $declared = $this->project->packageExtensions();
+
         foreach ($this->problems->strings(self::AT, 'includes', $value, 'extension') as $path) {
             $relative = Project::relative($path);
 
@@ -212,6 +214,20 @@ final class Settings
 
             if (! is_file($this->project->root . '/' . $relative)) {
                 $this->problems->add(sprintf('%s.includes holds "%s", which does not exist.', self::AT, $path));
+
+                continue;
+            }
+
+            $package = $declared[$relative] ?? null;
+
+            if ($package !== null) {
+                $this->problems->add(sprintf(
+                    '%s.includes holds "%s", which %s declares under extra.phpstan.includes and composer phpstan'
+                    . ' includes on its own: remove it.',
+                    self::AT,
+                    $path,
+                    $package,
+                ));
 
                 continue;
             }

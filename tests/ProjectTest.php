@@ -13,11 +13,26 @@ use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function chmod;
 use function sprintf;
 
 #[CoversClass(Project::class)]
 final class ProjectTest extends TestCase
 {
+    /**
+     * Asserts that reading the installed packages' extensions is refused with exactly this message.
+     */
+    private function assertPackageExtensionsRefused(TemporaryProject $project, string $message): void
+    {
+        try {
+            Project::at($project->root)->packageExtensions();
+
+            Assert::fail('No exception was thrown.');
+        } catch (RuntimeException $runtimeException) {
+            Assert::assertSame($message, $runtimeException->getMessage());
+        }
+    }
+
     /** @return iterable<string, array{string, string|null}> */
     public static function providePaths(): iterable
     {
@@ -34,6 +49,69 @@ final class ProjectTest extends TestCase
         yield 'absolute' => ['/tmp/src', null];
 
         yield 'climbing out' => ['src/../..', null];
+    }
+
+    /** @return iterable<string, array{mixed, string}> the include and how the refusal quotes it */
+    public static function provideRefusedPackageExtensions(): iterable
+    {
+        yield 'no .neon file' => ['src/Rule.php', '"src/Rule.php"'];
+
+        yield 'climbing out of the package' => ['../other/extension.neon', '"../other/extension.neon"'];
+
+        yield 'absolute' => ['/tmp/extension.neon', '"/tmp/extension.neon"'];
+
+        yield 'the package itself' => ['.', '"."'];
+
+        yield 'no string' => [['extension.neon'], '["extension.neon"]'];
+    }
+
+    #[TestDox('A project without installed packages has no package extensions')]
+    public function testHasNoPackageExtensionsWithoutInstalledPackages(): void
+    {
+        $project = new TemporaryProject();
+
+        $project->composer([]);
+
+        Assert::assertSame([], Project::at($project->root)->packageExtensions());
+
+        $project->write('vendor/composer/installed.json', '{"packages": "none"}');
+
+        Assert::assertSame([], Project::at($project->root)->packageExtensions());
+    }
+
+    #[TestDox('The package extensions are what the bluenostrum packages but this one declare, keyed to each')]
+    public function testReadsThePackageExtensions(): void
+    {
+        $project = new TemporaryProject();
+
+        $project->composer([]);
+
+        foreach (['framework/extension.neon', 'framework/rules/ddd.neon', 'utility/./phpstan.neon'] as $file) {
+            $project->write('vendor/bluenostrum/' . $file);
+        }
+
+        $project->installed([
+            [
+                'name' => 'bluenostrum/framework',
+                'extra' => ['phpstan' => ['includes' => ['extension.neon', 'rules/ddd.neon']]],
+            ],
+            ['name' => 'bluenostrum/plugin-phpstan', 'extra' => ['phpstan' => ['includes' => ['extension.neon']]]],
+            ['name' => 'phpstan/phpstan-strict-rules', 'extra' => ['phpstan' => ['includes' => ['rules.neon']]]],
+            ['name' => 'bluenostrum/plugin-phpcs', 'extra' => ['phpstan' => 'none']],
+            ['name' => 'bluenostrum/plugin-rector'],
+            ['extra' => ['phpstan' => ['includes' => ['extension.neon']]]],
+            'bluenostrum/broken',
+            ['name' => 'bluenostrum/utility', 'extra' => ['phpstan' => ['includes' => ['./phpstan.neon']]]],
+        ]);
+
+        Assert::assertSame(
+            [
+                'vendor/bluenostrum/framework/extension.neon' => 'bluenostrum/framework',
+                'vendor/bluenostrum/framework/rules/ddd.neon' => 'bluenostrum/framework',
+                'vendor/bluenostrum/utility/phpstan.neon' => 'bluenostrum/utility',
+            ],
+            Project::at($project->root)->packageExtensions(),
+        );
     }
 
     #[TestDox('The settings are what extra.bluenostrum.phpstan holds, or null')]
@@ -70,6 +148,71 @@ final class ProjectTest extends TestCase
         Assert::assertNull(Project::at($project->root)->exclude());
 
         Assert::assertNull(Project::at($project->root)->settings());
+    }
+
+    #[TestDox('An installed.json that is unreadable, not valid JSON or not a JSON object is refused, naming it')]
+    public function testRefusesABrokenInstalledJson(): void
+    {
+        $project = new TemporaryProject();
+
+        $project->composer([]);
+
+        $file = $project->root . '/vendor/composer/installed.json';
+
+        $project->write('vendor/composer/installed.json', '{');
+
+        $this->assertPackageExtensionsRefused($project, $file . ' is not valid JSON.');
+
+        $project->write('vendor/composer/installed.json', '"text"');
+
+        $this->assertPackageExtensionsRefused($project, $file . ' is not a JSON object.');
+
+        chmod($file, 0o000);
+
+        try {
+            $this->assertPackageExtensionsRefused($project, $file . ' is not readable.');
+        } finally {
+            chmod($file, 0o644);
+        }
+    }
+
+    #[TestDox('A package extension that does not exist is refused')]
+    public function testRefusesAMissingPackageExtension(): void
+    {
+        $project = new TemporaryProject();
+
+        $project->composer([]);
+
+        $project->installed([
+            ['name' => 'bluenostrum/framework', 'extra' => ['phpstan' => ['includes' => ['extension.neon']]]],
+        ]);
+
+        $this->assertPackageExtensionsRefused(
+            $project,
+            'bluenostrum/framework declares vendor/bluenostrum/framework/extension.neon under extra.phpstan.includes,'
+            . ' which does not exist: reinstall it.',
+        );
+    }
+
+    #[DataProvider('provideRefusedPackageExtensions')]
+    #[TestDox('A package extension that is no .neon file inside the package is refused: $_dataName')]
+    public function testRefusesAnExtensionOutsideThePackage(mixed $include, string $quoted): void
+    {
+        $project = new TemporaryProject();
+
+        $project->composer([]);
+
+        $project->write('vendor/bluenostrum/framework/src/Rule.php');
+
+        $project->installed([
+            ['name' => 'bluenostrum/framework', 'extra' => ['phpstan' => ['includes' => [$include]]]],
+        ]);
+
+        $this->assertPackageExtensionsRefused(
+            $project,
+            'bluenostrum/framework declares ' . $quoted
+            . ' under extra.phpstan.includes, which is no .neon file inside the package: update or reinstall it.',
+        );
     }
 
     #[TestDox('A composer.json that is not valid JSON is refused, naming the file and keeping the cause')]

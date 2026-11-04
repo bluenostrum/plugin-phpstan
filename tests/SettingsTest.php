@@ -547,6 +547,31 @@ final class SettingsTest extends TestCase
         ];
     }
 
+    #[TestDox('An include an installed bluenostrum package declares already is refused, naming the package')]
+    public function testRefusesAnIncludeAPackageDeclares(): void
+    {
+        $directory = new TemporaryProject();
+
+        $project = $this->project($directory, [
+            'includes' => [
+                'vendor/acme/tool/extension.neon',
+                './vendor/bluenostrum/framework/extension.neon',
+                'vendor/bluenostrum/other/extension.neon',
+            ],
+        ]);
+
+        $directory->installed([
+            ['name' => 'bluenostrum/framework', 'extra' => ['phpstan' => ['includes' => ['extension.neon']]]],
+        ]);
+
+        $this->assertRefused($project, [
+            self::AT . '.includes holds "vendor/acme/tool/extension.neon' . self::NO_EXTENSION,
+            self::AT . '.includes holds "./vendor/bluenostrum/framework/extension.neon", which bluenostrum/framework'
+            . ' declares under extra.phpstan.includes and composer phpstan includes on its own: remove it.',
+            self::AT . '.includes holds "vendor/bluenostrum/other/extension.neon", which does not exist.',
+        ]);
+    }
+
     /** @param non-empty-list<string> $problems */
     #[DataProvider('provideRefusedSharedExclusions')]
     #[TestDox('Paths every tool leaves alone are refused with every problem: $_dataName')]

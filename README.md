@@ -44,6 +44,23 @@ doctrine, phpunit, strict, symfony, webmozart-assert). Under a checked-exception
 declaring the exceptions they let escape: PHPUnit runs them, so no caller acts on their `@throws`.
 Helpers and fakes under `tests/` still declare theirs.
 
+After it, the file includes every extension an installed `bluenostrum/*` package declares under
+`extra.phpstan.includes` in its own `composer.json`, the key `phpstan/extension-installer` reads,
+in the order Composer lists the packages. A package ships its rules to the projects requiring it
+that way, with nothing for a project to add:
+
+```json
+"extra": {
+    "phpstan": {
+        "includes": ["extension.neon"]
+    }
+}
+```
+
+Packages outside `bluenostrum/` are not read: `extension.neon` includes the upstream extensions it
+wants itself. A declared include that is no `.neon` file inside its package, or that is missing,
+stops the command with the package to update or reinstall.
+
 ## Settings
 
 What a project adds goes under `extra.bluenostrum.phpstan` in `composer.json`:
@@ -67,7 +84,7 @@ What a project adds goes under `extra.bluenostrum.phpstan` in `composer.json`:
                 }
             ],
             "stubFiles": ["resources/stubs/symfony.php"],
-            "includes": ["vendor/bluenostrum/framework/extension.neon"],
+            "includes": ["vendor/bluenostrum/legacy/phpstan/strict.neon"],
             "rules": ["App\\PhpStan\\NoDateTimeRule"],
             "services": [
                 {
@@ -86,7 +103,7 @@ What a project adds goes under `extra.bluenostrum.phpstan` in `composer.json`:
 | `excludePaths` | Exclusions, each the `paths` PHPStan leaves alone and the `reason` it cannot analyse the code there; a path or pattern starts strictly inside an analysed path (`tests/Fixture/*`, not `tests` or `tests/*`) |
 | `ignoreErrors` | Ignores, each an `identifier` or a `message` (one of the two), the `paths` it is scoped to and the `reason` the error cannot be fixed there; a path may cover all of `tests`, never all of `src` |
 | `stubFiles` | Stub files, relative to the root; each must exist |
-| `includes` | `.neon` files under `vendor/bluenostrum/`, or the project's own `extension.neon` at the root, the extension it ships to its consumers |
+| `includes` | `.neon` files under `vendor/bluenostrum/` that their package does not declare, or the project's own `extension.neon` at the root, the extension it ships to its consumers |
 | `rules` | Rule classes added to `rules:` |
 | `services` | Rule services added to `services:`, each a `class` with its `arguments`, tagged `phpstan.rules.rule` |
 
@@ -98,7 +115,8 @@ configuration, and writes nothing:
 - A path that is absolute, climbs out with `..`, does not exist, lies in no analysed path or
   covers one whole; a pattern that starts at all of one (`src/*`) or matches the whole project
   (`*.php`).
-- An include from anywhere but `vendor/bluenostrum/` or the root `extension.neon`.
+- An include from anywhere but `vendor/bluenostrum/` or the root `extension.neon`, or one an
+  installed package declares already, which would be included twice.
 - A field or setting it does not know.
 
 Nothing a setting can say switches a shared rule or check off: the level, the strictness options,
