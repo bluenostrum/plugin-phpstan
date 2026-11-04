@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-04
+
 ### Added
 
 - `extra.bluenostrum.exclude` in `composer.json`, read by every bluenostrum tool plugin, lists once the paths that hold no code to check: exclusions of `paths`, relative to the root, with only `*` a wildcard, matching within one segment, and the `reason`. `composer phpstan` adds every file or directory they match to `excludePaths`, after the `excludePaths` of `extra.bluenostrum.phpstan`; a directory never excludes a sibling sharing its name, and a name holding `*`, `?`, `[` or `]` is bracketed so PHPStan reads it literally. It refuses, with every problem at once and after those of the other settings, an exclusion with an unknown field or without `paths` or `reason`, a path that is absolute, climbs with `..`, is the whole project or matches nothing, and, one problem per directory, a path that is a layout directory (`bin`, `public`, `src`, `tests`) or matches everything directly inside one, dotfiles included.
@@ -65,7 +67,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.0.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.1.0...HEAD
+[2.1.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.0.0...2.1.0
 [2.0.0]: https://github.com/bluenostrum/plugin-phpstan/compare/1.32.0...2.0.0
 [1.32.0]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.2...1.32.0
 [1.31.2]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.1...1.31.2
