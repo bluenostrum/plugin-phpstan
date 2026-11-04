@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-04
+
 ### Changed
 
 - The package is a Composer plugin providing `composer phpstan`: it writes the repository's `var/phpstan.neon`, from the package's `extension.neon` and the settings under `extra.bluenostrum.phpstan` in `composer.json`, with every path written relative to that file, and runs PHPStan on it with `XDEBUG_MODE=off` and a 2G memory limit. The command line is the package's, so nothing narrows the run; a repository deletes its `phpstan.neon` and its `phpstan` script and allows the plugin in `config.allow-plugins`. The root holds no tool file and `.gitignore` needs no entry, since `var/` is ignored already; an editor points at `var/phpstan.neon`. `extra.bluenostrum.plugin` declares the command and the settings key to `bluenostrum/plugin-captainhook`.
@@ -59,7 +61,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/1.32.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/bluenostrum/plugin-phpstan/compare/1.32.0...2.0.0
 [1.32.0]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.2...1.32.0
 [1.31.2]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.1...1.31.2
 [1.31.1]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.0...1.31.1
