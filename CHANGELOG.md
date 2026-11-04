@@ -9,6 +9,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Changed
+
+- `BuiltInSensitiveParameters` keys the methods by declaring class and then method, apart from the functions, and `isSensitive($callable, $parameter)` becomes `isSensitiveFunctionParameter($function, $parameter)` and `isSensitiveMethodParameter($class, $method, $parameter)`. No generated key is a `Class::method` string any more, so the repository drops its skip of Rector's `UseClassKeywordForClassNameResolutionRector` on the file. `bin/generate-sensitive-parameters` writes the new shape; the marks are unchanged.
+
 ## [2.2.0] - 2026-11-04
 
 ### Added

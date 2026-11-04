@@ -160,19 +160,6 @@
                 "verify": [
                     "phpstan"
                 ]
-            },
-            "rector": {
-                "skip": [
-                    {
-                        "paths": [
-                            "src/Rule/BuiltInSensitiveParameters.php"
-                        ],
-                        "reason": "The generated lookup keys are lowercased Class::method strings, not class references.",
-                        "rules": [
-                            "Rector\\CodingStyle\\Rector\\String_\\UseClassKeywordForClassNameResolutionRector"
-                        ]
-                    }
-                ]
             }
         },
         "captainhook": {

@@ -169,14 +169,18 @@ final readonly class SensitiveParameterForwardingRule implements Rule
 
         if ($callee instanceof FunctionReflection) {
             return $callee->isBuiltin()
-                && $this->builtInSensitiveParameters->isSensitive($callee->getName(), $parameter->getName());
+                && $this->builtInSensitiveParameters->isSensitiveFunctionParameter(
+                    $callee->getName(),
+                    $parameter->getName(),
+                );
         }
 
         $declaringClass = $callee->getDeclaringClass();
 
         return $declaringClass->isBuiltin()
-            && $this->builtInSensitiveParameters->isSensitive(
-                $declaringClass->getName() . '::' . $callee->getName(),
+            && $this->builtInSensitiveParameters->isSensitiveMethodParameter(
+                $declaringClass->getName(),
+                $callee->getName(),
                 $parameter->getName(),
             );
     }

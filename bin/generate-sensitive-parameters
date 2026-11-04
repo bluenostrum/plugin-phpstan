@@ -93,7 +93,8 @@ if (! mkdir($workDirectory, 0700)) {
 
 $parser     = new ParserFactory()->createForHostVersion();
 $nodeFinder = new NodeFinder();
-$map        = [];
+$functions  = [];
+$methods    = [];
 
 // The engine's stubs (Zend/, main/) belong to what PHP reports as "Core".
 $extensions = ['core' => true];
@@ -109,7 +110,7 @@ foreach (stubs($workDirectory) as $path => $code) {
     // Signatures behind #if/#else are all parsed; their marks are merged.
     foreach ($nodeFinder->findInstanceOf($nodes, Function_::class) as $function) {
         foreach (sensitiveParameters($function) as $name) {
-            $map[$function->namespacedName->toLowerString()][$name] = true;
+            $functions[$function->namespacedName->toLowerString()][$name] = true;
         }
     }
 
@@ -120,8 +121,7 @@ foreach (stubs($workDirectory) as $path => $code) {
 
         foreach ($classLike->getMethods() as $classMethod) {
             foreach (sensitiveParameters($classMethod) as $name) {
-                $key              = $classLike->namespacedName->toLowerString() . '::' . $classMethod->name->toLowerString();
-                $map[$key][$name] = true;
+                $methods[$classLike->namespacedName->toLowerString()][$classMethod->name->toLowerString()][$name] = true;
             }
         }
     }
@@ -130,8 +130,15 @@ foreach (stubs($workDirectory) as $path => $code) {
 array_map('unlink', glob($workDirectory . '/*') ?: []);
 rmdir($workDirectory);
 
-ksort($map);
+ksort($functions);
+ksort($methods);
 ksort($extensions);
+
+/** @param array<string, true> $names */
+function parameterList(array $names): string
+{
+    return implode(', ', array_map(static fn (string $name): string => var_export($name, true), array_keys($names)));
+}
 
 $extensionEntries = '';
 
@@ -139,14 +146,24 @@ foreach (array_keys($extensions) as $extension) {
     $extensionEntries .= sprintf("        %s,\n", var_export($extension, true));
 }
 
-$entries = '';
+$functionEntries = '';
 
-foreach ($map as $callable => $names) {
-    $entries .= sprintf(
-        "        %s => [%s],\n",
-        var_export($callable, true),
-        implode(', ', array_map(static fn (string $name): string => var_export($name, true), array_keys($names))),
-    );
+foreach ($functions as $function => $names) {
+    $functionEntries .= sprintf("        %s => [%s],\n", var_export($function, true), parameterList($names));
+}
+
+$methodEntries = '';
+
+foreach ($methods as $class => $classMethods) {
+    ksort($classMethods);
+
+    $methodEntries .= sprintf("        %s => [\n", var_export($class, true));
+
+    foreach ($classMethods as $method => $names) {
+        $methodEntries .= sprintf("            %s => [%s],\n", var_export($method, true), parameterList($names));
+    }
+
+    $methodEntries .= "        ],\n";
 }
 
 $source = <<<PHP
@@ -156,7 +173,6 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Rule;
 
-use function array_key_exists;
 use function in_array;
 use function strtolower;
 
@@ -173,8 +189,12 @@ final readonly class BuiltInSensitiveParameters
     private const array EXTENSIONS = [
 %s    ];
 
-    /** Keyed by lowercased function name or declaring class::method name. */
-    private const array PARAMETERS = [
+    /** Keyed by lowercased function name. */
+    private const array FUNCTIONS = [
+%s    ];
+
+    /** Keyed by lowercased declaring class name, then lowercased method name. */
+    private const array METHODS = [
 %s    ];
 
     /**
@@ -194,18 +214,26 @@ final readonly class BuiltInSensitiveParameters
         return in_array(\$extension, self::EXTENSIONS, true);
     }
 
-    /** @param string \$callable a function name, or a declaring class::method name */
-    public function isSensitive(string \$callable, string \$parameter): bool
+    public function isSensitiveFunctionParameter(string \$function, string \$parameter): bool
     {
-        \$callable = strtolower(\$callable);
+        return in_array(\$parameter, self::FUNCTIONS[strtolower(\$function)] ?? [], true);
+    }
 
-        return array_key_exists(\$callable, self::PARAMETERS)
-            && in_array(\$parameter, self::PARAMETERS[\$callable], true);
+    /** @param string \$class the class declaring the method, so inherited methods and subclasses match */
+    public function isSensitiveMethodParameter(string \$class, string \$method, string \$parameter): bool
+    {
+        return in_array(\$parameter, self::METHODS[strtolower(\$class)][strtolower(\$method)] ?? [], true);
     }
 }
 
 PHP;
 
-file_put_contents(TARGET, sprintf($source, PHP_SRC_TAG, $extensionEntries, $entries));
+file_put_contents(TARGET, sprintf($source, PHP_SRC_TAG, $extensionEntries, $functionEntries, $methodEntries));
 
-printf("Wrote %d entries for %d extensions to %s\n", count($map), count($extensions), realpath(TARGET));
+printf(
+    "Wrote %d functions and %d classes for %d extensions to %s\n",
+    count($functions),
+    count($methods),
+    count($extensions),
+    realpath(TARGET),
+);

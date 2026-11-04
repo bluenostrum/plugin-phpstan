@@ -73,7 +73,7 @@ final class BuiltInSensitiveParametersTest extends TestCase
                 continue;
             }
 
-            $missing = array_merge($missing, $this->unlisted($function, $reflectionFunction));
+            $missing = array_merge($missing, $this->unlisted(null, $reflectionFunction));
         }
 
         foreach ([...get_declared_classes(), ...get_declared_interfaces()] as $class) {
@@ -88,62 +88,106 @@ final class BuiltInSensitiveParametersTest extends TestCase
                     continue;
                 }
 
-                $missing = array_merge(
-                    $missing,
-                    $this->unlisted($class . '::' . $reflectionMethod->getName(), $reflectionMethod),
-                );
+                $missing = array_merge($missing, $this->unlisted($class, $reflectionMethod));
             }
         }
 
         Assert::assertSame([], $missing);
     }
 
-    #[TestDox('isSensitive() ignores the case of the callable')]
-    public function testIsSensitiveIgnoresTheCaseOfTheCallable(): void
+    #[TestDox('isSensitiveFunctionParameter() ignores the case of the function')]
+    public function testIsSensitiveFunctionParameterIgnoresTheCaseOfTheFunction(): void
     {
-        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('Password_Hash', 'password'));
+        $map = $this->builtInSensitiveParameters();
 
-        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('pdo::__CONSTRUCT', 'password'));
+        Assert::assertTrue($map->isSensitiveFunctionParameter('Password_Hash', 'password'));
     }
 
-    #[TestDox('isSensitive() matches marked function and method parameters')]
-    public function testIsSensitiveMatchesMarkedFunctionAndMethodParameters(): void
+    #[TestDox('isSensitiveFunctionParameter() matches a marked parameter')]
+    public function testIsSensitiveFunctionParameterMatchesAMarkedParameter(): void
     {
-        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('password_hash', 'password'));
+        $map = $this->builtInSensitiveParameters();
 
-        Assert::assertTrue($this->builtInSensitiveParameters()->isSensitive('PDO::__construct', 'password'));
+        Assert::assertTrue($map->isSensitiveFunctionParameter('password_hash', 'password'));
     }
 
-    #[TestDox('isSensitive() rejects unmarked parameters and unknown callables')]
-    public function testIsSensitiveRejectsUnmarkedParametersAndUnknownCallables(): void
+    #[TestDox('isSensitiveFunctionParameter() rejects unmarked parameters, unknown functions and methods')]
+    public function testIsSensitiveFunctionParameterRejectsUnmarkedParametersUnknownFunctionsAndMethods(): void
     {
-        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('password_hash', 'algo'));
+        $map = $this->builtInSensitiveParameters();
 
-        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('hash', 'data'));
+        Assert::assertFalse($map->isSensitiveFunctionParameter('password_hash', 'algo'));
 
-        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('PDO::__construct', 'dsn'));
+        Assert::assertFalse($map->isSensitiveFunctionParameter('hash', 'data'));
+
+        Assert::assertFalse($map->isSensitiveFunctionParameter('connect', 'password'));
+    }
+
+    #[TestDox('isSensitiveMethodParameter() ignores the case of the class and the method')]
+    public function testIsSensitiveMethodParameterIgnoresTheCaseOfTheClassAndTheMethod(): void
+    {
+        $map = $this->builtInSensitiveParameters();
+
+        Assert::assertTrue($map->isSensitiveMethodParameter('pdo', '__CONSTRUCT', 'password'));
+    }
+
+    #[TestDox('isSensitiveMethodParameter() matches a marked parameter')]
+    public function testIsSensitiveMethodParameterMatchesAMarkedParameter(): void
+    {
+        $map = $this->builtInSensitiveParameters();
+
+        Assert::assertTrue($map->isSensitiveMethodParameter('PDO', '__construct', 'password'));
+    }
+
+    #[TestDox('isSensitiveMethodParameter() rejects unmarked parameters, unknown methods, classes and functions')]
+    public function testIsSensitiveMethodParameterRejectsUnmarkedParametersUnknownMethodsClassesAndFunctions(): void
+    {
+        $map = $this->builtInSensitiveParameters();
+
+        Assert::assertFalse($map->isSensitiveMethodParameter('PDO', '__construct', 'dsn'));
+
+        Assert::assertFalse($map->isSensitiveMethodParameter('PDO', 'prepare', 'query'));
+
+        Assert::assertFalse($map->isSensitiveMethodParameter('mysqli_stmt', 'connect', 'password'));
+
+        Assert::assertFalse($map->isSensitiveMethodParameter('password_hash', 'password_hash', 'password'));
     }
 
     #[TestDox('Parameter names are matched exactly')]
     public function testParameterNamesAreMatchedExactly(): void
     {
-        Assert::assertFalse($this->builtInSensitiveParameters()->isSensitive('password_hash', 'Password'));
+        $map = $this->builtInSensitiveParameters();
+
+        Assert::assertFalse($map->isSensitiveFunctionParameter('password_hash', 'Password'));
+
+        Assert::assertFalse($map->isSensitiveMethodParameter('PDO', '__construct', 'Password'));
     }
 
-    /** @return list<string> */
-    private function unlisted(string $callable, ReflectionFunctionAbstract $reflectionFunctionAbstract): array
+    /**
+     * The marked parameters of a built-in function, or of a method of $class, that the map lacks.
+     *
+     * @return list<string>
+     */
+    private function unlisted(string|null $class, ReflectionFunctionAbstract $reflectionFunctionAbstract): array
     {
         $unlisted = [];
 
+        $name = $reflectionFunctionAbstract->getName();
+
         foreach ($reflectionFunctionAbstract->getParameters() as $reflectionParameter) {
-            if (
-                $reflectionParameter->getAttributes(SensitiveParameter::class) === []
-                || $this->builtInSensitiveParameters()->isSensitive($callable, $reflectionParameter->getName())
-            ) {
+            $parameter = $reflectionParameter->getName();
+
+            $listed = $class === null
+                ? $this->builtInSensitiveParameters()->isSensitiveFunctionParameter($name, $parameter)
+                : $this->builtInSensitiveParameters()->isSensitiveMethodParameter($class, $name, $parameter);
+
+            if ($reflectionParameter->getAttributes(SensitiveParameter::class) === [] || $listed) {
                 continue;
             }
 
-            $unlisted[] = sprintf('%s($%s)', $callable, $reflectionParameter->getName());
+            $unlisted[] = $class === null
+                ? sprintf('%s($%s)', $name, $parameter)
+                : sprintf('%s->%s($%s)', $class, $name, $parameter);
         }
 
         return $unlisted;

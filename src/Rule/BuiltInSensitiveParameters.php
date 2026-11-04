@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Rule;
 
-use function array_key_exists;
 use function in_array;
 use function strtolower;
 
@@ -88,8 +87,8 @@ final readonly class BuiltInSensitiveParameters
         'zlib',
     ];
 
-    /** Keyed by lowercased function name or declaring class::method name. */
-    private const array PARAMETERS = [
+    /** Keyed by lowercased function name. */
+    private const array FUNCTIONS = [
         'crypt' => ['string'],
         'ftp_login' => ['password'],
         'hash_equals' => ['known_string', 'user_string'],
@@ -104,10 +103,6 @@ final readonly class BuiltInSensitiveParameters
         'ldap_connect_wallet' => ['password'],
         'ldap_exop_passwd' => ['old_password', 'new_password'],
         'ldap_sasl_bind' => ['password'],
-        'mysqli::__construct' => ['password'],
-        'mysqli::change_user' => ['password'],
-        'mysqli::connect' => ['password'],
-        'mysqli::real_connect' => ['password'],
         'mysqli_change_user' => ['password'],
         'mysqli_connect' => ['password'],
         'mysqli_real_connect' => ['password'],
@@ -144,8 +139,6 @@ final readonly class BuiltInSensitiveParameters
         'openssl_x509_check_private_key' => ['private_key'],
         'password_hash' => ['password'],
         'password_verify' => ['password'],
-        'pdo::__construct' => ['password'],
-        'pdo::connect' => ['password'],
         'pg_change_password' => ['password'],
         'sodium_base642bin' => ['string'],
         'sodium_bin2base64' => ['string'],
@@ -213,11 +206,31 @@ final readonly class BuiltInSensitiveParameters
         'sodium_memzero' => ['string'],
         'sodium_pad' => ['string'],
         'sodium_unpad' => ['string'],
-        'uri\\rfc3986\\uri::withuserinfo' => ['userinfo'],
-        'uri\\whatwg\\url::withpassword' => ['password'],
-        'ziparchive::setencryptionindex' => ['password'],
-        'ziparchive::setencryptionname' => ['password'],
-        'ziparchive::setpassword' => ['password'],
+    ];
+
+    /** Keyed by lowercased declaring class name, then lowercased method name. */
+    private const array METHODS = [
+        'mysqli' => [
+            '__construct' => ['password'],
+            'change_user' => ['password'],
+            'connect' => ['password'],
+            'real_connect' => ['password'],
+        ],
+        'pdo' => [
+            '__construct' => ['password'],
+            'connect' => ['password'],
+        ],
+        'uri\\rfc3986\\uri' => [
+            'withuserinfo' => ['userinfo'],
+        ],
+        'uri\\whatwg\\url' => [
+            'withpassword' => ['password'],
+        ],
+        'ziparchive' => [
+            'setencryptionindex' => ['password'],
+            'setencryptionname' => ['password'],
+            'setpassword' => ['password'],
+        ],
     ];
 
     /**
@@ -237,12 +250,14 @@ final readonly class BuiltInSensitiveParameters
         return in_array($extension, self::EXTENSIONS, true);
     }
 
-    /** @param string $callable a function name, or a declaring class::method name */
-    public function isSensitive(string $callable, string $parameter): bool
+    public function isSensitiveFunctionParameter(string $function, string $parameter): bool
     {
-        $callable = strtolower($callable);
+        return in_array($parameter, self::FUNCTIONS[strtolower($function)] ?? [], true);
+    }
 
-        return array_key_exists($callable, self::PARAMETERS)
-            && in_array($parameter, self::PARAMETERS[$callable], true);
+    /** @param string $class the class declaring the method, so inherited methods and subclasses match */
+    public function isSensitiveMethodParameter(string $class, string $method, string $parameter): bool
+    {
+        return in_array($parameter, self::METHODS[strtolower($class)][strtolower($method)] ?? [], true);
     }
 }
