@@ -4,20 +4,29 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan;
 
+use Bluenostrum\Composer\InvalidSettings;
+use Bluenostrum\Composer\Problems;
+use Bluenostrum\Composer\Project;
+use Bluenostrum\Composer\SharedExclusions;
+use RuntimeException;
+
 use function array_any;
 use function array_is_list;
 use function array_keys;
+use function array_map;
 use function explode;
 use function file_exists;
 use function implode;
 use function in_array;
 use function is_array;
+use function is_dir;
 use function is_file;
 use function is_string;
 use function sprintf;
 use function str_ends_with;
 use function str_starts_with;
 use function strpbrk;
+use function strtr;
 use function trim;
 
 /**
@@ -48,6 +57,11 @@ final class Settings
 
     private const string OWN_EXTENSION = 'extension.neon';
 
+    /** How the refusal of the settings reads after the file. */
+    private const string FAULT = 'weakens the PHPStan configuration';
+
+    /** The characters PHPStan takes a path holding one of as an fnmatch() pattern, bracketed to stay literal. */
+    private const array FNMATCH = ['*' => '[*]', '?' => '[?]', '[' => '[[]'];
 
     private readonly Problems $problems;
 
@@ -185,12 +199,14 @@ final class Settings
      * extension.neon at the root, which it ships to its consumers.
      *
      * @return list<string>
+     *
+     * @throws RuntimeException When the installed packages cannot be read.
      */
     private function includes(mixed $value): array
     {
         $includes = [];
 
-        $declared = $this->project->packageExtensions();
+        $declared = PackageExtensions::of($this->project);
 
         foreach ($this->problems->strings(self::AT, 'includes', $value, 'extension') as $path) {
             $relative = Project::relative($path);
@@ -252,22 +268,44 @@ final class Settings
         return $relative === self::OWN_EXTENSION || str_starts_with($relative, self::VENDOR);
     }
 
-    /** @throws InvalidSettings */
+    /**
+     * A match of extra.bluenostrum.exclude as excludePaths takes it literally. PHPStan takes a path
+     * holding *, ?, [ or ] as an fnmatch() pattern, which matches no file below a directory, so
+     * such a path has those characters bracketed and, for a directory, its contents matched; any
+     * other path is excluded as it is, a directory with everything below it and no sibling sharing
+     * its name.
+     */
+    private function literal(string $relative): string
+    {
+        if (strpbrk($relative, '*?[]') === false) {
+            return $relative;
+        }
+
+        $pattern = strtr($relative, self::FNMATCH);
+
+        return is_dir($this->project->root . '/' . $relative) ? $pattern . '/*' : $pattern;
+    }
+
+    /**
+     * @throws InvalidSettings
+     * @throws RuntimeException When the installed packages cannot be read.
+     */
     public static function of(Project $project): self
     {
         $settings = new self([], [], [], [], [], [], [], $project);
 
-        $parsed = $settings->parse($project->settings());
+        $parsed = $settings->parse($project->settings(self::KEY));
 
         $problems = $settings->problems->all();
 
         if ($problems !== []) {
-            throw InvalidSettings::of($project->file(), $problems);
+            throw InvalidSettings::of($project->file(), self::FAULT, $problems);
         }
 
         return $parsed;
     }
 
+    /** @throws RuntimeException When the installed packages cannot be read. */
     private function parse(mixed $settings): self
     {
         if ($settings !== null && (! is_array($settings) || ($settings !== [] && array_is_list($settings)))) {
@@ -302,9 +340,11 @@ final class Settings
 
         $services = $this->services($settings['services'] ?? null);
 
+        $shared = array_map($this->literal(...), SharedExclusions::paths($this->project, $this->problems));
+
         return new self(
             $paths,
-            [...$excludePaths, ...SharedExclusions::paths($this->project, $this->problems)],
+            [...$excludePaths, ...$shared],
             $ignoreErrors,
             $stubFiles,
             $includes,

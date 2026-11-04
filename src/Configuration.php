@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan;
 
+use Bluenostrum\Composer\InvalidSettings;
+use Bluenostrum\Composer\Project;
 use Nette\Neon\Neon;
 use RuntimeException;
 
@@ -77,7 +79,7 @@ final readonly class Configuration
         $data = [
             'includes' => [
                 self::extension($project),
-                ...self::up(array_keys($project->packageExtensions())),
+                ...self::up(array_keys(PackageExtensions::of($project))),
                 ...self::up($settings->includes),
             ],
         ];

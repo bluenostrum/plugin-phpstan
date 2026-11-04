@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Composer;
 
+use Bluenostrum\Composer\Project;
 use Bluenostrum\PhpStan\Configuration;
-use Bluenostrum\PhpStan\Project;
 use Composer\Command\BaseCommand;
 use Composer\Util\Platform;
 use Composer\Util\ProcessExecutor;

@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests;
 
-use Bluenostrum\PhpStan\InvalidSettings;
-use Bluenostrum\PhpStan\Problems;
-use Bluenostrum\PhpStan\Project;
+use Bluenostrum\Composer\InvalidSettings;
+use Bluenostrum\Composer\Project;
 use Bluenostrum\PhpStan\Settings;
-use Bluenostrum\PhpStan\SharedExclusions;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -19,9 +17,6 @@ use function implode;
 use function mkdir;
 
 #[CoversClass(Settings::class)]
-#[CoversClass(InvalidSettings::class)]
-#[CoversClass(Problems::class)]
-#[CoversClass(SharedExclusions::class)]
 final class SettingsTest extends TestCase
 {
     private const string AT = 'extra.bluenostrum.phpstan';

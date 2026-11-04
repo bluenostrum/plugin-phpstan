@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests;
 
+use Bluenostrum\Composer\InvalidSettings;
+use Bluenostrum\Composer\Project;
 use Bluenostrum\PhpStan\Configuration;
-use Bluenostrum\PhpStan\InvalidSettings;
-use Bluenostrum\PhpStan\Project;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
