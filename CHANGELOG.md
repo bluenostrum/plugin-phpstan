@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-04
+
 ### Added
 
 - `extension.neon` exempts test classes, the files under `tests/` named `*Test.php`, from declaring the checked exceptions they let escape (`missingType.checkedException`): PHPUnit runs a test method and reports what it throws, so no caller acts on its `@throws`. Every other file, test helpers and fakes under `tests/` included, still declares them under a checked-exception policy, such as the one `bluenostrum/framework`'s extension sets. A project without such a policy never meets the error, so the entry does not report going unmatched.
@@ -71,7 +73,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.1.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.2.0...HEAD
+[2.2.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.0.0...2.1.0
 [2.0.0]: https://github.com/bluenostrum/plugin-phpstan/compare/1.32.0...2.0.0
 [1.32.0]: https://github.com/bluenostrum/plugin-phpstan/compare/1.31.2...1.32.0
