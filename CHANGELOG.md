@@ -16,6 +16,7 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 - The rules live under `src/Rule/` and their tests under `tests/Rule/`, the fixtures under `tests/Rule/Fixture/`; the namespaces are unchanged.
 - `nette/neon` is a runtime requirement, for the generated file.
 - The repository itself takes the other tools from the sibling plugins at 2.0, as its consumers do: the scripts and the hand-written `phpcs.xml.dist` and `rector.php` are gone, with the rule fixtures left out under `extra.bluenostrum` instead; its own `phpstan` script runs the package's command on the repository itself, so the hand-written root `phpstan.neon` is gone too, its fixture exclusion moved under `extra.bluenostrum.phpstan`.
+- The repository runs Psalm through `bluenostrum/plugin-psalm`: `psalm.xml` is gone, and what it added to the shared configuration lives under `extra.bluenostrum.psalm` in `composer.json`. The plugin brings Psalm 7 itself, so `vimeo/psalm` leaves `require-dev`.
 
 ### Removed
 

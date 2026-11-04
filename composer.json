@@ -27,6 +27,7 @@
         "bluenostrum/plugin-dependency-analyser": "^2.0",
         "bluenostrum/plugin-infection": "^2.0",
         "bluenostrum/plugin-phpcs": "^2.0",
+        "bluenostrum/plugin-psalm": "^1.0",
         "bluenostrum/plugin-rector": "^2.0",
         "composer/composer": "^2.10",
         "doctrine/orm": "^3.7",
@@ -34,8 +35,7 @@
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpunit/phpunit": "^13.4.6",
         "roave/security-advisories": "dev-latest",
-        "symfony/process": "^8.1",
-        "vimeo/psalm": "^7.0.0"
+        "symfony/process": "^8.1"
     },
     "repositories": [
         {
@@ -62,6 +62,11 @@
             "name": "plugin-dependency-analyser",
             "type": "vcs",
             "url": "https://github.com/bluenostrum/plugin-dependency-analyser"
+        },
+        {
+            "name": "plugin-psalm",
+            "type": "vcs",
+            "url": "https://github.com/bluenostrum/plugin-psalm"
         }
     ],
     "autoload": {
@@ -80,6 +85,7 @@
             "bluenostrum/plugin-dependency-analyser": true,
             "bluenostrum/plugin-infection": true,
             "bluenostrum/plugin-phpcs": true,
+            "bluenostrum/plugin-psalm": true,
             "bluenostrum/plugin-rector": true,
             "captainhook/captainhook-phar": true,
             "captainhook/plugin-composer": true,
@@ -186,6 +192,16 @@
                 "settings": "phpstan",
                 "verify": [
                     "phpstan"
+                ]
+            },
+            "psalm": {
+                "ignoreFiles": [
+                    {
+                        "paths": [
+                            "tests/Rule/Fixture"
+                        ],
+                        "reason": "The rule fixtures hold the code the rules report; they are not code to analyse."
+                    }
                 ]
             },
             "rector": {
