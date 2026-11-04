@@ -52,6 +52,26 @@ final class ProjectTest extends TestCase
         Assert::assertNull(Project::at($project->root)->settings());
     }
 
+    #[TestDox('The paths every tool leaves alone are what extra.bluenostrum.exclude holds, or null')]
+    public function testReadsTheSharedExclusions(): void
+    {
+        $project = new TemporaryProject();
+
+        $exclude = [['paths' => ['fixtures'], 'reason' => 'R.']];
+
+        $project->composer(['extra' => ['bluenostrum' => ['exclude' => $exclude, 'phpstan' => ['paths' => ['bin']]]]]);
+
+        Assert::assertSame($exclude, Project::at($project->root)->exclude());
+
+        Assert::assertSame(['paths' => ['bin']], Project::at($project->root)->settings());
+
+        $project->composer(['extra' => ['bluenostrum' => 'none']]);
+
+        Assert::assertNull(Project::at($project->root)->exclude());
+
+        Assert::assertNull(Project::at($project->root)->settings());
+    }
+
     #[TestDox('A composer.json that is not valid JSON is refused, naming the file and keeping the cause')]
     public function testRefusesInvalidJson(): void
     {

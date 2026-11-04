@@ -87,6 +87,34 @@ final class ConfigurationTest extends TestCase
         );
     }
 
+    #[TestDox('The paths every tool leaves alone are excluded one level up, after the own exclusions')]
+    public function testExcludesTheSharedPaths(): void
+    {
+        $project = $this->project(null);
+
+        $project->write('fixtures/project/composer.json', '{}');
+
+        $project->write('resources/generated/A.php');
+
+        $project->composer([
+            'extra' => [
+                'bluenostrum' => [
+                    'phpstan' => ['excludePaths' => [['paths' => ['src/Legacy/*'], 'reason' => 'R.']]],
+                    'exclude' => [
+                        ['paths' => ['fixtures', 'resources/*/A.php', 'resources/stubs/symfony.php'], 'reason' => 'R.'],
+                    ],
+                ],
+            ],
+        ]);
+
+        Assert::assertSame(
+            self::HEADER . "includes:\n    - " . $this->extension() . "\n\n"
+            . "parameters:\n    excludePaths:\n        - ../src/Legacy/*\n        - ../fixtures\n"
+            . "        - ../resources/generated/A.php\n        - ../resources/stubs/symfony.php\n",
+            Configuration::for(Project::at($project->root)),
+        );
+    }
+
     #[TestDox('A project without settings includes the shared extension and nothing else')]
     public function testIncludesTheExtensionAlone(): void
     {

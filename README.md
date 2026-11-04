@@ -101,6 +101,37 @@ configuration, and writes nothing:
 Nothing a setting can say switches a shared rule or check off: the level, the strictness options,
 the shared rules and the upstream extensions are not settings.
 
+### Paths no tool checks
+
+A path that holds no code to check, such as fixtures, generated files or a test project, goes
+once under `extra.bluenostrum.exclude`, which every bluenostrum tool plugin reads, instead of once
+per tool:
+
+```json
+"extra": {
+    "bluenostrum": {
+        "exclude": [
+            {
+                "paths": ["tests/Fixture", "resources/generated/*.php"],
+                "reason": "Fixtures and generated code hold nothing to check."
+            }
+        ]
+    }
+}
+```
+
+Each entry holds `paths`, relative to the root, and the `reason` they hold no code to check. A `*`
+matches any characters within one path segment, never across `/`, and is expanded against the
+root. Every file or directory a path matches is added to `excludePaths`, as an `excludePaths`
+entry of `extra.bluenostrum.phpstan` is, which keeps working alongside. The command refuses, with
+the other problems:
+
+- An `exclude` that is no list, an entry that is no object of `paths` and `reason`, an entry
+  without either or with a field it does not know.
+- A path that is absolute or climbs out with `..`, or that matches nothing.
+- A path that is, or matches, the root itself or a whole layout directory: `bin`, `public`, `src`
+  or `tests`.
+
 `extra.bluenostrum.plugin` in this package's `composer.json` declares the command and the
 settings key to `bluenostrum/plugin-captainhook`, whose `verify` runs `composer phpstan`.
 

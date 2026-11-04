@@ -20,7 +20,8 @@ use function str_starts_with;
 use const JSON_THROW_ON_ERROR;
 
 /**
- * The project PHPStan runs on: its composer.json and the settings under extra.bluenostrum.phpstan.
+ * The project PHPStan runs on: its composer.json, the settings under extra.bluenostrum.phpstan and
+ * the paths under extra.bluenostrum.exclude, which every tool leaves alone.
  *
  * @internal Not part of the package's API; the phpstan command is.
  */
@@ -60,6 +61,21 @@ final readonly class Project
         }
 
         return new self($root, $composer);
+    }
+
+    /** @return array<mixed> what extra.bluenostrum holds, or nothing */
+    private function bluenostrum(): array
+    {
+        return $this->map($this->map($this->composer['extra'] ?? null)['bluenostrum'] ?? null);
+    }
+
+    /**
+     * What extra.bluenostrum.exclude holds, the paths every tool leaves alone, or null when
+     * composer.json sets nothing there.
+     */
+    public function exclude(): mixed
+    {
+        return $this->bluenostrum()['exclude'] ?? null;
     }
 
     public function file(): string
@@ -105,8 +121,6 @@ final readonly class Project
     /** What extra.bluenostrum.phpstan holds, or null when composer.json sets nothing there. */
     public function settings(): mixed
     {
-        $extra = $this->map($this->composer['extra'] ?? null);
-
-        return $this->map($extra['bluenostrum'] ?? null)[Settings::KEY] ?? null;
+        return $this->bluenostrum()[Settings::KEY] ?? null;
     }
 }

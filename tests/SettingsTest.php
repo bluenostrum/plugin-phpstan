@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests;
 
 use Bluenostrum\PhpStan\InvalidSettings;
+use Bluenostrum\PhpStan\Problems;
 use Bluenostrum\PhpStan\Project;
 use Bluenostrum\PhpStan\Settings;
 use PHPUnit\Framework\Assert;
@@ -17,6 +18,7 @@ use function implode;
 
 #[CoversClass(Settings::class)]
 #[CoversClass(InvalidSettings::class)]
+#[CoversClass(Problems::class)]
 final class SettingsTest extends TestCase
 {
     private const string AT = 'extra.bluenostrum.phpstan';
@@ -38,13 +40,13 @@ final class SettingsTest extends TestCase
     ];
 
     /**
-     * A project with src/, tests/, bin/ and resources/migrations/, a docs/ directory and the srcs/
-     * and tes/ siblings of the analysed paths, two stub files, the framework's extension and its
-     * own, whose composer.json holds the settings.
+     * A project with src/, tests/, bin/, public/ and resources/migrations/, a docs/ directory and
+     * the srcs/ and tes/ siblings of the analysed paths, two stub files, the framework's extension
+     * and its own, whose composer.json holds the settings and the paths every tool leaves alone.
      */
-    private function project(TemporaryProject $directory, mixed $settings): Project
+    private function project(TemporaryProject $directory, mixed $settings, mixed $exclude = null): Project
     {
-        $directory->settings($settings);
+        $directory->composer(['extra' => ['bluenostrum' => ['phpstan' => $settings, 'exclude' => $exclude]]]);
 
         $files = [
             'src/A.php',
@@ -52,6 +54,7 @@ final class SettingsTest extends TestCase
             'tests/ATest.php',
             'tests/Fixture/C.php',
             'bin/console',
+            'public/index.php',
             'resources/migrations/V1.php',
             'resources/stubs/symfony.php',
             'resources/stubs/twig.php',
@@ -69,6 +72,119 @@ final class SettingsTest extends TestCase
         }
 
         return Project::at($directory->root);
+    }
+
+    /** @return iterable<string, array{mixed, list<string>}> */
+    public static function provideRefusedSharedExclusions(): iterable
+    {
+        $at = 'extra.bluenostrum.exclude';
+
+        $inside = ': name the files or directories that hold no code to check, not a whole layout directory.';
+
+        yield 'an object' => [['paths' => ['docs'], 'reason' => 'R.'], [$at . ' must be a list.']];
+
+        yield 'a string' => ['docs', [$at . ' must be a list.']];
+
+        yield 'entries that are no object' => [
+            ['docs', [], ['paths' => ['docs'], 'reason' => 'R.']],
+            [
+                $at . '[0] must be an object of paths and reason.',
+                $at . '[1] must be an object of paths and reason.',
+            ],
+        ];
+
+        yield 'an entry with an unknown field, no paths and no reason' => [
+            [['path' => 'docs']],
+            [
+                $at . '[0].path is no setting: an entry holds paths and reason.',
+                $at . '[0].paths must list at least one path.',
+                $at . '[0].reason must say why the paths hold no code to check: no exclusion goes without one.',
+            ],
+        ];
+
+        yield 'an entry with empty paths and a blank reason, after a valid one' => [
+            [['paths' => ['docs'], 'reason' => 'R.'], ['paths' => [], 'reason' => ' ']],
+            [
+                $at . '[1].paths must list at least one path.',
+                $at . '[1].reason must say why the paths hold no code to check: no exclusion goes without one.',
+            ],
+        ];
+
+        yield 'paths that are no list, or hold a blank or a number' => [
+            [
+                ['paths' => 'docs', 'reason' => 'R.'],
+                ['paths' => [' '], 'reason' => 'R.'],
+                ['paths' => ['docs', 1], 'reason' => 'R.'],
+            ],
+            [
+                $at . '[0].paths must list at least one path.',
+                $at . '[1].paths must hold paths only.',
+                $at . '[2].paths must hold paths only.',
+            ],
+        ];
+
+        yield 'paths outside the project, missing, matching nothing and covering the root' => [
+            [
+                [
+                    'paths' => ['/tmp/docs', '../docs', 'docs/../src', 'lib', 'resources/*.php', 'd*/*.txt', '.', './'],
+                    'reason' => 'R.',
+                ],
+            ],
+            [
+                $at . '[0].paths holds "/tmp/docs' . self::OUTSIDE,
+                $at . '[0].paths holds "../docs' . self::OUTSIDE,
+                $at . '[0].paths holds "docs/../src' . self::OUTSIDE,
+                $at . '[0].paths holds "lib", which does not exist.',
+                $at . '[0].paths holds "resources/*.php", which matches nothing.',
+                $at . '[0].paths holds "d*/*.txt", which matches nothing.',
+                $at . '[0].paths holds ".", which covers the whole project: name the files or directories that hold'
+                . ' no code to check.',
+                $at . '[0].paths holds "./", which covers the whole project: name the files or directories that hold'
+                . ' no code to check.',
+            ],
+        ];
+
+        yield 'paths covering a layout directory' => [
+            [['paths' => ['src', './tests/', 'bin', 'public/', 'docs', 's*', 'p*'], 'reason' => 'R.']],
+            [
+                $at . '[0].paths holds "src", which covers all of src/' . $inside,
+                $at . '[0].paths holds "./tests/", which covers all of tests/' . $inside,
+                $at . '[0].paths holds "bin", which covers all of bin/' . $inside,
+                $at . '[0].paths holds "public/", which covers all of public/' . $inside,
+                $at . '[0].paths holds "s*", which covers all of src/' . $inside,
+                $at . '[0].paths holds "p*", which covers all of public/' . $inside,
+            ],
+        ];
+
+        yield 'a pattern covering every layout directory' => [
+            [['paths' => ['*'], 'reason' => 'R.']],
+            [$at . '[0].paths holds "*", which covers all of bin/, public/, src/ and tests/' . $inside],
+        ];
+    }
+
+    /**
+     * Paths every tool leaves alone, and what PHPStan excludes for them.
+     *
+     * @return iterable<string, array{mixed, list<string>}>
+     */
+    public static function provideSharedExclusions(): iterable
+    {
+        yield 'none' => [null, []];
+
+        yield 'an empty list' => [[], []];
+
+        yield 'a directory, a file and a pattern, across entries' => [
+            [
+                ['paths' => ['./docs/', 'tests/Fixture/C.php'], 'reason' => 'Examples and fixtures.'],
+                ['paths' => ['resources/stubs/*.php'], 'reason' => 'Stubs.'],
+            ],
+            ['docs', 'tests/Fixture/C.php', 'resources/stubs/symfony.php', 'resources/stubs/twig.php'],
+        ];
+
+        yield 'a pattern matching directories within one segment' => [
+            [['paths' => ['resources/*'], 'reason' => 'R.']],
+            ['resources/migrations', 'resources/phpstan', 'resources/stubs'],
+        ];
     }
 
     /**
@@ -236,6 +352,11 @@ final class SettingsTest extends TestCase
             [self::AT . '.excludePaths must be a list.'],
         ];
 
+        yield 'ignoreErrors and services that are no list' => [
+            ['ignoreErrors' => self::IGNORE, 'services' => 'App\\Rule\\C'],
+            [self::AT . '.ignoreErrors must be a list.', self::AT . '.services must be a list.'],
+        ];
+
         yield 'an exclusion that is no object' => [
             ['excludePaths' => ['tests/Fixture', []]],
             [
@@ -360,6 +481,37 @@ final class SettingsTest extends TestCase
     }
 
     /** @param list<string> $problems */
+    #[DataProvider('provideRefusedSharedExclusions')]
+    #[TestDox('Paths every tool leaves alone are refused with every problem: $_dataName')]
+    public function testRefusesSharedExclusions(mixed $exclude, array $problems): void
+    {
+        $directory = new TemporaryProject();
+
+        $project = $this->project($directory, null, $exclude);
+
+        $this->expectExceptionObject(new InvalidSettings(
+            $project->file() . " weakens the PHPStan configuration:\n- " . implode("\n- ", $problems),
+        ));
+
+        Settings::of($project);
+    }
+
+    #[TestDox('The problems of the shared exclusions follow those of the settings')]
+    public function testRefusesSharedExclusionsAfterTheSettings(): void
+    {
+        $directory = new TemporaryProject();
+
+        $project = $this->project($directory, ['services' => 'x'], 'docs');
+
+        $this->expectExceptionObject(new InvalidSettings(
+            $project->file() . " weakens the PHPStan configuration:\n- " . self::AT . ".services must be a list.\n- "
+            . 'extra.bluenostrum.exclude must be a list.',
+        ));
+
+        Settings::of($project);
+    }
+
+    /** @param list<string> $problems */
     #[DataProvider('provideWeakenedSettings')]
     #[TestDox('Settings that weaken the configuration are refused with every problem: $_dataName')]
     public function testRefusesWeakenedSettings(mixed $settings, array $problems): void
@@ -393,5 +545,17 @@ final class SettingsTest extends TestCase
             'rules' => $parsed->rules,
             'services' => $parsed->services,
         ]);
+    }
+
+    /** @param list<string> $expected */
+    #[DataProvider('provideSharedExclusions')]
+    #[TestDox('Paths every tool leaves alone join the exclusions, expanded: $_dataName')]
+    public function testTakesSharedExclusions(mixed $exclude, array $expected): void
+    {
+        $directory = new TemporaryProject();
+
+        $parsed = Settings::of($this->project($directory, ['excludePaths' => [self::EXCLUSION]], $exclude));
+
+        Assert::assertSame(['tests/Fixture', ...$expected], $parsed->excludePaths);
     }
 }
