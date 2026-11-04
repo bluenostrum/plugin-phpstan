@@ -11,6 +11,11 @@ parameters:
     reportAnyTypeWideningInVarTag: true
     reportPossiblyNonexistentConstantArrayOffset: true
     reportPossiblyNonexistentGeneralArrayOffset: true
+    ignoreErrors:
+        -
+            identifier: missingType.checkedException
+            path: %currentWorkingDirectory%/tests/*Test.php
+            reportUnmatched: false
     type_coverage:
         constant: 100
         param: 100

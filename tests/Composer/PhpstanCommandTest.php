@@ -82,6 +82,50 @@ final class PhpstanCommandTest extends TestCase
         return $project;
     }
 
+    #[TestDox('exempts test classes from declaring checked exceptions, and no other test code')]
+    public function testExemptsTestClassesFromDeclaringCheckedExceptions(): void
+    {
+        $project = $this->project(['includes' => ['extension.neon']]);
+
+        $project->write(
+            'extension.neon',
+            "parameters:\n    exceptions:\n        checkedExceptionClasses:\n            - Acme\\Failure\n"
+            . "        check:\n            missingCheckedExceptionInThrows: true\n",
+        );
+
+        $project->write(
+            'src/Failure.php',
+            "<?php\n\ndeclare(strict_types=1);\n\nnamespace Acme;\n\nuse RuntimeException;\n\n"
+            . "final class Failure extends RuntimeException\n{\n}\n",
+        );
+
+        $project->write(
+            'src/Thrower.php',
+            "<?php\n\ndeclare(strict_types=1);\n\nnamespace Acme;\n\nfinal class Thrower\n{\n"
+            . "    /** @throws Failure */\n    public static function fail(): void\n    {\n"
+            . "        throw new Failure();\n    }\n}\n",
+        );
+
+        foreach (['Helper', 'HelperTest'] as $class) {
+            $project->write(
+                'tests/' . $class . '.php',
+                "<?php\n\ndeclare(strict_types=1);\n\nnamespace Acme\\Tests;\n\nuse Acme\\Thrower;\n\n"
+                . 'final class ' . $class . "\n{\n    public function run(): void\n    {\n"
+                . "        Thrower::fail();\n    }\n}\n",
+            );
+        }
+
+        $process = $this->phpstan($project);
+
+        Assert::assertSame(1, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+
+        $output = $process->getOutput();
+
+        Assert::assertStringContainsString('Helper::run() throws checked exception', $output);
+
+        Assert::assertStringNotContainsString('HelperTest', $output);
+    }
+
     #[TestDox('leaves out what the shared exclusions match, and nothing beside it sharing its name')]
     public function testLeavesOutTheSharedExclusions(): void
     {

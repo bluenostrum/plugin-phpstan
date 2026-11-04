@@ -39,7 +39,10 @@ itself, and is rewritten on every run, so do not edit it; point an editor's PHPS
 `extension.neon` sets `level: max`, analyses `src/` and `tests/` and keeps its cache in
 `var/phpstan/`, all against the working directory; turns on the strictness options level max
 leaves off; registers the rules below; and includes the upstream PHPStan extensions (deprecation,
-doctrine, phpunit, strict, symfony, webmozart-assert).
+doctrine, phpunit, strict, symfony, webmozart-assert). Under a checked-exception policy, such as
+`bluenostrum/framework`'s, it exempts test classes, every `*Test.php` file under `tests/`, from
+declaring the exceptions they let escape: PHPUnit runs them, so no caller acts on their `@throws`.
+Helpers and fakes under `tests/` still declare theirs.
 
 ## Settings
 
@@ -58,9 +61,9 @@ What a project adds goes under `extra.bluenostrum.phpstan` in `composer.json`:
             ],
             "ignoreErrors": [
                 {
-                    "identifier": "missingType.checkedException",
-                    "paths": ["tests/*"],
-                    "reason": "Tests declare no @throws."
+                    "identifier": "argument.type",
+                    "paths": ["tests/Legacy/ClientTest.php"],
+                    "reason": "The test proves the client rejects what its signature forbids."
                 }
             ],
             "stubFiles": ["resources/stubs/symfony.php"],

@@ -9,6 +9,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Added
+
+- `extension.neon` exempts test classes, the files under `tests/` named `*Test.php`, from declaring the checked exceptions they let escape (`missingType.checkedException`): PHPUnit runs a test method and reports what it throws, so no caller acts on its `@throws`. Every other file, test helpers and fakes under `tests/` included, still declares them under a checked-exception policy, such as the one `bluenostrum/framework`'s extension sets. A project without such a policy never meets the error, so the entry does not report going unmatched.
+
 ## [2.1.0] - 2026-11-04
 
 ### Added
