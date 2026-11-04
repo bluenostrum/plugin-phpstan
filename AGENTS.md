@@ -8,7 +8,7 @@ This is a PHPStan extension package (`bluenostrum/plugin-phpstan`) providing cus
 
 ## Commands
 
-Every tool runs as a Composer command a sibling bluenostrum plugin provides, each owning its whole command line (no path or option narrows a run): `psalm`, `phpunit`, `phpcs` (`--fix` runs phpcbf), `rector` (`--fix` rewrites), `fix` (rector then phpcs, both fixing), `lint`, `deps`, `coverage`, `infection` (whole tree, CI, 100% MSI; `--diff` the files changed against `origin/main`). Also `composer audit`, `composer validate --strict`, `composer normalize --dry-run`. Composer never loads a root package as a plugin, so `phpstan` here is this repository's own script on its own hand-written `phpstan.neon`, which includes the shipped `extension.neon`. A scoped run by hand goes to the tool itself on the generated configuration: `vendor/bin/phpstan analyse src/Rule`, `vendor/bin/psalm src/Rule`, `vendor/bin/phpunit tests/Rule`, `vendor/bin/phpcbf src/Rule`.
+Every tool runs as a Composer command a sibling bluenostrum plugin provides, each owning its whole command line (no path or option narrows a run): `psalm`, `phpunit`, `phpcs` (`--fix` runs phpcbf), `rector` (`--fix` rewrites), `fix` (rector then phpcs, both fixing), `lint`, `deps`, `coverage`, `infection` (whole tree, CI, 100% MSI; `--diff` the files changed against `origin/main`). Also `composer audit`, `composer validate --strict`, `composer normalize --dry-run`. Composer never loads a root package as a plugin, so `phpstan` here is this repository's own script, running the package's command on the repository itself through `tests/Composer/run.php` (Composer's application with the plugin's commands added): it writes `var/phpstan.neon` as in a consumer, including this repository's `extension.neon` from source, with the rule fixtures excluded under `extra.bluenostrum.phpstan`. A scoped run by hand goes to the tool itself on the configuration the commands write under `var/`: `vendor/bin/phpstan analyse -c var/phpstan.neon src/Rule`, `vendor/bin/psalm src/Rule`, `vendor/bin/phpunit tests/Rule`, `vendor/bin/phpcbf --standard=var/phpcs.xml.dist src/Rule`.
 
 The tools read this repository's additions from `extra.bluenostrum` in `composer.json` (`phpcs.exclude` and `rector.skip` leaving the rule fixtures out, and `dependency-analyser.ignore`, each entry scoped to paths with a reason); the sibling plugins write their files under `var/` on every run, so the root holds no tool file. The pipelines and the git hooks come from `bluenostrum/plugin-captainhook`; `extra.bluenostrum.captainhook.verify` adds `composer phpstan`, the own script, to `verify`.
 
@@ -78,7 +78,7 @@ All rules are tested using PHPStan's `RuleTestCase`. Test fixtures live in `test
 
 - PHP 8.5.12+ with strict types
 - The `Bluenostrum` coding standard of `bluenostrum/plugin-phpcs`
-- PHPStan level max with this package's own rules: this repository's hand-written `phpstan.neon` includes `extension.neon` from source, which also brings the type-coverage extension, so a rule change is checked against this repository at once. Psalm level 1
+- PHPStan level max with this package's own rules: the `var/phpstan.neon` the own `phpstan` script writes includes `extension.neon` from source, which also brings the type-coverage extension, so a rule change is checked against this repository at once. Psalm level 1
 - Rector from the `bluenostrum/plugin-rector` preset
 - Every test method declares `#[TestDox]` with a sentence, as `RequiredTestDoxRule` demands of every consumer
 - All rule methods must use `#[Override]` attribute

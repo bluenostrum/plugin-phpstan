@@ -172,6 +172,16 @@
                     }
                 ]
             },
+            "phpstan": {
+                "excludePaths": [
+                    {
+                        "paths": [
+                            "tests/Rule/Fixture"
+                        ],
+                        "reason": "The rule fixtures hold the code the rules report; they are not code to analyse."
+                    }
+                ]
+            },
             "plugin": {
                 "settings": "phpstan",
                 "verify": [
@@ -212,7 +222,7 @@
     "scripts": {
         "phpstan": [
             "@putenv XDEBUG_MODE=off",
-            "phpstan analyse --memory-limit 2G"
+            "@php tests/Composer/run.php phpstan"
         ]
     }
 }

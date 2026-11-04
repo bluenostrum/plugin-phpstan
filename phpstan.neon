@@ -1,6 +1,0 @@
-parameters:
-    excludePaths:
-        - tests/Rule/Fixture
-
-includes:
-    - extension.neon
