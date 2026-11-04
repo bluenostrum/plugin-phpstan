@@ -23,13 +23,13 @@
         "tomasvotruba/type-coverage": "^2.5"
     },
     "require-dev": {
-        "bluenostrum/plugin-captainhook": "^2.0",
-        "bluenostrum/plugin-dependency-analyser": "^2.1",
+        "bluenostrum/plugin-captainhook": "^2.1",
+        "bluenostrum/plugin-dependency-analyser": "^2.2",
         "bluenostrum/plugin-infection": "^2.0",
-        "bluenostrum/plugin-phpcs": "^2.0",
-        "bluenostrum/plugin-phpunit": "^1.0",
-        "bluenostrum/plugin-psalm": "^1.0",
-        "bluenostrum/plugin-rector": "^2.0",
+        "bluenostrum/plugin-phpcs": "^2.1",
+        "bluenostrum/plugin-phpunit": "^1.1",
+        "bluenostrum/plugin-psalm": "^1.1",
+        "bluenostrum/plugin-rector": "^2.1",
         "composer/composer": "^2.10",
         "doctrine/orm": "^3.7",
         "nikic/php-parser": "^5.9",
@@ -132,39 +132,17 @@
                             "webmozart/assert"
                         ],
                         "reason": "The Webmozart rules match the class in the analysed code and name it only through ::class, which never autoloads it."
-                    },
-                    {
-                        "errors": [
-                            "unknown-class",
-                            "shadow-dependency"
-                        ],
-                        "paths": [
-                            "tests/Rule/Fixture"
-                        ],
-                        "reason": "The code the rule tests analyse, never run: it names vendors and classes that do not exist, miscases names on purpose, and uses extensions and packages only to give the rules something to report."
                     }
                 ]
             },
-            "phpcs": {
-                "exclude": [
-                    {
-                        "paths": [
-                            "tests/Rule/Fixture"
-                        ],
-                        "reason": "The rule fixtures hold the code the rules report; they are not code to style."
-                    }
-                ]
-            },
-            "phpstan": {
-                "excludePaths": [
-                    {
-                        "paths": [
-                            "tests/Rule/Fixture"
-                        ],
-                        "reason": "The rule fixtures hold the code the rules report; they are not code to analyse."
-                    }
-                ]
-            },
+            "exclude": [
+                {
+                    "paths": [
+                        "tests/Rule/Fixture"
+                    ],
+                    "reason": "The code the rule tests analyse, never run: it names classes that do not exist, miscases names on purpose, and uses packages and extensions only to give the rules something to report."
+                }
+            ],
             "phpunit": {
                 "ini": {
                     "zend.assertions": "0"
@@ -173,9 +151,6 @@
                     "rules": {
                         "directories": [
                             "tests"
-                        ],
-                        "exclude": [
-                            "tests/Rule/Fixture"
                         ]
                     }
                 }
@@ -186,24 +161,8 @@
                     "phpstan"
                 ]
             },
-            "psalm": {
-                "ignoreFiles": [
-                    {
-                        "paths": [
-                            "tests/Rule/Fixture"
-                        ],
-                        "reason": "The rule fixtures hold the code the rules report; they are not code to analyse."
-                    }
-                ]
-            },
             "rector": {
                 "skip": [
-                    {
-                        "paths": [
-                            "tests/Rule/Fixture/*"
-                        ],
-                        "reason": "The rule fixtures hold the code the rules report; they are not code to rewrite."
-                    },
                     {
                         "paths": [
                             "src/Rule/BuiltInSensitiveParameters.php"
