@@ -299,6 +299,7 @@ These are parameterized rules not auto-registered — they are used to compose h
 | `ForbiddenSuffixRule` | Class name must not end with specific suffixes (compared case-insensitively, so `CreateUserHANDLER` is reported for `Handler`) |
 | `RequiredAttributeRule` | Concrete class must declare a specific attribute (matched by canonical class name via PHPStan reflection, so a miscased reference to the attribute satisfies it) |
 | `AttributeTargetRule` | A class carrying a specific attribute (or any attribute extending/implementing it) must implement a given interface; abstract classes, interfaces and traits carrying it are always reported, since attributes are not inherited. Register one instance per attribute |
+| `NoAssertIsTypeRule` | In classes matching the given namespace patterns, forbids `assert(is_numeric()/is_string()/is_int()/is_array())` on a `mixed`-typed value — `assert()` may be disabled in production; use Webmozart `Assert::` instead |
 | `InterfaceConstraintRule` | Applies a rule only to classes implementing a specific interface |
 | `CompositeRule` | Combines multiple rules into one |
 
