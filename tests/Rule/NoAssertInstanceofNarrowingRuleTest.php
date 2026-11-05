@@ -59,6 +59,12 @@ final class NoAssertInstanceofNarrowingRuleTest extends RuleTestCase
                     . ' instead — assert() may be disabled in production.',
                     83,
                 ],
+                [
+                    'Do not use assert() to narrow a polymorphic value'
+                    . ' to a concrete subtype; use Assert::isInstanceOf()'
+                    . ' instead — assert() may be disabled in production.',
+                    93,
+                ],
             ],
         );
     }

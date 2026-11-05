@@ -82,3 +82,13 @@ function testInstanceofNarrowing_nullableParent(Exception|null $subject): void
 {
     assert($subject instanceof RuntimeException);
 }
+
+function testInstanceofNarrowing_classOrFalse(RuntimeException|false $subject): void
+{
+    assert($subject instanceof RuntimeException);
+}
+
+function testInstanceofNarrowing_objectOrScalar(object|int $subject): void
+{
+    assert($subject instanceof RuntimeException);
+}

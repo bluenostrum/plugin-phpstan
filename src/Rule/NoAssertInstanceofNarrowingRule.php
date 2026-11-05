@@ -15,6 +15,7 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\ObjectWithoutClassType;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
 
@@ -94,7 +95,9 @@ final readonly class NoAssertInstanceofNarrowingRule implements Rule
 
         $targetClassName = $scope->resolveName($firstArg->class);
 
-        if (! $this->narrows(TypeCombinator::removeNull($scope->getType($firstArg->expr)), $targetClassName)) {
+        $objectType = TypeCombinator::intersect($scope->getType($firstArg->expr), new ObjectWithoutClassType());
+
+        if (! $this->narrows($objectType, $targetClassName)) {
             return [];
         }
 
