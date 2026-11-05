@@ -169,8 +169,6 @@ These rules are registered by `extension.neon` and apply to every project runnin
 | Rule | What it enforces |
 |------|-----------------|
 | `NoShellExecutionRule` | Forbids shell execution: backticks, `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen` |
-| `NoCompactRule` | Forbids `compact()` — use explicit arrays instead |
-| `NoDebugStatementRule` | Forbids `var_dump`, `print_r`, `dd`, `dump`, `debug_backtrace`, etc. |
 | `NoDieRule` | Forbids `die()` and `exit()` — throw exceptions instead |
 | `NoEchoRule` | Forbids `echo` |
 | `NoElseRule` | Forbids `else` — use early returns instead |
@@ -179,29 +177,36 @@ These rules are registered by `extension.neon` and apply to every project runnin
 | `NoEmptyRule` | Forbids `empty()` — use explicit comparisons instead |
 | `NoErrorSuppressionRule` | Forbids the `@` error suppression operator |
 | `NoEvalRule` | Forbids `eval()` |
-| `NoExtractRule` | Forbids `extract()` — use explicit variable assignments |
 | `NoGlobalKeywordRule` | Forbids `global $var` — inject dependencies instead |
 | `NoGotoRule` | Forbids `goto` |
 | `NoIssetRule` | Forbids `isset()` — use explicit null comparisons instead |
 | `NoPrintRule` | Forbids `print` |
-| `NoSleepRule` | Forbids `sleep()`, `usleep()`, `time_nanosleep()`, `time_sleep_until()` |
 | `NoStringInterpolationRule` | Forbids string interpolation (`"Hello $name"`) — use `sprintf()` instead |
 | `NoSwitchRule` | Forbids `switch` statements — use `match` expressions instead |
 
-### Legacy function replacements
+### Forbidden functions
 
-| Rule | What it enforces |
-|------|-----------------|
-| `NoArrayPushRule` | Forbids `array_push()` — use `$array[] = $value` instead |
-| `NoCallUserFuncRule` | Forbids `call_user_func()` / `call_user_func_array()` — use first-class callables instead |
-| `NoCastFunctionRule` | Forbids `intval()`, `floatval()`, `strval()`, `boolval()`, `settype()` — use explicit type casts instead |
-| `NoFuncGetArgsRule` | Forbids `func_get_args()`, `func_get_arg()`, `func_num_args()` — use variadic parameters instead |
-| `NoIsNullRule` | Forbids `is_null()` — use `=== null` instead |
-| `NoLegacyRandRule` | Forbids `rand()`, `mt_rand()`, `srand()`, `mt_srand()` — use `random_int()` or `random_bytes()` instead |
-| `NoParseUrlRule` | Forbids `parse_url()` — use the Uri extension (`Uri\Rfc3986Uri`) instead |
-| `NoTriggerErrorRule` | Forbids `trigger_error()` — throw an exception instead |
-| `NoUnserializeRule` | Forbids `unserialize()` — use `json_decode()` instead |
-| `NoUtf8EncodeDecodeRule` | Forbids `utf8_encode()` / `utf8_decode()` — use `mb_convert_encoding()` instead |
+One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a call is matched by its name case-insensitively.
+
+| Identifier | Forbids |
+|------------|---------|
+| `bluenostrum.arrayPush.forbidden` | `array_push()` — use `$array[] = $value` instead |
+| `bluenostrum.callUserFunc.forbidden` | `call_user_func()` / `call_user_func_array()` — use first-class callables instead |
+| `bluenostrum.castFunction.forbidden` | `intval()`, `floatval()`, `strval()`, `boolval()`, `settype()` — use explicit type casts instead |
+| `bluenostrum.compact.forbidden` | `compact()` — use explicit arrays instead |
+| `bluenostrum.debug.forbidden` | `dd()`, `dump()`, `var_dump()`, `print_r()`, `var_export()`, `debug_backtrace()`, `debug_print_backtrace()`, `debug_zval_dump()` |
+| `bluenostrum.extract.forbidden` | `extract()` — use explicit variable assignments |
+| `bluenostrum.funcGetArgs.forbidden` | `func_get_args()`, `func_get_arg()`, `func_num_args()` — use variadic parameters instead |
+| `bluenostrum.isNull.forbidden` | `is_null()` — use `=== null` instead |
+| `bluenostrum.legacyRand.forbidden` | `rand()`, `mt_rand()`, `srand()`, `mt_srand()` — use `random_int()` or `random_bytes()` instead |
+| `bluenostrum.mysqliExecute.forbidden` | `mysqli_execute()`, deprecated in PHP 8.5 — use `mysqli_stmt_execute()` instead |
+| `bluenostrum.noopResourceClose.forbidden` | `curl_close()`, `curl_share_close()`, `xml_parser_free()`, `finfo_close()`, `imagedestroy()`, no-ops deprecated in PHP 8.5 — remove the call |
+| `bluenostrum.parseUrl.forbidden` | `parse_url()` — use the Uri extension (`Uri\Rfc3986Uri`) instead |
+| `bluenostrum.sleep.forbidden` | `sleep()`, `usleep()`, `time_nanosleep()`, `time_sleep_until()` |
+| `bluenostrum.socketSetTimeout.forbidden` | `socket_set_timeout()`, deprecated in PHP 8.5 — use `stream_set_timeout()` instead |
+| `bluenostrum.triggerError.forbidden` | `trigger_error()` — throw an exception instead |
+| `bluenostrum.unserialize.forbidden` | `unserialize()` — use `json_decode()` instead |
+| `bluenostrum.utf8EncodeDecode.forbidden` | `utf8_encode()` / `utf8_decode()` — use `mb_convert_encoding()` instead |
 
 ### Cast restrictions
 
@@ -235,10 +240,7 @@ These rules are registered by `extension.neon` and apply to every project runnin
 | Rule | What it enforces |
 |------|-----------------|
 | `NoHttpResponseHeaderRule` | Forbids `$http_response_header` — use an HTTP client instead |
-| `NoMysqliExecuteRule` | Forbids `mysqli_execute()` — use `mysqli_stmt_execute()` instead |
-| `NoNoopResourceCloseRule` | Forbids `curl_close()`, `curl_share_close()`, `xml_parser_free()`, `finfo_close()`, `imagedestroy()` — no-ops, remove the call |
 | `NoSetAccessibleRule` | Forbids `ReflectionMethod/Property::setAccessible()` — no-op since PHP 8.1, remove the call |
-| `NoSocketSetTimeoutRule` | Forbids `socket_set_timeout()` — use `stream_set_timeout()` instead |
 
 ### Cross-tool enforcement
 
@@ -299,6 +301,7 @@ These are parameterized rules not auto-registered — they are used to compose h
 | `ProtectedPropertyRule` | No `public` properties allowed |
 | `ForbiddenSuffixRule` | Class name must not end with specific suffixes (compared case-insensitively, so `CreateUserHANDLER` is reported for `Handler`) |
 | `RequiredAttributeRule` | Concrete class must declare a specific attribute (matched by canonical class name via PHPStan reflection, so a miscased reference to the attribute satisfies it) |
+| `ForbiddenFunctionRule` | Calls to the given lowercased functions are reported, matched case-insensitively, with the given identifier and a message whose `%s` receives the function's name; `extension.neon` registers it once per forbidden-function identifier |
 | `AttributeTargetRule` | A class carrying a specific attribute (or any attribute extending/implementing it) must implement a given interface; abstract classes, interfaces and traits carrying it are always reported, since attributes are not inherited. Register one instance per attribute |
 | `NoAssertIsTypeRule` | In classes matching the given namespace patterns, forbids `assert(is_numeric()/is_string()/is_int()/is_array())` on a `mixed`-typed value — `assert()` may be disabled in production; use Webmozart `Assert::` instead |
 | `InterfaceConstraintRule` | Applies a rule only to classes implementing a specific interface |

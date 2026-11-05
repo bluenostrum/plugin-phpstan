@@ -69,6 +69,125 @@ services:
             attributeClass: PHPUnit\Framework\Attributes\CoversNothing
             identifier: bluenostrum.test.coversNothing
             message: 'Declare a CoversClass target instead — promote test infrastructure worth covering into the production tree.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [array_push]
+            identifier: bluenostrum.arrayPush.forbidden
+            message: 'Use of %s() is not allowed. Use $array[] = $value instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [call_user_func, call_user_func_array]
+            identifier: bluenostrum.callUserFunc.forbidden
+            message: 'Use of %s() is not allowed. Use first-class callables instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [intval, floatval, strval, boolval, settype]
+            identifier: bluenostrum.castFunction.forbidden
+            message: 'Use of %s() is not allowed. Use explicit type casting instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [compact]
+            identifier: bluenostrum.compact.forbidden
+            message: 'Use of %s() is not allowed. Use an explicit array instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [dd, dump, var_dump, print_r, var_export, debug_backtrace, debug_print_backtrace, debug_zval_dump]
+            identifier: bluenostrum.debug.forbidden
+            message: 'Call to %s() is not allowed. Remove debug statements before committing.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [extract]
+            identifier: bluenostrum.extract.forbidden
+            message: 'Use of %s() is not allowed. Use explicit variable assignments instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [func_get_args, func_get_arg, func_num_args]
+            identifier: bluenostrum.funcGetArgs.forbidden
+            message: 'Use of %s() is not allowed. Use variadic parameters instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [is_null]
+            identifier: bluenostrum.isNull.forbidden
+            message: 'Use of %s() is not allowed. Use === null instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [rand, mt_rand, srand, mt_srand]
+            identifier: bluenostrum.legacyRand.forbidden
+            message: 'Use of %s() is not allowed. Use random_int() or random_bytes() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [mysqli_execute]
+            identifier: bluenostrum.mysqliExecute.forbidden
+            message: 'Use of %s() is deprecated. Use mysqli_stmt_execute() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [curl_close, curl_share_close, xml_parser_free, finfo_close, imagedestroy]
+            identifier: bluenostrum.noopResourceClose.forbidden
+            message: 'Use of %s() is not allowed. Remove the call and let the object be destroyed automatically.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [parse_url]
+            identifier: bluenostrum.parseUrl.forbidden
+            message: 'Use of %s() is not allowed. Use the Uri extension (Uri\Rfc3986Uri) instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [sleep, usleep, time_nanosleep, time_sleep_until]
+            identifier: bluenostrum.sleep.forbidden
+            message: 'Use of %s() is not allowed.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [socket_set_timeout]
+            identifier: bluenostrum.socketSetTimeout.forbidden
+            message: 'Use of %s() is deprecated. Use stream_set_timeout() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [trigger_error]
+            identifier: bluenostrum.triggerError.forbidden
+            message: 'Use of %s() is not allowed. Throw an exception instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [unserialize]
+            identifier: bluenostrum.unserialize.forbidden
+            message: 'Use of %s() is not allowed. Use json_decode() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [utf8_encode, utf8_decode]
+            identifier: bluenostrum.utf8EncodeDecode.forbidden
+            message: 'Use of %s() is not allowed. Use mb_convert_encoding() instead.'
 
 rules:
     # Global rules (not interface-constrained, apply to all classes)
@@ -77,14 +196,9 @@ rules:
     - Bluenostrum\PhpStan\Rule\EnumBackedTypeRule
     - Bluenostrum\PhpStan\Rule\NoAbstractPrefixRule
     - Bluenostrum\PhpStan\Rule\NoAnonymousClassRule
-    - Bluenostrum\PhpStan\Rule\NoArrayPushRule
     - Bluenostrum\PhpStan\Rule\NoAssertInstanceofNarrowingRule
-    - Bluenostrum\PhpStan\Rule\NoCallUserFuncRule
-    - Bluenostrum\PhpStan\Rule\NoCastFunctionRule
     - Bluenostrum\PhpStan\Rule\NoCastToArrayRule
     - Bluenostrum\PhpStan\Rule\NoCastToObjectRule
-    - Bluenostrum\PhpStan\Rule\NoCompactRule
-    - Bluenostrum\PhpStan\Rule\NoDebugStatementRule
     - Bluenostrum\PhpStan\Rule\NoDieRule
     - Bluenostrum\PhpStan\Rule\NoEchoRule
     - Bluenostrum\PhpStan\Rule\NoElseIfRule
@@ -93,38 +207,26 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoEmptyRule
     - Bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoEvalRule
-    - Bluenostrum\PhpStan\Rule\NoExtractRule
-    - Bluenostrum\PhpStan\Rule\NoFuncGetArgsRule
     - Bluenostrum\PhpStan\Rule\NoGlobalKeywordRule
     - Bluenostrum\PhpStan\Rule\NoGotoRule
     - Bluenostrum\PhpStan\Rule\NoHttpResponseHeaderRule
     - Bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoInheritedAssertCallRule
     - Bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule
-    - Bluenostrum\PhpStan\Rule\NoIsNullRule
     - Bluenostrum\PhpStan\Rule\NoIssetRule
-    - Bluenostrum\PhpStan\Rule\NoLegacyRandRule
     - Bluenostrum\PhpStan\Rule\NoMagicMethodRule
-    - Bluenostrum\PhpStan\Rule\NoMysqliExecuteRule
     - Bluenostrum\PhpStan\Rule\NoNonCanonicalCastRule
-    - Bluenostrum\PhpStan\Rule\NoNoopResourceCloseRule
-    - Bluenostrum\PhpStan\Rule\NoParseUrlRule
     - Bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoPhpstanSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoPrintRule
     - Bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoSetAccessibleRule
     - Bluenostrum\PhpStan\Rule\NoShellExecutionRule
-    - Bluenostrum\PhpStan\Rule\NoSleepRule
-    - Bluenostrum\PhpStan\Rule\NoSocketSetTimeoutRule
     - Bluenostrum\PhpStan\Rule\NoStaticPropertyRule
     - Bluenostrum\PhpStan\Rule\NoStringInterpolationRule
     - Bluenostrum\PhpStan\Rule\NoSuperglobalRule
     - Bluenostrum\PhpStan\Rule\NoSwitchRule
     - Bluenostrum\PhpStan\Rule\NoTestImportRule
-    - Bluenostrum\PhpStan\Rule\NoTriggerErrorRule
-    - Bluenostrum\PhpStan\Rule\NoUnserializeRule
-    - Bluenostrum\PhpStan\Rule\NoUtf8EncodeDecodeRule
     - Bluenostrum\PhpStan\Rule\NoImplicitIndexRule
     - Bluenostrum\PhpStan\Rule\NoOwningOneToOneRule
     - Bluenostrum\PhpStan\Rule\RequirePreviousExceptionPassRule

@@ -17,15 +17,19 @@ use function in_array;
 use function sprintf;
 
 /** @implements Rule<FuncCall> */
-final readonly class NoNoopResourceCloseRule implements Rule
+final readonly class ForbiddenFunctionRule implements Rule
 {
-    private const array FORBIDDEN_FUNCTIONS = [
-        'curl_close',
-        'curl_share_close',
-        'xml_parser_free',
-        'finfo_close',
-        'imagedestroy',
-    ];
+    /**
+     * @param list<lowercase-string&non-empty-string> $functions
+     * @param non-empty-string                        $identifier
+     * @param non-empty-string                        $message    sprintf format given the lowercased function name
+     */
+    public function __construct(
+        private array $functions,
+        private string $identifier,
+        private string $message,
+    ) {
+    }
 
     #[Override]
     public function getNodeType(): string
@@ -47,15 +51,14 @@ final readonly class NoNoopResourceCloseRule implements Rule
 
         $functionName = $node->name->toLowerString();
 
-        if (! in_array($functionName, self::FORBIDDEN_FUNCTIONS, true)) {
+        if (! in_array($functionName, $this->functions, true)) {
             return [];
         }
 
         return [
-            RuleErrorBuilder::message(sprintf(
-                'Use of %s() is not allowed. Remove the call and let the object be destroyed automatically.',
-                $functionName,
-            ))->identifier('bluenostrum.noopResourceClose.forbidden')->build(),
+            RuleErrorBuilder::message(sprintf($this->message, $functionName))
+                ->identifier($this->identifier)
+                ->build(),
         ];
     }
 }

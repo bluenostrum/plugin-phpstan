@@ -17,6 +17,12 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - The package requires `bluenostrum/plugin-composer` and reads the project through it: `composer.json`, the installed packages, the settings problems and `extra.bluenostrum.exclude` come from the one copy every tool plugin shares, in place of this package's own `Project`, `Problems`, `InvalidSettings` and `SharedExclusions`. Every message stays as it was. The package extensions are read from the vendor directory `config.vendor-dir` names, where they were read from `vendor/` alone.
 
+- The seventeen rules that each forbade one function or a small set of them are one `ForbiddenFunctionRule(functions, identifier, message)`, which `extension.neon` registers once per former rule. Every identifier and message is unchanged, so an `ignoreErrors` entry or a document naming one still matches; `ForbiddenFunctionRuleTest` fails when the registered functions, identifiers or messages drift. `NoShellExecutionRule` stays its own rule, since it also reports backticks. A project may register `ForbiddenFunctionRule` under `extra.bluenostrum.phpstan.services` to forbid functions of its own.
+
+### Removed
+
+- `NoArrayPushRule`, `NoCallUserFuncRule`, `NoCastFunctionRule`, `NoCompactRule`, `NoDebugStatementRule`, `NoExtractRule`, `NoFuncGetArgsRule`, `NoIsNullRule`, `NoLegacyRandRule`, `NoMysqliExecuteRule`, `NoNoopResourceCloseRule`, `NoParseUrlRule`, `NoSleepRule`, `NoSocketSetTimeoutRule`, `NoTriggerErrorRule`, `NoUnserializeRule` and `NoUtf8EncodeDecodeRule`, replaced by the `ForbiddenFunctionRule` registrations above. Code naming the classes builds the rule with the same arguments instead.
+
 ### Fixed
 
 - `ReadonlyClassRule` skips enums, which PHP cannot declare `readonly`, where it reported them.
