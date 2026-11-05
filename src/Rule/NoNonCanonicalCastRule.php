@@ -27,6 +27,11 @@ final readonly class NoNonCanonicalCastRule implements Rule
         return Cast::class;
     }
 
+    private function isKind(Cast $node, int $kind): bool
+    {
+        return $node->getAttribute('kind') === $kind;
+    }
+
     /**
      * @param Cast $node
      *
@@ -35,14 +40,11 @@ final readonly class NoNonCanonicalCastRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        /** @psalm-var int $kind */
-        $kind = $node->getAttribute('kind');
-
         $result = match (true) {
-            $node instanceof Int_ && $kind === Int_::KIND_INTEGER => ['(integer)', '(int)'],
-            $node instanceof Bool_ && $kind === Bool_::KIND_BOOLEAN => ['(boolean)', '(bool)'],
-            $node instanceof Double && $kind === Double::KIND_DOUBLE => ['(double)', '(float)'],
-            $node instanceof String_ && $kind === String_::KIND_BINARY => ['(binary)', '(string)'],
+            $node instanceof Int_ && $this->isKind($node, Int_::KIND_INTEGER) => ['(integer)', '(int)'],
+            $node instanceof Bool_ && $this->isKind($node, Bool_::KIND_BOOLEAN) => ['(boolean)', '(bool)'],
+            $node instanceof Double && $this->isKind($node, Double::KIND_DOUBLE) => ['(double)', '(float)'],
+            $node instanceof String_ && $this->isKind($node, String_::KIND_BINARY) => ['(binary)', '(string)'],
             default => null,
         };
 
