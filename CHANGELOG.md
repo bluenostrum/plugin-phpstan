@@ -13,6 +13,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - The package requires `bluenostrum/plugin-composer` and reads the project through it: `composer.json`, the installed packages, the settings problems and `extra.bluenostrum.exclude` come from the one copy every tool plugin shares, in place of this package's own `Project`, `Problems`, `InvalidSettings` and `SharedExclusions`. Every message stays as it was. The package extensions are read from the vendor directory `config.vendor-dir` names, where they were read from `vendor/` alone.
 
+### Fixed
+
+- `ReadonlyClassRule` skips enums, which PHP cannot declare `readonly`, where it reported them.
+
 ## [2.3.0] - 2026-11-04
 
 ### Added

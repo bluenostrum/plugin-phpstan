@@ -38,7 +38,7 @@ final readonly class ReadonlyClassRule implements Rule
     {
         $classReflection = $node->getClassReflection();
 
-        if ($classReflection->isInterface() || $classReflection->isTrait()) {
+        if ($classReflection->isInterface() || $classReflection->isTrait() || $classReflection->isEnum()) {
             return [];
         }
 

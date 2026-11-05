@@ -21,6 +21,12 @@ final class ReadonlyClassRuleTest extends RuleTestCase
         return new ReadonlyClassRule('test.readonly');
     }
 
+    #[TestDox('Enum ignored, since PHP forbids a readonly enum')]
+    public function testEnumIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/Fixture/BuildingBlock/TestEnum.php'], []);
+    }
+
     #[TestDox('Interface ignored')]
     public function testInterfaceIgnored(): void
     {
