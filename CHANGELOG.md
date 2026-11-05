@@ -9,6 +9,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Added
+
+- `NoPhpstanSuppressionRule`, auto-registered: a comment holding `@phpstan-ignore`, `@phpstan-ignore-line` or `@phpstan-ignore-next-line` is reported (`bluenostrum.phpstanSuppression.forbidden`), as `@psalm-suppress` and the phpcs suppressions already are. The error is non-ignorable, since it lands on the comment's own line, which an `@phpstan-ignore-line` or a trailing `@phpstan-ignore` would otherwise silence; no `ignoreErrors` entry lifts it either.
+
 ### Changed
 
 - The package requires `bluenostrum/plugin-composer` and reads the project through it: `composer.json`, the installed packages, the settings problems and `extra.bluenostrum.exclude` come from the one copy every tool plugin shares, in place of this package's own `Project`, `Problems`, `InvalidSettings` and `SharedExclusions`. Every message stays as it was. The package extensions are read from the vendor directory `config.vendor-dir` names, where they were read from `vendor/` alone.

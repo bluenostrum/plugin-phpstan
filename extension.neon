@@ -110,6 +110,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoNoopResourceCloseRule
     - Bluenostrum\PhpStan\Rule\NoParseUrlRule
     - Bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
+    - Bluenostrum\PhpStan\Rule\NoPhpstanSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoPrintRule
     - Bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoSetAccessibleRule

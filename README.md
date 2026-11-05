@@ -246,6 +246,7 @@ These rules are registered by `extension.neon` and apply to every project runnin
 |------|-----------------|
 | `NoInfectionSuppressionRule` | Forbids `@infection-ignore` annotations |
 | `NoPhpcsSuppressionRule` | Forbids `phpcs:ignore`, `phpcs:disable`, `@phpcsSuppress` |
+| `NoPhpstanSuppressionRule` | Forbids `@phpstan-ignore`, `@phpstan-ignore-line`, `@phpstan-ignore-next-line`; its errors cannot be ignored, inline or in `ignoreErrors` |
 | `NoPsalmSuppressionRule` | Forbids `@psalm-suppress` annotations |
 
 ### Doctrine mapping
