@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Overview
 
-This is a PHPStan extension package (`bluenostrum/plugin-phpstan`) providing custom static analysis rules that enforce bluenostrum architectural patterns, and a Composer plugin providing `composer phpstan`, which writes a repository's `var/phpstan.neon` from the package's `extension.neon` and the repository's settings in `composer.json` and runs PHPStan on it. Its one runtime bluenostrum dependency is `bluenostrum/plugin-composer`, the reading of a project every tool plugin shares (`Project`, `Problems`, `InvalidSettings`, `SharedExclusions`); the rules depend on no bluenostrum package: interface-constrained rules are generic building blocks that consumers wire to their own interfaces (by FQCN) under `extra.bluenostrum.phpstan.services`, so the rules stay decoupled from the framework.
+This is a PHPStan extension package (`bluenostrum/plugin-phpstan`) providing custom static analysis rules that enforce bluenostrum architectural patterns, and a Composer plugin providing `composer phpstan`, which writes a repository's `var/phpstan.neon` from the package's `extension.neon` and the repository's settings in `composer.json` and runs PHPStan on it. Its one runtime bluenostrum dependency is `bluenostrum/plugin-composer`, the reading of a project every tool plugin shares (`Project`, `Problems`, `InvalidSettings`, `SharedExclusions`, `Values`); the rules depend on no bluenostrum package: interface-constrained rules are generic building blocks that consumers wire to their own interfaces (by FQCN) under `extra.bluenostrum.phpstan.services`, so the rules stay decoupled from the framework.
 
 ## Commands
 

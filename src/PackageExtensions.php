@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan;
 
 use Bluenostrum\Composer\Project;
+use Bluenostrum\Composer\Values;
 use RuntimeException;
 
 use function array_map;
-use function is_array;
 use function is_file;
 use function is_string;
 use function json_encode;
@@ -71,12 +71,6 @@ final readonly class PackageExtensions
         return $path;
     }
 
-    /** @return array<mixed> the value when it is an array, else none */
-    private function map(mixed $value): array
-    {
-        return is_array($value) ? $value : [];
-    }
-
     /**
      * The extensions of the project's installed packages, as root-relative paths keyed to the
      * package declaring each, in the order Composer lists the packages; none before an install.
@@ -107,11 +101,11 @@ final readonly class PackageExtensions
                 continue;
             }
 
-            $phpstan = $this->map($this->map($package['extra'] ?? null)['phpstan'] ?? null);
+            $phpstan = Values::map(Values::map($package['extra'] ?? null)['phpstan'] ?? null);
 
             $paths = array_map(
                 fn (mixed $include): string => $this->extension($name, $include),
-                $this->map($phpstan['includes'] ?? null),
+                Values::map($phpstan['includes'] ?? null),
             );
 
             foreach ($paths as $path) {
