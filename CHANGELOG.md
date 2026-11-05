@@ -9,6 +9,12 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-11-05
+
+### Changed
+
+- The development requirements on the bluenostrum tool plugins are raised to the installed versions, and the settings object is read through a typed helper that the stricter Psalm of `bluenostrum/plugin-psalm` 1.1.2 accepts. No rule, message or setting changes.
+
 ## [2.4.0] - 2026-11-05
 
 ### Added
@@ -106,7 +112,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.4.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.4.1...HEAD
+[2.4.1]: https://github.com/bluenostrum/plugin-phpstan/compare/2.4.0...2.4.1
 [2.4.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.1.0...2.2.0
