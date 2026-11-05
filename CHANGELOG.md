@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-11-05
+
 ### Added
 
 - `NoPhpstanSuppressionRule`, auto-registered: a comment holding `@phpstan-ignore`, `@phpstan-ignore-line` or `@phpstan-ignore-next-line` is reported (`bluenostrum.phpstanSuppression.forbidden`), as `@psalm-suppress` and the phpcs suppressions already are. The error is non-ignorable, since it lands on the comment's own line, which an `@phpstan-ignore-line` or a trailing `@phpstan-ignore` would otherwise silence; no `ignoreErrors` entry lifts it either.
@@ -104,7 +106,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.3.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.4.0...HEAD
+[2.4.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.0.0...2.1.0
