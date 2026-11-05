@@ -14,6 +14,11 @@ use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use PHPStan\Type\ObjectType;
+use PHPStan\Type\Type;
+use PHPStan\Type\TypeCombinator;
+
+use function array_any;
 
 /** @implements Rule<FuncCall> */
 final readonly class NoAssertInstanceofNarrowingRule implements Rule
@@ -46,6 +51,21 @@ final readonly class NoAssertInstanceofNarrowingRule implements Rule
         return $classReflection->isSubclassOfClass($ancestorReflection);
     }
 
+    private function narrows(Type $exprType, string $targetClassName): bool
+    {
+        $objectClassNames = $exprType->getObjectClassNames();
+
+        if ($objectClassNames === []) {
+            return $this->reflectionProvider->hasClass($targetClassName)
+                && $exprType->isSuperTypeOf(new ObjectType($targetClassName))->yes();
+        }
+
+        return array_any(
+            $objectClassNames,
+            fn (string $objectClassName): bool => $this->isProperAncestor($objectClassName, $targetClassName),
+        );
+    }
+
     /**
      * @param FuncCall $node
      *
@@ -74,22 +94,16 @@ final readonly class NoAssertInstanceofNarrowingRule implements Rule
 
         $targetClassName = $scope->resolveName($firstArg->class);
 
-        $exprType = $scope->getType($firstArg->expr);
-
-        $objectClassNames = $exprType->getObjectClassNames();
-
-        foreach ($objectClassNames as $objectClassName) {
-            if ($this->isProperAncestor($objectClassName, $targetClassName)) {
-                return [
-                    RuleErrorBuilder::message(
-                        'Do not use assert() to narrow a polymorphic value'
-                        . ' to a concrete subtype; use Assert::isInstanceOf()'
-                        . ' instead — assert() may be disabled in production.',
-                    )->identifier('bluenostrum.assert.instanceofNarrowing')->build(),
-                ];
-            }
+        if (! $this->narrows(TypeCombinator::removeNull($scope->getType($firstArg->expr)), $targetClassName)) {
+            return [];
         }
 
-        return [];
+        return [
+            RuleErrorBuilder::message(
+                'Do not use assert() to narrow a polymorphic value'
+                . ' to a concrete subtype; use Assert::isInstanceOf()'
+                . ' instead — assert() may be disabled in production.',
+            )->identifier('bluenostrum.assert.instanceofNarrowing')->build(),
+        ];
     }
 }

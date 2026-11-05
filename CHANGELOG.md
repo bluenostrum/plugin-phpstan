@@ -26,6 +26,7 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 ### Fixed
 
 - `ReadonlyClassRule` skips enums, which PHP cannot declare `readonly`, where it reported them.
+- `NoAssertInstanceofNarrowingRule` reports `assert($x instanceof Foo)` where `$x` is `object` or `mixed`, and where it is a nullable parent of `Foo`, which it let pass: only a non-null class type was compared with its subtypes. Narrowing to an unknown class and an `instanceof` on a scalar stay unreported. Code that typed a value `object` and asserted its class now gets `bluenostrum.assert.instanceofNarrowing`: type the value, or use `Assert::isInstanceOf()`.
 
 ## [2.3.0] - 2026-11-04
 

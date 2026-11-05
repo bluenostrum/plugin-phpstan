@@ -23,7 +23,7 @@ final class NoAssertInstanceofNarrowingRuleTest extends RuleTestCase
         );
     }
 
-    #[TestDox('assert() narrowing a polymorphic value to a subtype is reported')]
+    #[TestDox('assert() narrowing a parent type, object or mixed to a known class is reported')]
     public function testRule(): void
     {
         $this->analyse(
@@ -34,6 +34,30 @@ final class NoAssertInstanceofNarrowingRuleTest extends RuleTestCase
                     . ' to a concrete subtype; use Assert::isInstanceOf()'
                     . ' instead — assert() may be disabled in production.',
                     16,
+                ],
+                [
+                    'Do not use assert() to narrow a polymorphic value'
+                    . ' to a concrete subtype; use Assert::isInstanceOf()'
+                    . ' instead — assert() may be disabled in production.',
+                    58,
+                ],
+                [
+                    'Do not use assert() to narrow a polymorphic value'
+                    . ' to a concrete subtype; use Assert::isInstanceOf()'
+                    . ' instead — assert() may be disabled in production.',
+                    63,
+                ],
+                [
+                    'Do not use assert() to narrow a polymorphic value'
+                    . ' to a concrete subtype; use Assert::isInstanceOf()'
+                    . ' instead — assert() may be disabled in production.',
+                    68,
+                ],
+                [
+                    'Do not use assert() to narrow a polymorphic value'
+                    . ' to a concrete subtype; use Assert::isInstanceOf()'
+                    . ' instead — assert() may be disabled in production.',
+                    83,
                 ],
             ],
         );

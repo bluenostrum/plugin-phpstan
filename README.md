@@ -231,6 +231,7 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `DateTimeImmutableOnlyRule` | Forbids `DateTime` and `DateTimeInterface` — only `DateTimeImmutable` allowed |
 | `DeclareStrictTypesRule` | Requires `declare(strict_types=1)` in every file |
 | `EnumBackedTypeRule` | Requires all enums to be backed by `string` or `int` |
+| `NoAssertInstanceofNarrowingRule` | Forbids `assert($x instanceof Foo)` narrowing a parent type, `object` or `mixed` (nullable or not) to a class — `assert()` may be disabled in production; use `Assert::isInstanceOf()` or type the value |
 | `NoMagicMethodRule` | Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset`, `__sleep`, `__wakeup` |
 | `NoStaticPropertyRule` | Forbids static properties — avoid mutable shared state |
 | `RequiredDollarEndOnlyRule` | Requires the `D` modifier on constant regexes ending in an unescaped `$` — passed to `preg_match()`/`preg_match_all()`/`preg_grep()`, to Webmozart `Assert::regex()` (and its `nullOr`/`all` variants), or declared as a `PATTERN`/`*_PATTERN` class constant. Without `D`, `$` also matches before a trailing newline, so `/^\d+$/` accepts `"123\n"`; add `D` or anchor with `\z`. Patterns with the `m` modifier are exempt |

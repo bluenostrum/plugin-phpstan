@@ -52,3 +52,33 @@ function testInstanceofNarrowing_classConstant(): void
 {
     assert(InstanceofNarrowingFlags::ENABLED); // no error
 }
+
+function testInstanceofNarrowing_object(object $subject): void
+{
+    assert($subject instanceof RuntimeException);
+}
+
+function testInstanceofNarrowing_mixed(mixed $subject): void
+{
+    assert($subject instanceof RuntimeException);
+}
+
+function testInstanceofNarrowing_nullableObject(object|null $subject): void
+{
+    assert($subject instanceof RuntimeException);
+}
+
+function testInstanceofNarrowing_scalar(int $subject): void
+{
+    assert($subject instanceof RuntimeException);
+}
+
+function testInstanceofNarrowing_unknownClass(mixed $subject): void
+{
+    assert($subject instanceof UnknownNarrowingTarget);
+}
+
+function testInstanceofNarrowing_nullableParent(Exception|null $subject): void
+{
+    assert($subject instanceof RuntimeException);
+}
