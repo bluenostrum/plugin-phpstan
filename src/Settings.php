@@ -286,6 +286,22 @@ final class Settings
         return is_dir($this->project->root . '/' . $relative) ? $pattern . '/*' : $pattern;
     }
 
+    /** @return array<array-key, mixed> */
+    private function object(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+
+        if (! is_array($value) || ($value !== [] && array_is_list($value))) {
+            $this->problems->add(sprintf('%s must be an object of %s.', self::AT, self::KEY_LIST));
+
+            return [];
+        }
+
+        return $value;
+    }
+
     /**
      * @throws InvalidSettings
      * @throws RuntimeException When the installed packages cannot be read.
@@ -306,15 +322,9 @@ final class Settings
     }
 
     /** @throws RuntimeException When the installed packages cannot be read. */
-    private function parse(mixed $settings): self
+    private function parse(mixed $value): self
     {
-        if ($settings !== null && (! is_array($settings) || ($settings !== [] && array_is_list($settings)))) {
-            $this->problems->add(sprintf('%s must be an object of %s.', self::AT, self::KEY_LIST));
-
-            $settings = [];
-        }
-
-        $settings = is_array($settings) ? $settings : [];
+        $settings = $this->object($value);
 
         foreach (array_keys($settings) as $key) {
             if (in_array($key, self::KEYS, true)) {
