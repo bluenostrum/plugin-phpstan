@@ -197,18 +197,25 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | Identifier | Forbids |
 |------------|---------|
 | `bluenostrum.arrayPush.forbidden` | `array_push()` — use `$array[] = $value` instead |
-| `bluenostrum.callUserFunc.forbidden` | `call_user_func()` / `call_user_func_array()` — use first-class callables instead |
+| `bluenostrum.callUserFunc.forbidden` | `call_user_func()`, `call_user_func_array()`, `forward_static_call()`, `forward_static_call_array()` — use first-class callables instead |
 | `bluenostrum.castFunction.forbidden` | `intval()`, `floatval()`, `strval()`, `boolval()`, `settype()` — use explicit type casts instead |
-| `bluenostrum.clock.forbidden` | `time()`, `microtime()` — inject a PSR-20 `ClockInterface` instead; a class implementing `Psr\Clock\ClockInterface` is exempt |
+| `bluenostrum.clock.forbidden` | `time()`, `microtime()`, `date()`, `gmdate()`, `idate()`, `mktime()`, `gmmktime()`, `strtotime()`, `date_create()`, `date_create_immutable()`, `getdate()`, `localtime()`, `gettimeofday()`, `strftime()`, `gmstrftime()` — inject a PSR-20 `ClockInterface` instead; a class implementing `Psr\Clock\ClockInterface` is exempt |
 | `bluenostrum.compact.forbidden` | `compact()` — use explicit arrays instead |
 | `bluenostrum.debug.forbidden` | `dd()`, `dump()`, `var_dump()`, `print_r()`, `var_export()`, `debug_backtrace()`, `debug_print_backtrace()`, `debug_zval_dump()` |
 | `bluenostrum.environment.forbidden` | `setlocale()`, `error_log()` — process-wide state; set it at the entry point or inject the value. `getenv()`, `putenv()`, `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()` and `date_default_timezone_set()` belong with them but are not registered yet: they fire widely in test code and entry points, so a project may wire them itself as a `ForbiddenFunctionRule` |
 | `bluenostrum.extract.forbidden` | `extract()` — use explicit variable assignments |
 | `bluenostrum.funcGetArgs.forbidden` | `func_get_args()`, `func_get_arg()`, `func_num_args()` — use variadic parameters instead |
+| `bluenostrum.getDefinedVars.forbidden` | `get_defined_vars()` — use explicit variables instead |
+| `bluenostrum.gettype.forbidden` | `gettype()` — use `get_debug_type()` instead |
+| `bluenostrum.infoDisclosure.forbidden` | `phpinfo()`, `highlight_file()`, `show_source()`, `php_uname()` — they disclose information about the server or its source |
 | `bluenostrum.isNull.forbidden` | `is_null()` — use `=== null` instead |
-| `bluenostrum.legacyRand.forbidden` | `rand()`, `mt_rand()`, `srand()`, `mt_srand()`, `lcg_value()`, `getrandmax()`, `mt_getrandmax()` — use `random_int()` or `random_bytes()` instead |
+| `bluenostrum.legacyAlias.forbidden` | `join()`, `chop()`, `sizeof()`, `pos()`, `key_exists()`, `strchr()`, `doubleval()`, `is_integer()`, `is_long()`, `is_double()`, `is_writeable()`, `fputs()`, `diskfreespace()` — use the canonical function instead |
+| `bluenostrum.legacyRand.forbidden` | `rand()`, `mt_rand()`, `srand()`, `mt_srand()`, `lcg_value()`, `getrandmax()`, `mt_getrandmax()`, `openssl_random_pseudo_bytes()` — use `random_int()` or `random_bytes()` instead |
+| `bluenostrum.libxmlDisableEntityLoader.forbidden` | `libxml_disable_entity_loader()`, deprecated and a no-op since PHP 8.0 — remove the call |
+| `bluenostrum.mail.forbidden` | `mail()` — use the Symfony Mailer component instead |
 | `bluenostrum.mysqliExecute.forbidden` | `mysqli_execute()`, deprecated in PHP 8.5 — use `mysqli_stmt_execute()` instead |
-| `bluenostrum.noopResourceClose.forbidden` | `curl_close()`, `curl_share_close()`, `xml_parser_free()`, `finfo_close()`, `imagedestroy()`, no-ops deprecated in PHP 8.5 — remove the call |
+| `bluenostrum.noopResourceClose.forbidden` | `curl_close()`, `curl_share_close()`, `xml_parser_free()`, `finfo_close()`, `imagedestroy()`, `openssl_free_key()`, `openssl_pkey_free()`, `openssl_x509_free()`, no-ops deprecated in PHP 8.0 or 8.5 — remove the call |
+| `bluenostrum.output.forbidden` | `printf()`, `vprintf()` — return the string or write it to a stream instead; `fprintf()` is allowed, since it writes to any stream |
 | `bluenostrum.parseUrl.forbidden` | `parse_url()` — use the Uri extension (`Uri\Rfc3986Uri`) instead |
 | `bluenostrum.randomizer.forbidden` | `shuffle()`, `array_rand()`, `str_shuffle()` — use `Random\Randomizer` instead |
 | `bluenostrum.sleep.forbidden` | `sleep()`, `usleep()`, `time_nanosleep()`, `time_sleep_until()` |
@@ -217,7 +224,7 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `bluenostrum.uniqid.forbidden` | `uniqid()` — predictable, use `random_bytes()` or a UUID instead |
 | `bluenostrum.unserialize.forbidden` | `unserialize()` — use `json_decode()` instead |
 | `bluenostrum.utf8EncodeDecode.forbidden` | `utf8_encode()` / `utf8_decode()` — use `mb_convert_encoding()` instead |
-| `bluenostrum.weakHash.forbidden` | `md5()`, `sha1()`, `md5_file()`, `sha1_file()`, `crc32()` — use `hash()` with a stronger algorithm, or `password_hash()` for passwords |
+| `bluenostrum.weakHash.forbidden` | `md5()`, `sha1()`, `md5_file()`, `sha1_file()`, `crc32()`, `crypt()` — use `hash()` with a stronger algorithm, or `password_hash()` for passwords |
 
 ### Cast restrictions
 

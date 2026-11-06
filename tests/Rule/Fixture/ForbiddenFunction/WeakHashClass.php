@@ -30,4 +30,9 @@ final class WeakHashClass
     {
         return crc32($data);
     }
+
+    public function crypt(string $data): string
+    {
+        return crypt($data, 'salt');
+    }
 }

@@ -80,7 +80,7 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
-            functions: [call_user_func, call_user_func_array]
+            functions: [call_user_func, call_user_func_array, forward_static_call, forward_static_call_array]
             identifier: bluenostrum.callUserFunc.forbidden
             message: 'Use of %s() is not allowed. Use first-class callables instead.'
     -
@@ -94,7 +94,7 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
-            functions: [time, microtime]
+            functions: [time, microtime, date, gmdate, idate, mktime, gmmktime, strtotime, date_create, date_create_immutable, getdate, localtime, gettimeofday, strftime, gmstrftime]
             identifier: bluenostrum.clock.forbidden
             message: 'Use of %s() is not allowed. Inject a PSR-20 ClockInterface instead.'
             exemptInterfaces: [Psr\Clock\ClockInterface]
@@ -137,6 +137,27 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
+            functions: [get_defined_vars]
+            identifier: bluenostrum.getDefinedVars.forbidden
+            message: 'Use of %s() is not allowed. Use explicit variables instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [gettype]
+            identifier: bluenostrum.gettype.forbidden
+            message: 'Use of %s() is not allowed. Use get_debug_type() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [phpinfo, highlight_file, show_source, php_uname]
+            identifier: bluenostrum.infoDisclosure.forbidden
+            message: 'Use of %s() is not allowed. It discloses information about the server or its source.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
             functions: [is_null]
             identifier: bluenostrum.isNull.forbidden
             message: 'Use of %s() is not allowed. Use === null instead.'
@@ -144,9 +165,30 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
-            functions: [rand, mt_rand, srand, mt_srand, lcg_value, getrandmax, mt_getrandmax]
+            functions: [join, chop, sizeof, pos, key_exists, strchr, doubleval, is_integer, is_long, is_double, is_writeable, fputs, diskfreespace]
+            identifier: bluenostrum.legacyAlias.forbidden
+            message: 'Use of %s() is not allowed. It is an alias; use the canonical function instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [rand, mt_rand, srand, mt_srand, lcg_value, getrandmax, mt_getrandmax, openssl_random_pseudo_bytes]
             identifier: bluenostrum.legacyRand.forbidden
             message: 'Use of %s() is not allowed. Use random_int() or random_bytes() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [libxml_disable_entity_loader]
+            identifier: bluenostrum.libxmlDisableEntityLoader.forbidden
+            message: 'Use of %s() is deprecated and has no effect since PHP 8.0. Remove the call.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [mail]
+            identifier: bluenostrum.mail.forbidden
+            message: 'Use of %s() is not allowed. Use the Symfony Mailer component instead.'
     -
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
@@ -158,9 +200,16 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
-            functions: [curl_close, curl_share_close, xml_parser_free, finfo_close, imagedestroy]
+            functions: [curl_close, curl_share_close, xml_parser_free, finfo_close, imagedestroy, openssl_free_key, openssl_pkey_free, openssl_x509_free]
             identifier: bluenostrum.noopResourceClose.forbidden
             message: 'Use of %s() is not allowed. Remove the call and let the object be destroyed automatically.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [printf, vprintf]
+            identifier: bluenostrum.output.forbidden
+            message: 'Use of %s() is not allowed. Return the string or write it to a stream instead.'
     -
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
@@ -221,7 +270,7 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
-            functions: [md5, sha1, md5_file, sha1_file, crc32]
+            functions: [md5, sha1, md5_file, sha1_file, crc32, crypt]
             identifier: bluenostrum.weakHash.forbidden
             message: 'Use of %s() is not allowed. Use hash() or password_hash() instead.'
 

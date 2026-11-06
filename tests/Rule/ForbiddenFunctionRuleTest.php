@@ -27,7 +27,12 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'message' => 'Use of %s() is not allowed. Use $array[] = $value instead.',
         ],
         'bluenostrum.callUserFunc.forbidden' => [
-            'functions' => ['call_user_func', 'call_user_func_array'],
+            'functions' => [
+                'call_user_func',
+                'call_user_func_array',
+                'forward_static_call',
+                'forward_static_call_array',
+            ],
             'message' => 'Use of %s() is not allowed. Use first-class callables instead.',
         ],
         'bluenostrum.castFunction.forbidden' => [
@@ -35,7 +40,23 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'message' => 'Use of %s() is not allowed. Use explicit type casting instead.',
         ],
         'bluenostrum.clock.forbidden' => [
-            'functions' => ['time', 'microtime'],
+            'functions' => [
+                'time',
+                'microtime',
+                'date',
+                'gmdate',
+                'idate',
+                'mktime',
+                'gmmktime',
+                'strtotime',
+                'date_create',
+                'date_create_immutable',
+                'getdate',
+                'localtime',
+                'gettimeofday',
+                'strftime',
+                'gmstrftime',
+            ],
             'message' => 'Use of %s() is not allowed. Inject a PSR-20 ClockInterface instead.',
             'exemptInterfaces' => [ClockInterface::class],
         ],
@@ -69,21 +90,81 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'functions' => ['func_get_args', 'func_get_arg', 'func_num_args'],
             'message' => 'Use of %s() is not allowed. Use variadic parameters instead.',
         ],
+        'bluenostrum.getDefinedVars.forbidden' => [
+            'functions' => ['get_defined_vars'],
+            'message' => 'Use of %s() is not allowed. Use explicit variables instead.',
+        ],
+        'bluenostrum.gettype.forbidden' => [
+            'functions' => ['gettype'],
+            'message' => 'Use of %s() is not allowed. Use get_debug_type() instead.',
+        ],
+        'bluenostrum.infoDisclosure.forbidden' => [
+            'functions' => ['phpinfo', 'highlight_file', 'show_source', 'php_uname'],
+            'message' => 'Use of %s() is not allowed. It discloses information about the server or its source.',
+        ],
         'bluenostrum.isNull.forbidden' => [
             'functions' => ['is_null'],
             'message' => 'Use of %s() is not allowed. Use === null instead.',
         ],
+        'bluenostrum.legacyAlias.forbidden' => [
+            'functions' => [
+                'join',
+                'chop',
+                'sizeof',
+                'pos',
+                'key_exists',
+                'strchr',
+                'doubleval',
+                'is_integer',
+                'is_long',
+                'is_double',
+                'is_writeable',
+                'fputs',
+                'diskfreespace',
+            ],
+            'message' => 'Use of %s() is not allowed. It is an alias; use the canonical function instead.',
+        ],
         'bluenostrum.legacyRand.forbidden' => [
-            'functions' => ['rand', 'mt_rand', 'srand', 'mt_srand', 'lcg_value', 'getrandmax', 'mt_getrandmax'],
+            'functions' => [
+                'rand',
+                'mt_rand',
+                'srand',
+                'mt_srand',
+                'lcg_value',
+                'getrandmax',
+                'mt_getrandmax',
+                'openssl_random_pseudo_bytes',
+            ],
             'message' => 'Use of %s() is not allowed. Use random_int() or random_bytes() instead.',
+        ],
+        'bluenostrum.libxmlDisableEntityLoader.forbidden' => [
+            'functions' => ['libxml_disable_entity_loader'],
+            'message' => 'Use of %s() is deprecated and has no effect since PHP 8.0. Remove the call.',
+        ],
+        'bluenostrum.mail.forbidden' => [
+            'functions' => ['mail'],
+            'message' => 'Use of %s() is not allowed. Use the Symfony Mailer component instead.',
         ],
         'bluenostrum.mysqliExecute.forbidden' => [
             'functions' => ['mysqli_execute'],
             'message' => 'Use of %s() is deprecated. Use mysqli_stmt_execute() instead.',
         ],
         'bluenostrum.noopResourceClose.forbidden' => [
-            'functions' => ['curl_close', 'curl_share_close', 'xml_parser_free', 'finfo_close', 'imagedestroy'],
+            'functions' => [
+                'curl_close',
+                'curl_share_close',
+                'xml_parser_free',
+                'finfo_close',
+                'imagedestroy',
+                'openssl_free_key',
+                'openssl_pkey_free',
+                'openssl_x509_free',
+            ],
             'message' => 'Use of %s() is not allowed. Remove the call and let the object be destroyed automatically.',
+        ],
+        'bluenostrum.output.forbidden' => [
+            'functions' => ['printf', 'vprintf'],
+            'message' => 'Use of %s() is not allowed. Return the string or write it to a stream instead.',
         ],
         'bluenostrum.parseUrl.forbidden' => [
             'functions' => ['parse_url'],
@@ -118,7 +199,7 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'message' => 'Use of %s() is not allowed. Use mb_convert_encoding() instead.',
         ],
         'bluenostrum.weakHash.forbidden' => [
-            'functions' => ['md5', 'sha1', 'md5_file', 'sha1_file', 'crc32'],
+            'functions' => ['md5', 'sha1', 'md5_file', 'sha1_file', 'crc32', 'crypt'],
             'message' => 'Use of %s() is not allowed. Use hash() or password_hash() instead.',
         ],
     ];
@@ -142,7 +223,11 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
         yield 'call_user_func() is reported' => [
             'bluenostrum.callUserFunc.forbidden',
             'ForbiddenFunction/CallUserFuncClass.php',
-            [['Use of call_user_func() is not allowed. Use first-class callables instead.', 11]],
+            [
+                ['Use of call_user_func() is not allowed. Use first-class callables instead.', 11],
+                ['Use of forward_static_call() is not allowed. Use first-class callables instead.', 16],
+                ['Use of forward_static_call_array() is not allowed. Use first-class callables instead.', 22],
+            ],
         ];
 
         yield 'cast functions allow normal code' => ['bluenostrum.castFunction.forbidden', 'MatchClass.php', []];
@@ -160,8 +245,21 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'bluenostrum.clock.forbidden',
             'ForbiddenFunction/ClockClass.php',
             [
-                ['Use of time() is not allowed. Inject a PSR-20 ClockInterface instead.', 11],
-                ['Use of microtime() is not allowed. Inject a PSR-20 ClockInterface instead.', 16],
+                ['Use of time() is not allowed. Inject a PSR-20 ClockInterface instead.', 14],
+                ['Use of microtime() is not allowed. Inject a PSR-20 ClockInterface instead.', 19],
+                ['Use of date() is not allowed. Inject a PSR-20 ClockInterface instead.', 24],
+                ['Use of gmdate() is not allowed. Inject a PSR-20 ClockInterface instead.', 29],
+                ['Use of idate() is not allowed. Inject a PSR-20 ClockInterface instead.', 34],
+                ['Use of mktime() is not allowed. Inject a PSR-20 ClockInterface instead.', 39],
+                ['Use of gmmktime() is not allowed. Inject a PSR-20 ClockInterface instead.', 44],
+                ['Use of strtotime() is not allowed. Inject a PSR-20 ClockInterface instead.', 49],
+                ['Use of date_create() is not allowed. Inject a PSR-20 ClockInterface instead.', 54],
+                ['Use of date_create_immutable() is not allowed. Inject a PSR-20 ClockInterface instead.', 59],
+                ['Use of getdate() is not allowed. Inject a PSR-20 ClockInterface instead.', 65],
+                ['Use of localtime() is not allowed. Inject a PSR-20 ClockInterface instead.', 71],
+                ['Use of gettimeofday() is not allowed. Inject a PSR-20 ClockInterface instead.', 77],
+                ['Use of strftime() is not allowed. Inject a PSR-20 ClockInterface instead.', 82],
+                ['Use of gmstrftime() is not allowed. Inject a PSR-20 ClockInterface instead.', 87],
             ],
         ];
 
@@ -242,12 +340,76 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             ],
         ];
 
+        yield 'get_defined_vars() allows normal code' => ['bluenostrum.getDefinedVars.forbidden', 'MatchClass.php', []];
+        yield 'get_defined_vars() is reported' => [
+            'bluenostrum.getDefinedVars.forbidden',
+            'ForbiddenFunction/GetDefinedVarsClass.php',
+            [['Use of get_defined_vars() is not allowed. Use explicit variables instead.', 12]],
+        ];
+
+        yield 'gettype() allows normal code' => ['bluenostrum.gettype.forbidden', 'MatchClass.php', []];
+        yield 'gettype() is reported' => [
+            'bluenostrum.gettype.forbidden',
+            'ForbiddenFunction/GettypeClass.php',
+            [['Use of gettype() is not allowed. Use get_debug_type() instead.', 11]],
+        ];
+
+        yield 'information disclosure functions allow normal code' => [
+            'bluenostrum.infoDisclosure.forbidden',
+            'MatchClass.php',
+            [],
+        ];
+
+        yield 'information disclosure functions are reported' => [
+            'bluenostrum.infoDisclosure.forbidden',
+            'ForbiddenFunction/InfoDisclosureClass.php',
+            [
+                [
+                    'Use of phpinfo() is not allowed. It discloses information about the server or its source.',
+                    11,
+                ],
+                [
+                    'Use of highlight_file() is not allowed. It discloses information about the server or its source.',
+                    16,
+                ],
+                [
+                    'Use of show_source() is not allowed. It discloses information about the server or its source.',
+                    21,
+                ],
+                [
+                    'Use of php_uname() is not allowed. It discloses information about the server or its source.',
+                    26,
+                ],
+            ],
+        ];
+
         yield 'is_null() allows normal code' => ['bluenostrum.isNull.forbidden', 'MatchClass.php', []];
         yield 'is_null() is reported' => [
             'bluenostrum.isNull.forbidden',
             'ForbiddenFunction/IsNullClass.php',
             [
                 ['Use of is_null() is not allowed. Use === null instead.', 11],
+            ],
+        ];
+
+        yield 'legacy aliases allow normal code' => ['bluenostrum.legacyAlias.forbidden', 'MatchClass.php', []];
+        yield 'legacy aliases are reported' => [
+            'bluenostrum.legacyAlias.forbidden',
+            'ForbiddenFunction/LegacyAliasClass.php',
+            [
+                ['Use of join() is not allowed. It is an alias; use the canonical function instead.', 12],
+                ['Use of chop() is not allowed. It is an alias; use the canonical function instead.', 17],
+                ['Use of sizeof() is not allowed. It is an alias; use the canonical function instead.', 23],
+                ['Use of pos() is not allowed. It is an alias; use the canonical function instead.', 29],
+                ['Use of key_exists() is not allowed. It is an alias; use the canonical function instead.', 35],
+                ['Use of strchr() is not allowed. It is an alias; use the canonical function instead.', 40],
+                ['Use of doubleval() is not allowed. It is an alias; use the canonical function instead.', 45],
+                ['Use of is_integer() is not allowed. It is an alias; use the canonical function instead.', 50],
+                ['Use of is_long() is not allowed. It is an alias; use the canonical function instead.', 55],
+                ['Use of is_double() is not allowed. It is an alias; use the canonical function instead.', 60],
+                ['Use of is_writeable() is not allowed. It is an alias; use the canonical function instead.', 65],
+                ['Use of fputs() is not allowed. It is an alias; use the canonical function instead.', 71],
+                ['Use of diskfreespace() is not allowed. It is an alias; use the canonical function instead.', 76],
             ],
         ];
 
@@ -261,7 +423,36 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
                 ['Use of lcg_value() is not allowed. Use random_int() or random_bytes() instead.', 21],
                 ['Use of getrandmax() is not allowed. Use random_int() or random_bytes() instead.', 26],
                 ['Use of mt_getrandmax() is not allowed. Use random_int() or random_bytes() instead.', 31],
+                [
+                    'Use of openssl_random_pseudo_bytes() is not allowed. Use random_int() or random_bytes() instead.',
+                    37,
+                ],
             ],
+        ];
+
+        yield 'libxml_disable_entity_loader() allows normal code' => [
+            'bluenostrum.libxmlDisableEntityLoader.forbidden',
+            'MatchClass.php',
+            [],
+        ];
+
+        yield 'libxml_disable_entity_loader() is reported' => [
+            'bluenostrum.libxmlDisableEntityLoader.forbidden',
+            'ForbiddenFunction/LibxmlDisableEntityLoaderClass.php',
+            [
+                [
+                    'Use of libxml_disable_entity_loader() is deprecated and has no effect since PHP 8.0.'
+                    . ' Remove the call.',
+                    11,
+                ],
+            ],
+        ];
+
+        yield 'mail() allows normal code' => ['bluenostrum.mail.forbidden', 'MatchClass.php', []];
+        yield 'mail() is reported' => [
+            'bluenostrum.mail.forbidden',
+            'ForbiddenFunction/MailClass.php',
+            [['Use of mail() is not allowed. Use the Symfony Mailer component instead.', 11]],
         ];
 
         yield 'mysqli_execute() allows normal code' => ['bluenostrum.mysqliExecute.forbidden', 'MatchClass.php', []];
@@ -284,8 +475,33 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
                 [
                     'Use of curl_close() is not allowed.'
                     . ' Remove the call and let the object be destroyed automatically.',
-                    13,
+                    15,
                 ],
+                [
+                    'Use of openssl_free_key() is not allowed.'
+                    . ' Remove the call and let the object be destroyed automatically.',
+                    20,
+                ],
+                [
+                    'Use of openssl_pkey_free() is not allowed.'
+                    . ' Remove the call and let the object be destroyed automatically.',
+                    25,
+                ],
+                [
+                    'Use of openssl_x509_free() is not allowed.'
+                    . ' Remove the call and let the object be destroyed automatically.',
+                    30,
+                ],
+            ],
+        ];
+
+        yield 'printf() allows normal code' => ['bluenostrum.output.forbidden', 'MatchClass.php', []];
+        yield 'printf() and vprintf() are reported' => [
+            'bluenostrum.output.forbidden',
+            'ForbiddenFunction/OutputClass.php',
+            [
+                ['Use of printf() is not allowed. Return the string or write it to a stream instead.', 11],
+                ['Use of vprintf() is not allowed. Return the string or write it to a stream instead.', 16],
             ],
         ];
 
@@ -378,6 +594,7 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
                 ['Use of md5_file() is not allowed. Use hash() or password_hash() instead.', 21],
                 ['Use of sha1_file() is not allowed. Use hash() or password_hash() instead.', 26],
                 ['Use of crc32() is not allowed. Use hash() or password_hash() instead.', 31],
+                ['Use of crypt() is not allowed. Use hash() or password_hash() instead.', 36],
             ],
         ];
 

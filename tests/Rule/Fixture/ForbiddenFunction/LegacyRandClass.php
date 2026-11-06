@@ -30,4 +30,10 @@ final class LegacyRandClass
     {
         return mt_getrandmax();
     }
+
+    /** @param positive-int $length */
+    public function usingOpensslRandomPseudoBytes(int $length): string|false
+    {
+        return openssl_random_pseudo_bytes($length);
+    }
 }
