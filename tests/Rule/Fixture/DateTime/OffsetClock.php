@@ -6,7 +6,6 @@ namespace Bluenostrum\PhpStan\Tests\Rule\Fixture\DateTime;
 
 use DateTimeImmutable;
 
-// The interface is inherited from the parent class.
 final class OffsetClock extends SystemClock
 {
     public function tomorrow(): DateTimeImmutable

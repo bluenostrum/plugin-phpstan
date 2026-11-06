@@ -29,7 +29,6 @@ final class LazyFetches
     #[ORM\ManyToMany(targetEntity: LazyFetches::class, fetch: 'LAZY')]
     public array $related = [];
 
-    // Same name as Doctrine's attribute, other namespace: not matched.
     #[ManyToOne(fetch: 'EAGER')]
     public LazyFetches|null $homonym = null;
 }

@@ -19,7 +19,6 @@ final class NamedJoinTables
     #[JoinTable('order_label')]
     public array $labels = [];
 
-    // Inverse sides own no table.
     /** @var list<NamedJoinTables> */
     #[ORM\ManyToMany(targetEntity: NamedJoinTables::class, mappedBy: 'tags')]
     public array $taggedOrders = [];
@@ -28,7 +27,6 @@ final class NamedJoinTables
     #[ORM\ManyToMany(NamedJoinTables::class, 'labels')]
     public array $labelledOrders = [];
 
-    // Not a many-to-many.
     #[ORM\ManyToOne]
     public NamedJoinTables|null $parent = null;
 

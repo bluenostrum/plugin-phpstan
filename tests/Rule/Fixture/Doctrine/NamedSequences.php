@@ -18,7 +18,6 @@ final class NamedSequences
     #[SequenceGenerator('invoice_id_seq')]
     public int $positional = 0;
 
-    // The platform picks the strategy: AUTO is left to it.
     #[ORM\GeneratedValue]
     public int $default = 0;
 

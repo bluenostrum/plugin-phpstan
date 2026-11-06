@@ -48,7 +48,6 @@ final class TableWhitespace
 {
 }
 
-// A mapped superclass maps no table, so its entity child needs its own.
 #[Entity]
 final class TableMappedChild extends TableMappedBase
 {

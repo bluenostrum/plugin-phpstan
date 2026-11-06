@@ -42,7 +42,7 @@ final class RequiredTableNameRuleTest extends RuleTestCase
             [$blank, 35],
             [$missing, 40],
             [$blank, 46],
-            [$missing, 52],
+            [$missing, 51],
         ]);
     }
 
