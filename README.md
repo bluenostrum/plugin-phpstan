@@ -202,7 +202,7 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `bluenostrum.clock.forbidden` | `time()`, `microtime()` — inject a PSR-20 `ClockInterface` instead; a class implementing `Psr\Clock\ClockInterface` is exempt |
 | `bluenostrum.compact.forbidden` | `compact()` — use explicit arrays instead |
 | `bluenostrum.debug.forbidden` | `dd()`, `dump()`, `var_dump()`, `print_r()`, `var_export()`, `debug_backtrace()`, `debug_print_backtrace()`, `debug_zval_dump()` |
-| `bluenostrum.environment.forbidden` | `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()`, `putenv()`, `getenv()`, `date_default_timezone_set()`, `setlocale()`, `error_log()` — process-wide state; set it at the entry point or inject the value |
+| `bluenostrum.environment.forbidden` | `setlocale()`, `error_log()` — process-wide state; set it at the entry point or inject the value. `getenv()`, `putenv()`, `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()` and `date_default_timezone_set()` belong with them but are not registered yet: they fire widely in test code and entry points, so a project may wire them itself as a `ForbiddenFunctionRule` |
 | `bluenostrum.extract.forbidden` | `extract()` — use explicit variable assignments |
 | `bluenostrum.funcGetArgs.forbidden` | `func_get_args()`, `func_get_arg()`, `func_num_args()` — use variadic parameters instead |
 | `bluenostrum.isNull.forbidden` | `is_null()` — use `=== null` instead |

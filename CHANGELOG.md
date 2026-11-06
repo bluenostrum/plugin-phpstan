@@ -21,7 +21,7 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 - `bluenostrum.clock.forbidden` reports `time()` and `microtime()`; inject a PSR-20 `ClockInterface`. A class implementing `Psr\Clock\ClockInterface`, directly or through a parent, is exempt, as it is from `NoImplicitNowRule`: a clock has to read the system clock somewhere, and no ignore entry is needed.
 - `ForbiddenFunctionRule` takes an optional fourth argument, `exemptInterfaces`: code in a class implementing one of them is not checked.
 - `NoImplicitNowRule`, auto-registered: `new DateTimeImmutable()` or `new DateTime()` with no argument, `null`, or a constant `'now'` or empty string is reported (`bluenostrum.clock.implicitNow`), since it reads the system clock.
-- `bluenostrum.environment.forbidden` reports `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()`, `putenv()`, `getenv()`, `date_default_timezone_set()`, `setlocale()` and `error_log()`, which read or change process-wide state.
+- `bluenostrum.environment.forbidden` reports `setlocale()` and `error_log()`, which change process-wide state. `getenv()`, `putenv()`, `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()` and `date_default_timezone_set()` are not registered for now: they fire widely in test code and entry points.
 - `bluenostrum.randomizer.forbidden` reports `shuffle()`, `array_rand()` and `str_shuffle()`; use `Random\Randomizer`.
 - `bluenostrum.legacyRand.forbidden` also reports `lcg_value()`, `getrandmax()` and `mt_getrandmax()`.
 - `bluenostrum.weakHash.forbidden` also reports `md5_file()`, `sha1_file()` and `crc32()`.

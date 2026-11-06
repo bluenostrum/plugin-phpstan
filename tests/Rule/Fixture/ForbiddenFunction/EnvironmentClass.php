@@ -6,14 +6,9 @@ namespace Bluenostrum\PhpStan\Tests\Rule\Fixture\ForbiddenFunction;
 
 final class EnvironmentClass
 {
-    public function read(): string|false
+    public function locale(): string|false
     {
-        return getenv('APP_ENV');
-    }
-
-    public function configure(): void
-    {
-        ini_set('display_errors', '0');
+        return setlocale(LC_ALL, 'C');
     }
 
     public function log(): void

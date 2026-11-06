@@ -57,17 +57,7 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'message' => 'Call to %s() is not allowed. Remove debug statements before committing.',
         ],
         'bluenostrum.environment.forbidden' => [
-            'functions' => [
-                'ini_set',
-                'set_error_handler',
-                'set_exception_handler',
-                'error_reporting',
-                'putenv',
-                'getenv',
-                'date_default_timezone_set',
-                'setlocale',
-                'error_log',
-            ],
+            'functions' => ['setlocale', 'error_log'],
             'message' => 'Use of %s() is not allowed.'
                 . ' It reads or changes process-wide state; set it at the entry point or inject the value instead.',
         ],
@@ -222,19 +212,14 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'ForbiddenFunction/EnvironmentClass.php',
             [
                 [
-                    'Use of getenv() is not allowed.'
+                    'Use of setlocale() is not allowed.'
                     . ' It reads or changes process-wide state; set it at the entry point or inject the value instead.',
                     11,
                 ],
                 [
-                    'Use of ini_set() is not allowed.'
-                    . ' It reads or changes process-wide state; set it at the entry point or inject the value instead.',
-                    16,
-                ],
-                [
                     'Use of error_log() is not allowed.'
                     . ' It reads or changes process-wide state; set it at the entry point or inject the value instead.',
-                    21,
+                    16,
                 ],
             ],
         ];
