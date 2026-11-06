@@ -31,6 +31,10 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'functions' => ['intval', 'floatval', 'strval', 'boolval', 'settype'],
             'message' => 'Use of %s() is not allowed. Use explicit type casting instead.',
         ],
+        'bluenostrum.clock.forbidden' => [
+            'functions' => ['time', 'microtime'],
+            'message' => 'Use of %s() is not allowed. Inject a PSR-20 ClockInterface instead.',
+        ],
         'bluenostrum.compact.forbidden' => [
             'functions' => ['compact'],
             'message' => 'Use of %s() is not allowed. Use an explicit array instead.',
@@ -48,6 +52,21 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             ],
             'message' => 'Call to %s() is not allowed. Remove debug statements before committing.',
         ],
+        'bluenostrum.environment.forbidden' => [
+            'functions' => [
+                'ini_set',
+                'set_error_handler',
+                'set_exception_handler',
+                'error_reporting',
+                'putenv',
+                'getenv',
+                'date_default_timezone_set',
+                'setlocale',
+                'error_log',
+            ],
+            'message' => 'Use of %s() is not allowed.'
+                . ' It reads or changes process-wide state; set it at the entry point or inject the value instead.',
+        ],
         'bluenostrum.extract.forbidden' => [
             'functions' => ['extract'],
             'message' => 'Use of %s() is not allowed. Use explicit variable assignments instead.',
@@ -61,7 +80,7 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'message' => 'Use of %s() is not allowed. Use === null instead.',
         ],
         'bluenostrum.legacyRand.forbidden' => [
-            'functions' => ['rand', 'mt_rand', 'srand', 'mt_srand'],
+            'functions' => ['rand', 'mt_rand', 'srand', 'mt_srand', 'lcg_value', 'getrandmax', 'mt_getrandmax'],
             'message' => 'Use of %s() is not allowed. Use random_int() or random_bytes() instead.',
         ],
         'bluenostrum.mysqliExecute.forbidden' => [
@@ -75,6 +94,10 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
         'bluenostrum.parseUrl.forbidden' => [
             'functions' => ['parse_url'],
             'message' => 'Use of %s() is not allowed. Use the Uri extension (Uri\Rfc3986Uri) instead.',
+        ],
+        'bluenostrum.randomizer.forbidden' => [
+            'functions' => ['shuffle', 'array_rand', 'str_shuffle'],
+            'message' => 'Use of %s() is not allowed. Use Random\Randomizer instead.',
         ],
         'bluenostrum.sleep.forbidden' => [
             'functions' => ['sleep', 'usleep', 'time_nanosleep', 'time_sleep_until'],
@@ -101,7 +124,7 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'message' => 'Use of %s() is not allowed. Use mb_convert_encoding() instead.',
         ],
         'bluenostrum.weakHash.forbidden' => [
-            'functions' => ['md5', 'sha1'],
+            'functions' => ['md5', 'sha1', 'md5_file', 'sha1_file', 'crc32'],
             'message' => 'Use of %s() is not allowed. Use hash() or password_hash() instead.',
         ],
     ];
@@ -138,6 +161,16 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             ],
         ];
 
+        yield 'clock functions allow normal code' => ['bluenostrum.clock.forbidden', 'MatchClass.php', []];
+        yield 'clock functions are reported' => [
+            'bluenostrum.clock.forbidden',
+            'ForbiddenFunction/ClockClass.php',
+            [
+                ['Use of time() is not allowed. Inject a PSR-20 ClockInterface instead.', 11],
+                ['Use of microtime() is not allowed. Inject a PSR-20 ClockInterface instead.', 16],
+            ],
+        ];
+
         yield 'compact() allows explicit array' => ['bluenostrum.compact.forbidden', 'ExplicitArrayClass.php', []];
         yield 'compact() is reported' => [
             'bluenostrum.compact.forbidden',
@@ -159,6 +192,34 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             [
                 ['Call to var_dump() is not allowed. Remove debug statements before committing.', 11],
                 ['Call to print_r() is not allowed. Remove debug statements before committing.', 16],
+            ],
+        ];
+
+        yield 'process-wide state functions allow normal code' => [
+            'bluenostrum.environment.forbidden',
+            'MatchClass.php',
+            [],
+        ];
+
+        yield 'process-wide state functions are reported' => [
+            'bluenostrum.environment.forbidden',
+            'ForbiddenFunction/EnvironmentClass.php',
+            [
+                [
+                    'Use of getenv() is not allowed.'
+                    . ' It reads or changes process-wide state; set it at the entry point or inject the value instead.',
+                    11,
+                ],
+                [
+                    'Use of ini_set() is not allowed.'
+                    . ' It reads or changes process-wide state; set it at the entry point or inject the value instead.',
+                    16,
+                ],
+                [
+                    'Use of error_log() is not allowed.'
+                    . ' It reads or changes process-wide state; set it at the entry point or inject the value instead.',
+                    21,
+                ],
             ],
         ];
 
@@ -196,6 +257,9 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             [
                 ['Use of rand() is not allowed. Use random_int() or random_bytes() instead.', 11],
                 ['Use of mt_rand() is not allowed. Use random_int() or random_bytes() instead.', 16],
+                ['Use of lcg_value() is not allowed. Use random_int() or random_bytes() instead.', 21],
+                ['Use of getrandmax() is not allowed. Use random_int() or random_bytes() instead.', 26],
+                ['Use of mt_getrandmax() is not allowed. Use random_int() or random_bytes() instead.', 31],
             ],
         ];
 
@@ -230,6 +294,17 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'ForbiddenFunction/ParseUrlClass.php',
             [
                 ['Use of parse_url() is not allowed. Use the Uri extension (Uri\Rfc3986Uri) instead.', 11],
+            ],
+        ];
+
+        yield 'shuffling functions allow normal code' => ['bluenostrum.randomizer.forbidden', 'MatchClass.php', []];
+        yield 'shuffling functions are reported' => [
+            'bluenostrum.randomizer.forbidden',
+            'ForbiddenFunction/RandomizerClass.php',
+            [
+                ['Use of shuffle() is not allowed. Use Random\Randomizer instead.', 12],
+                ['Use of array_rand() is not allowed. Use Random\Randomizer instead.', 18],
+                ['Use of str_shuffle() is not allowed. Use Random\Randomizer instead.', 23],
             ],
         ];
 
@@ -299,6 +374,9 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             [
                 ['Use of md5() is not allowed. Use hash() or password_hash() instead.', 11],
                 ['Use of sha1() is not allowed. Use hash() or password_hash() instead.', 16],
+                ['Use of md5_file() is not allowed. Use hash() or password_hash() instead.', 21],
+                ['Use of sha1_file() is not allowed. Use hash() or password_hash() instead.', 26],
+                ['Use of crc32() is not allowed. Use hash() or password_hash() instead.', 31],
             ],
         ];
 

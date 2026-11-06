@@ -11,6 +11,13 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ### Added
 
+- `bluenostrum.clock.forbidden` reports `time()` and `microtime()`; inject a PSR-20 `ClockInterface`.
+- `NoImplicitNowRule`, auto-registered: `new DateTimeImmutable()` or `new DateTime()` with no argument, `null`, or a constant `'now'` or empty string is reported (`bluenostrum.clock.implicitNow`), since it reads the system clock.
+- `bluenostrum.environment.forbidden` reports `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()`, `putenv()`, `getenv()`, `date_default_timezone_set()`, `setlocale()` and `error_log()`, which read or change process-wide state.
+- `bluenostrum.randomizer.forbidden` reports `shuffle()`, `array_rand()` and `str_shuffle()`; use `Random\Randomizer`.
+- `bluenostrum.legacyRand.forbidden` also reports `lcg_value()`, `getrandmax()` and `mt_getrandmax()`.
+- `bluenostrum.weakHash.forbidden` also reports `md5_file()`, `sha1_file()` and `crc32()`.
+- `NoWeakHashAlgorithmRule`, auto-registered: a constant `md2`, `md4`, `md5`, `sha1`, `crc32`, `crc32b`, `crc32c` or `adler32` algorithm given to `hash()`, `hash_file()`, `hash_hmac()`, `hash_hmac_file()`, `hash_init()` or `hash_pbkdf2()` is reported (`bluenostrum.weakHashAlgorithm.forbidden`), as `hash('md5', $data)` slipped past the `md5()` ban.
 - `bluenostrum.weakHash.forbidden` reports calls to `md5()` and `sha1()`; use `hash()` with a stronger algorithm, or `password_hash()` for passwords.
 - `bluenostrum.uniqid.forbidden` reports calls to `uniqid()`, which is predictable; use `random_bytes()` or a UUID.
 

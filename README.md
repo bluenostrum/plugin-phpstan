@@ -199,22 +199,25 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `bluenostrum.arrayPush.forbidden` | `array_push()` — use `$array[] = $value` instead |
 | `bluenostrum.callUserFunc.forbidden` | `call_user_func()` / `call_user_func_array()` — use first-class callables instead |
 | `bluenostrum.castFunction.forbidden` | `intval()`, `floatval()`, `strval()`, `boolval()`, `settype()` — use explicit type casts instead |
+| `bluenostrum.clock.forbidden` | `time()`, `microtime()` — inject a PSR-20 `ClockInterface` instead |
 | `bluenostrum.compact.forbidden` | `compact()` — use explicit arrays instead |
 | `bluenostrum.debug.forbidden` | `dd()`, `dump()`, `var_dump()`, `print_r()`, `var_export()`, `debug_backtrace()`, `debug_print_backtrace()`, `debug_zval_dump()` |
+| `bluenostrum.environment.forbidden` | `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()`, `putenv()`, `getenv()`, `date_default_timezone_set()`, `setlocale()`, `error_log()` — process-wide state; set it at the entry point or inject the value |
 | `bluenostrum.extract.forbidden` | `extract()` — use explicit variable assignments |
 | `bluenostrum.funcGetArgs.forbidden` | `func_get_args()`, `func_get_arg()`, `func_num_args()` — use variadic parameters instead |
 | `bluenostrum.isNull.forbidden` | `is_null()` — use `=== null` instead |
-| `bluenostrum.legacyRand.forbidden` | `rand()`, `mt_rand()`, `srand()`, `mt_srand()` — use `random_int()` or `random_bytes()` instead |
+| `bluenostrum.legacyRand.forbidden` | `rand()`, `mt_rand()`, `srand()`, `mt_srand()`, `lcg_value()`, `getrandmax()`, `mt_getrandmax()` — use `random_int()` or `random_bytes()` instead |
 | `bluenostrum.mysqliExecute.forbidden` | `mysqli_execute()`, deprecated in PHP 8.5 — use `mysqli_stmt_execute()` instead |
 | `bluenostrum.noopResourceClose.forbidden` | `curl_close()`, `curl_share_close()`, `xml_parser_free()`, `finfo_close()`, `imagedestroy()`, no-ops deprecated in PHP 8.5 — remove the call |
 | `bluenostrum.parseUrl.forbidden` | `parse_url()` — use the Uri extension (`Uri\Rfc3986Uri`) instead |
+| `bluenostrum.randomizer.forbidden` | `shuffle()`, `array_rand()`, `str_shuffle()` — use `Random\Randomizer` instead |
 | `bluenostrum.sleep.forbidden` | `sleep()`, `usleep()`, `time_nanosleep()`, `time_sleep_until()` |
 | `bluenostrum.socketSetTimeout.forbidden` | `socket_set_timeout()`, deprecated in PHP 8.5 — use `stream_set_timeout()` instead |
 | `bluenostrum.triggerError.forbidden` | `trigger_error()` — throw an exception instead |
 | `bluenostrum.uniqid.forbidden` | `uniqid()` — predictable, use `random_bytes()` or a UUID instead |
 | `bluenostrum.unserialize.forbidden` | `unserialize()` — use `json_decode()` instead |
 | `bluenostrum.utf8EncodeDecode.forbidden` | `utf8_encode()` / `utf8_decode()` — use `mb_convert_encoding()` instead |
-| `bluenostrum.weakHash.forbidden` | `md5()` / `sha1()` — use `hash()` with a stronger algorithm, or `password_hash()` for passwords |
+| `bluenostrum.weakHash.forbidden` | `md5()`, `sha1()`, `md5_file()`, `sha1_file()`, `crc32()` — use `hash()` with a stronger algorithm, or `password_hash()` for passwords |
 
 ### Cast restrictions
 
@@ -243,6 +246,13 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `NoMagicMethodRule` | Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset`, `__sleep`, `__wakeup` |
 | `NoStaticPropertyRule` | Forbids static properties — avoid mutable shared state |
 | `RequiredDollarEndOnlyRule` | Requires the `D` modifier on constant regexes ending in an unescaped `$` — passed to `preg_match()`/`preg_match_all()`/`preg_grep()`, to Webmozart `Assert::regex()` (and its `nullOr`/`all` variants), or declared as a `PATTERN`/`*_PATTERN` class constant. Without `D`, `$` also matches before a trailing newline, so `/^\d+$/` accepts `"123\n"`; add `D` or anchor with `\z`. Patterns with the `m` modifier are exempt |
+
+### Clock and hashing
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoImplicitNowRule` | Forbids `new DateTimeImmutable()` (or any class implementing `DateTimeInterface`) with no argument, `null`, or a constant `'now'` or empty string — it reads the system clock; inject a PSR-20 `ClockInterface` or pass the instant |
+| `NoWeakHashAlgorithmRule` | Forbids a constant `md2`, `md4`, `md5`, `sha1`, `crc32`, `crc32b`, `crc32c` or `adler32` algorithm (any case) given to `hash()`, `hash_file()`, `hash_hmac()`, `hash_hmac_file()`, `hash_init()` or `hash_pbkdf2()`, positionally or as `algo:` — `hash('md5', $x)` is `md5($x)`; use `sha256` or stronger, or `password_hash()` for passwords. An algorithm PHPStan cannot resolve passes |
 
 ### PHP 8.5 deprecation enforcement
 

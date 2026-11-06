@@ -15,4 +15,19 @@ final class WeakHashClass
     {
         return sha1($data);
     }
+
+    public function md5File(string $path): string
+    {
+        return md5_file($path);
+    }
+
+    public function sha1File(string $path): string
+    {
+        return sha1_file($path);
+    }
+
+    public function crc32(string $data): int
+    {
+        return crc32($data);
+    }
 }

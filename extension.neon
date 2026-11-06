@@ -94,6 +94,13 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
+            functions: [time, microtime]
+            identifier: bluenostrum.clock.forbidden
+            message: 'Use of %s() is not allowed. Inject a PSR-20 ClockInterface instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
             functions: [compact]
             identifier: bluenostrum.compact.forbidden
             message: 'Use of %s() is not allowed. Use an explicit array instead.'
@@ -104,6 +111,13 @@ services:
             functions: [dd, dump, var_dump, print_r, var_export, debug_backtrace, debug_print_backtrace, debug_zval_dump]
             identifier: bluenostrum.debug.forbidden
             message: 'Call to %s() is not allowed. Remove debug statements before committing.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [ini_set, set_error_handler, set_exception_handler, error_reporting, putenv, getenv, date_default_timezone_set, setlocale, error_log]
+            identifier: bluenostrum.environment.forbidden
+            message: 'Use of %s() is not allowed. It reads or changes process-wide state; set it at the entry point or inject the value instead.'
     -
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
@@ -129,7 +143,7 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
-            functions: [rand, mt_rand, srand, mt_srand]
+            functions: [rand, mt_rand, srand, mt_srand, lcg_value, getrandmax, mt_getrandmax]
             identifier: bluenostrum.legacyRand.forbidden
             message: 'Use of %s() is not allowed. Use random_int() or random_bytes() instead.'
     -
@@ -153,6 +167,13 @@ services:
             functions: [parse_url]
             identifier: bluenostrum.parseUrl.forbidden
             message: 'Use of %s() is not allowed. Use the Uri extension (Uri\Rfc3986Uri) instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [shuffle, array_rand, str_shuffle]
+            identifier: bluenostrum.randomizer.forbidden
+            message: 'Use of %s() is not allowed. Use Random\Randomizer instead.'
     -
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
@@ -199,7 +220,7 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
-            functions: [md5, sha1]
+            functions: [md5, sha1, md5_file, sha1_file, crc32]
             identifier: bluenostrum.weakHash.forbidden
             message: 'Use of %s() is not allowed. Use hash() or password_hash() instead.'
 
@@ -228,6 +249,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoGlobalKeywordRule
     - Bluenostrum\PhpStan\Rule\NoGotoRule
     - Bluenostrum\PhpStan\Rule\NoHttpResponseHeaderRule
+    - Bluenostrum\PhpStan\Rule\NoImplicitNowRule
     - Bluenostrum\PhpStan\Rule\NoInfectionSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoInheritedAssertCallRule
     - Bluenostrum\PhpStan\Rule\NoInterfaceSuffixRule
@@ -247,6 +269,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoSuperglobalRule
     - Bluenostrum\PhpStan\Rule\NoSwitchRule
     - Bluenostrum\PhpStan\Rule\NoTestImportRule
+    - Bluenostrum\PhpStan\Rule\NoWeakHashAlgorithmRule
     - Bluenostrum\PhpStan\Rule\NoImplicitIndexRule
     - Bluenostrum\PhpStan\Rule\NoOwningOneToOneRule
     - Bluenostrum\PhpStan\Rule\RequirePreviousExceptionPassRule
