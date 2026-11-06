@@ -11,6 +11,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ### Added
 
+- `RequiredTableNameRule`, auto-registered: an `#[Entity]` without a `#[Table]` carrying a non-empty `name` is reported (`bluenostrum.doctrine.tableName`), since Doctrine derives the table from the class name, which a rename or a move changes silently. An entity extending another `#[Entity]` is skipped (single-table inheritance).
+- `RequiredJoinTableNameRule`, auto-registered: an owning `#[ManyToMany]` without a `#[JoinTable]` that names its table, or a `#[JoinTable]` with a blank name, is reported (`bluenostrum.doctrine.joinTableName`), since Doctrine derives the name from the two table names.
+- `RequiredSequenceNameRule`, auto-registered: `#[GeneratedValue]` with the `SEQUENCE` strategy without a `#[SequenceGenerator]` carrying a non-empty `sequenceName`, or a `#[SequenceGenerator]` with a blank one, is reported (`bluenostrum.doctrine.sequenceName`), since Doctrine derives the name from the table and the column.
+- `NoEagerFetchRule`, auto-registered: `fetch: 'EAGER'` on `#[ManyToOne]`, `#[OneToOne]`, `#[OneToMany]` and `#[ManyToMany]` is reported (`bluenostrum.doctrine.eagerFetch`); leave the association lazy and fetch-join it in the query that needs it.
 - `bluenostrum.clock.forbidden` reports `time()` and `microtime()`; inject a PSR-20 `ClockInterface`.
 - `NoImplicitNowRule`, auto-registered: `new DateTimeImmutable()` or `new DateTime()` with no argument, `null`, or a constant `'now'` or empty string is reported (`bluenostrum.clock.implicitNow`), since it reads the system clock.
 - `bluenostrum.environment.forbidden` reports `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()`, `putenv()`, `getenv()`, `date_default_timezone_set()`, `setlocale()` and `error_log()`, which read or change process-wide state.

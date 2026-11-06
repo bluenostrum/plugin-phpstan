@@ -241,6 +241,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoEchoRule
     - Bluenostrum\PhpStan\Rule\NoElseIfRule
     - Bluenostrum\PhpStan\Rule\NoElseRule
+    - Bluenostrum\PhpStan\Rule\NoEagerFetchRule
     - Bluenostrum\PhpStan\Rule\NoEmptyCatchRule
     - Bluenostrum\PhpStan\Rule\NoEmptyRule
     - Bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
@@ -277,6 +278,9 @@ rules:
     - Bluenostrum\PhpStan\Rule\RequiredForeignKeyIndexRule
     - Bluenostrum\PhpStan\Rule\RequiredForeignKeyNameRule
     - Bluenostrum\PhpStan\Rule\RequiredIndexNameRule
+    - Bluenostrum\PhpStan\Rule\RequiredJoinTableNameRule
+    - Bluenostrum\PhpStan\Rule\RequiredSequenceNameRule
+    - Bluenostrum\PhpStan\Rule\RequiredTableNameRule
     - Bluenostrum\PhpStan\Rule\RequiredTestDoxRule
     - Bluenostrum\PhpStan\Rule\SensitiveParameterForwardingRule
     - Bluenostrum\PhpStan\Rule\SensitiveParameterInheritanceRule

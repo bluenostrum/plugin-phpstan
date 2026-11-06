@@ -82,6 +82,18 @@ final readonly class AttributeReader
         return $attributes;
     }
 
+    /**
+     * Whether the argument given by name or at its parameter position is not `null`.
+     *
+     * @param array<Arg> $args
+     */
+    public function hasValue(array $args, string $name, int $position, Scope $scope): bool
+    {
+        $argument = $this->argument($args, $name, $position);
+
+        return $argument instanceof Arg && ! $scope->getType($argument->value)->isNull()->yes();
+    }
+
     /** @param array<Node> $args */
     public function named(array $args, string $name): Arg|null
     {

@@ -205,9 +205,7 @@ final readonly class RequiredForeignKeyNameRule implements Rule
 
     private function hasMappedBy(Attribute $attribute, Scope $scope): bool
     {
-        $mappedBy = $this->attributeReader->argument($attribute->args, 'mappedBy', self::MAPPED_BY_POSITION);
-
-        return $mappedBy instanceof Arg && ! $scope->getType($mappedBy->value)->isNull()->yes();
+        return $this->attributeReader->hasValue($attribute->args, 'mappedBy', self::MAPPED_BY_POSITION, $scope);
     }
 
     /** @param array<Node> $args */
