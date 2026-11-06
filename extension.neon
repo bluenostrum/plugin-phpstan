@@ -210,9 +210,12 @@ rules:
     - Bluenostrum\PhpStan\Rule\EnumBackedTypeRule
     - Bluenostrum\PhpStan\Rule\NoAbstractPrefixRule
     - Bluenostrum\PhpStan\Rule\NoAnonymousClassRule
+    - Bluenostrum\PhpStan\Rule\NoArrayItemByReferenceRule
     - Bluenostrum\PhpStan\Rule\NoAssertInstanceofNarrowingRule
+    - Bluenostrum\PhpStan\Rule\NoAssignByReferenceRule
     - Bluenostrum\PhpStan\Rule\NoCastToArrayRule
     - Bluenostrum\PhpStan\Rule\NoCastToObjectRule
+    - Bluenostrum\PhpStan\Rule\NoClosureUseByReferenceRule
     - Bluenostrum\PhpStan\Rule\NoDieRule
     - Bluenostrum\PhpStan\Rule\NoEchoRule
     - Bluenostrum\PhpStan\Rule\NoElseIfRule
@@ -221,6 +224,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoEmptyRule
     - Bluenostrum\PhpStan\Rule\NoErrorSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoEvalRule
+    - Bluenostrum\PhpStan\Rule\NoForeachByReferenceRule
     - Bluenostrum\PhpStan\Rule\NoGlobalKeywordRule
     - Bluenostrum\PhpStan\Rule\NoGotoRule
     - Bluenostrum\PhpStan\Rule\NoHttpResponseHeaderRule
@@ -230,10 +234,12 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoIssetRule
     - Bluenostrum\PhpStan\Rule\NoMagicMethodRule
     - Bluenostrum\PhpStan\Rule\NoNonCanonicalCastRule
+    - Bluenostrum\PhpStan\Rule\NoParameterPassedByReferenceRule
     - Bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoPhpstanSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoPrintRule
     - Bluenostrum\PhpStan\Rule\NoPsalmSuppressionRule
+    - Bluenostrum\PhpStan\Rule\NoReturnByReferenceRule
     - Bluenostrum\PhpStan\Rule\NoSetAccessibleRule
     - Bluenostrum\PhpStan\Rule\NoShellExecutionRule
     - Bluenostrum\PhpStan\Rule\NoStaticPropertyRule

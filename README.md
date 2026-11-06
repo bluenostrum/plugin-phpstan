@@ -169,6 +169,10 @@ These rules are registered by `extension.neon` and apply to every project runnin
 | Rule | What it enforces |
 |------|-----------------|
 | `NoShellExecutionRule` | Forbids shell execution: backticks, `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen` |
+| `NoArrayItemByReferenceRule` | Forbids array items and destructuring targets by reference (`[&$a]`, `['k' => &$a]`, `[&$a] = $b`) |
+| `NoClosureUseByReferenceRule` | Forbids closure `use (&$x)` — return the value or pass it as an argument |
+| `NoForeachByReferenceRule` | Forbids `foreach ($a as &$v)` — the reference outlives the loop |
+| `NoAssignByReferenceRule` | Forbids assignment by reference (`$a = &$b`) — copy the value or pass it explicitly |
 | `NoDieRule` | Forbids `die()` and `exit()` — throw exceptions instead |
 | `NoEchoRule` | Forbids `echo` |
 | `NoElseRule` | Forbids `else` — use early returns instead |
@@ -180,6 +184,8 @@ These rules are registered by `extension.neon` and apply to every project runnin
 | `NoGlobalKeywordRule` | Forbids `global $var` — inject dependencies instead |
 | `NoGotoRule` | Forbids `goto` |
 | `NoIssetRule` | Forbids `isset()` — use explicit null comparisons instead |
+| `NoParameterPassedByReferenceRule` | Forbids by-reference parameters (`&$x`) in functions, methods and closures — return the new value instead |
+| `NoReturnByReferenceRule` | Forbids functions, methods and closures returning by reference (`function &name()`) |
 | `NoPrintRule` | Forbids `print` |
 | `NoStringInterpolationRule` | Forbids string interpolation (`"Hello $name"`) — use `sprintf()` instead |
 | `NoSwitchRule` | Forbids `switch` statements — use `match` expressions instead |
