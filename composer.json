@@ -36,8 +36,10 @@
         "nikic/php-parser": "^5.9",
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpunit/phpunit": "^13.4.6",
+        "psr/clock": "^1.0",
         "roave/security-advisories": "dev-latest",
-        "symfony/process": "^8.1"
+        "symfony/process": "^8.1",
+        "webmozart/assert": "^2.5"
     },
     "repositories": [
         {
@@ -90,19 +92,11 @@
                         ],
                         "packages": [
                             "doctrine/orm",
-                            "phpunit/phpunit"
-                        ],
-                        "reason": "The Doctrine mapping and PHPUnit rules match those classes in the analysed code and name them only through ::class, which never autoloads them."
-                    },
-                    {
-                        "errors": [
-                            "shadow-dependency"
-                        ],
-                        "packages": [
+                            "phpunit/phpunit",
                             "psr/clock",
                             "webmozart/assert"
                         ],
-                        "reason": "The Webmozart and clock rules match the class in the analysed code and name it only through ::class, which never autoloads it."
+                        "reason": "The Doctrine mapping, PHPUnit, clock and Webmozart rules match those classes in the analysed code and name them only through ::class, which never autoloads them."
                     }
                 ]
             },
