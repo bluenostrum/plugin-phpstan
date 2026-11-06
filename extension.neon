@@ -97,6 +97,7 @@ services:
             functions: [time, microtime]
             identifier: bluenostrum.clock.forbidden
             message: 'Use of %s() is not allowed. Inject a PSR-20 ClockInterface instead.'
+            exemptInterfaces: [Psr\Clock\ClockInterface]
     -
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]

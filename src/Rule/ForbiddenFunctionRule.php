@@ -19,16 +19,21 @@ use function sprintf;
 /** @implements Rule<FuncCall> */
 final readonly class ForbiddenFunctionRule implements Rule
 {
+    private InterfaceExemption $exemption;
+
     /**
      * @param list<lowercase-string&non-empty-string> $functions
      * @param non-empty-string                        $identifier
-     * @param non-empty-string                        $message    sprintf format given the lowercased function name
+     * @param non-empty-string                        $message          sprintf format given the lowercased name
+     * @param list<non-empty-string>                  $exemptInterfaces classes implementing one may call them
      */
     public function __construct(
         private array $functions,
         private string $identifier,
         private string $message,
+        array $exemptInterfaces = [],
     ) {
+        $this->exemption = new InterfaceExemption($exemptInterfaces);
     }
 
     #[Override]
@@ -51,7 +56,7 @@ final readonly class ForbiddenFunctionRule implements Rule
 
         $functionName = $node->name->toLowerString();
 
-        if (! in_array($functionName, $this->functions, true)) {
+        if (! in_array($functionName, $this->functions, true) || $this->exemption->exempts($scope)) {
             return [];
         }
 

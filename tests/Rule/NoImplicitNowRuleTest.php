@@ -24,6 +24,14 @@ final class NoImplicitNowRuleTest extends RuleTestCase
         return new NoImplicitNowRule();
     }
 
+    #[TestDox('A clock implementation, direct or inherited, may read the system clock')]
+    public function testClockImplementationsAreExempt(): void
+    {
+        $files = [__DIR__ . '/Fixture/DateTime/SystemClock.php', __DIR__ . '/Fixture/DateTime/OffsetClock.php'];
+
+        $this->analyse($files, []);
+    }
+
     #[TestDox('An explicit or unresolved instant, another class and a dynamic class pass')]
     public function testExplicitInstantsPass(): void
     {

@@ -199,7 +199,7 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `bluenostrum.arrayPush.forbidden` | `array_push()` — use `$array[] = $value` instead |
 | `bluenostrum.callUserFunc.forbidden` | `call_user_func()` / `call_user_func_array()` — use first-class callables instead |
 | `bluenostrum.castFunction.forbidden` | `intval()`, `floatval()`, `strval()`, `boolval()`, `settype()` — use explicit type casts instead |
-| `bluenostrum.clock.forbidden` | `time()`, `microtime()` — inject a PSR-20 `ClockInterface` instead |
+| `bluenostrum.clock.forbidden` | `time()`, `microtime()` — inject a PSR-20 `ClockInterface` instead; a class implementing `Psr\Clock\ClockInterface` is exempt |
 | `bluenostrum.compact.forbidden` | `compact()` — use explicit arrays instead |
 | `bluenostrum.debug.forbidden` | `dd()`, `dump()`, `var_dump()`, `print_r()`, `var_export()`, `debug_backtrace()`, `debug_print_backtrace()`, `debug_zval_dump()` |
 | `bluenostrum.environment.forbidden` | `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()`, `putenv()`, `getenv()`, `date_default_timezone_set()`, `setlocale()`, `error_log()` — process-wide state; set it at the entry point or inject the value |
@@ -251,7 +251,7 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 
 | Rule | What it enforces |
 |------|-----------------|
-| `NoImplicitNowRule` | Forbids `new DateTimeImmutable()` (or any class implementing `DateTimeInterface`) with no argument, `null`, or a constant `'now'` or empty string — it reads the system clock; inject a PSR-20 `ClockInterface` or pass the instant |
+| `NoImplicitNowRule` | Forbids `new DateTimeImmutable()` (or any class implementing `DateTimeInterface`) with no argument, `null`, or a constant `'now'` or empty string — it reads the system clock; inject a PSR-20 `ClockInterface` or pass the instant. A class implementing `Psr\Clock\ClockInterface` is exempt: it has to read the clock somewhere |
 | `NoWeakHashAlgorithmRule` | Forbids a constant `md2`, `md4`, `md5`, `sha1`, `crc32`, `crc32b`, `crc32c` or `adler32` algorithm (any case) given to `hash()`, `hash_file()`, `hash_hmac()`, `hash_hmac_file()`, `hash_init()` or `hash_pbkdf2()`, positionally or as `algo:` — `hash('md5', $x)` is `md5($x)`; use `sha256` or stronger, or `password_hash()` for passwords. An algorithm PHPStan cannot resolve passes |
 
 ### PHP 8.5 deprecation enforcement

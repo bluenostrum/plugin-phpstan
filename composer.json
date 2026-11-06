@@ -99,9 +99,10 @@
                             "shadow-dependency"
                         ],
                         "packages": [
+                            "psr/clock",
                             "webmozart/assert"
                         ],
-                        "reason": "The Webmozart rules match the class in the analysed code and name it only through ::class, which never autoloads it."
+                        "reason": "The Webmozart and clock rules match the class in the analysed code and name it only through ::class, which never autoloads it."
                     }
                 ]
             },

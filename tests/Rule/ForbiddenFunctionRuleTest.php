@@ -13,6 +13,9 @@ use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
+use Psr\Clock\ClockInterface;
+
+use function array_key_exists;
 
 /** @extends RuleTestCase<ForbiddenFunctionRule> */
 #[CoversClass(ForbiddenFunctionRule::class)]
@@ -34,6 +37,7 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
         'bluenostrum.clock.forbidden' => [
             'functions' => ['time', 'microtime'],
             'message' => 'Use of %s() is not allowed. Inject a PSR-20 ClockInterface instead.',
+            'exemptInterfaces' => [ClockInterface::class],
         ],
         'bluenostrum.compact.forbidden' => [
             'functions' => ['compact'],
@@ -169,6 +173,18 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
                 ['Use of time() is not allowed. Inject a PSR-20 ClockInterface instead.', 11],
                 ['Use of microtime() is not allowed. Inject a PSR-20 ClockInterface instead.', 16],
             ],
+        ];
+
+        yield 'a clock implementation may call the clock functions' => [
+            'bluenostrum.clock.forbidden',
+            'ForbiddenFunction/ClockImplementation.php',
+            [],
+        ];
+
+        yield 'a class inheriting a clock implementation may call them too' => [
+            'bluenostrum.clock.forbidden',
+            'ForbiddenFunction/InheritedClockImplementation.php',
+            [],
         ];
 
         yield 'compact() allows explicit array' => ['bluenostrum.compact.forbidden', 'ExplicitArrayClass.php', []];
@@ -394,6 +410,7 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             self::REGISTERED[$this->identifier]['functions'],
             $this->identifier,
             self::REGISTERED[$this->identifier]['message'],
+            self::REGISTERED[$this->identifier]['exemptInterfaces'] ?? [],
         );
     }
 
@@ -430,6 +447,9 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             $registered[$identifier] = [
                 'functions' => $arguments['functions'] ?? null,
                 'message' => $arguments['message'] ?? null,
+                ...array_key_exists('exemptInterfaces', $arguments)
+                    ? ['exemptInterfaces' => $arguments['exemptInterfaces']]
+                    : [],
             ];
         }
 

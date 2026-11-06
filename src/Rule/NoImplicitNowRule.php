@@ -17,6 +17,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\ObjectType;
+use Psr\Clock\ClockInterface;
 
 use function array_all;
 use function in_array;
@@ -32,7 +33,9 @@ use function trim;
  * takes a PSR-20 `ClockInterface`, or the instant itself, instead. `time()` and
  * `microtime()` are reported by `bluenostrum.clock.forbidden`.
  *
- * Any class implementing `DateTimeInterface` is matched, so `DateTime`, its
+ * A class implementing `Psr\Clock\ClockInterface` is exempt: a clock has to
+ * read the system clock somewhere, and no ignore entry is needed for it. Any
+ * class implementing `DateTimeInterface` is matched, so `DateTime`, its
  * immutable sibling and their subclasses are. The first argument is read as
  * the positional one or as `datetime:`; it is flagged when absent, `null`, or
  * a constant `'now'` (any case, surrounding whitespace ignored) or empty
@@ -43,6 +46,15 @@ use function trim;
 final readonly class NoImplicitNowRule implements Rule
 {
     private const string IDENTIFIER = 'bluenostrum.clock.implicitNow';
+
+    private const string CLOCK_INTERFACE = ClockInterface::class;
+
+    private InterfaceExemption $exemption;
+
+    public function __construct()
+    {
+        $this->exemption = new InterfaceExemption([self::CLOCK_INTERFACE]);
+    }
 
     private function datetime(New_ $new): Arg|null
     {
@@ -101,7 +113,7 @@ final readonly class NoImplicitNowRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        if (! $node->class instanceof Name) {
+        if (! $node->class instanceof Name || $this->exemption->exempts($scope)) {
             return [];
         }
 
