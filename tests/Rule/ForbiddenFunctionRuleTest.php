@@ -121,6 +121,7 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
                 'is_writeable',
                 'fputs',
                 'diskfreespace',
+                'socket_set_timeout',
             ],
             'message' => 'Use of %s() is not allowed. It is an alias; use the canonical function instead.',
         ],
@@ -177,10 +178,6 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
         'bluenostrum.sleep.forbidden' => [
             'functions' => ['sleep', 'usleep', 'time_nanosleep', 'time_sleep_until'],
             'message' => 'Use of %s() is not allowed.',
-        ],
-        'bluenostrum.socketSetTimeout.forbidden' => [
-            'functions' => ['socket_set_timeout'],
-            'message' => 'Use of %s() is deprecated. Use stream_set_timeout() instead.',
         ],
         'bluenostrum.triggerError.forbidden' => [
             'functions' => ['trigger_error'],
@@ -410,6 +407,7 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
                 ['Use of is_writeable() is not allowed. It is an alias; use the canonical function instead.', 65],
                 ['Use of fputs() is not allowed. It is an alias; use the canonical function instead.', 71],
                 ['Use of diskfreespace() is not allowed. It is an alias; use the canonical function instead.', 76],
+                ['Use of socket_set_timeout() is not allowed. It is an alias; use the canonical function instead.', 82],
             ],
         ];
 
@@ -533,18 +531,6 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
                 ['Use of sleep() is not allowed.', 11],
                 ['Use of usleep() is not allowed.', 16],
             ],
-        ];
-
-        yield 'socket_set_timeout() allows normal code' => [
-            'bluenostrum.socketSetTimeout.forbidden',
-            'MatchClass.php',
-            [],
-        ];
-
-        yield 'socket_set_timeout() is reported' => [
-            'bluenostrum.socketSetTimeout.forbidden',
-            'ForbiddenFunction/SocketSetTimeoutClass.php',
-            [['Use of socket_set_timeout() is deprecated. Use stream_set_timeout() instead.', 12]],
         ];
 
         yield 'trigger_error() allows normal code' => ['bluenostrum.triggerError.forbidden', 'MatchClass.php', []];

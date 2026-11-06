@@ -209,7 +209,7 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `bluenostrum.gettype.forbidden` | `gettype()` — use `get_debug_type()` instead |
 | `bluenostrum.infoDisclosure.forbidden` | `phpinfo()`, `highlight_file()`, `show_source()`, `php_uname()` — they disclose information about the server or its source |
 | `bluenostrum.isNull.forbidden` | `is_null()` — use `=== null` instead |
-| `bluenostrum.legacyAlias.forbidden` | `join()`, `chop()`, `sizeof()`, `pos()`, `key_exists()`, `strchr()`, `doubleval()`, `is_integer()`, `is_long()`, `is_double()`, `is_writeable()`, `fputs()`, `diskfreespace()` — use the canonical function instead |
+| `bluenostrum.legacyAlias.forbidden` | `join()`, `chop()`, `sizeof()`, `pos()`, `key_exists()`, `strchr()`, `doubleval()`, `is_integer()`, `is_long()`, `is_double()`, `is_writeable()`, `fputs()`, `diskfreespace()`, `socket_set_timeout()` — use the canonical function instead |
 | `bluenostrum.legacyRand.forbidden` | `rand()`, `mt_rand()`, `srand()`, `mt_srand()`, `lcg_value()`, `getrandmax()`, `mt_getrandmax()`, `openssl_random_pseudo_bytes()` — use `random_int()` or `random_bytes()` instead |
 | `bluenostrum.libxmlDisableEntityLoader.forbidden` | `libxml_disable_entity_loader()`, deprecated and a no-op since PHP 8.0 — remove the call |
 | `bluenostrum.mail.forbidden` | `mail()` — use the Symfony Mailer component instead |
@@ -219,7 +219,6 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `bluenostrum.parseUrl.forbidden` | `parse_url()` — use the Uri extension (`Uri\Rfc3986Uri`) instead |
 | `bluenostrum.randomizer.forbidden` | `shuffle()`, `array_rand()`, `str_shuffle()` — use `Random\Randomizer` instead |
 | `bluenostrum.sleep.forbidden` | `sleep()`, `usleep()`, `time_nanosleep()`, `time_sleep_until()` |
-| `bluenostrum.socketSetTimeout.forbidden` | `socket_set_timeout()`, deprecated in PHP 8.5 — use `stream_set_timeout()` instead |
 | `bluenostrum.triggerError.forbidden` | `trigger_error()` — throw an exception instead |
 | `bluenostrum.uniqid.forbidden` | `uniqid()` — predictable, use `random_bytes()` or a UUID instead |
 | `bluenostrum.unserialize.forbidden` | `unserialize()` — use `json_decode()` instead |

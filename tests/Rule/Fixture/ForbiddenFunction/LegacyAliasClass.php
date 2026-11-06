@@ -75,4 +75,10 @@ final class LegacyAliasClass
     {
         return diskfreespace($directory);
     }
+
+    /** @param resource $stream */
+    public function timeout($stream): bool
+    {
+        return socket_set_timeout($stream, 30);
+    }
 }

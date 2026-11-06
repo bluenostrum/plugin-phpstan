@@ -165,7 +165,7 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
-            functions: [join, chop, sizeof, pos, key_exists, strchr, doubleval, is_integer, is_long, is_double, is_writeable, fputs, diskfreespace]
+            functions: [join, chop, sizeof, pos, key_exists, strchr, doubleval, is_integer, is_long, is_double, is_writeable, fputs, diskfreespace, socket_set_timeout]
             identifier: bluenostrum.legacyAlias.forbidden
             message: 'Use of %s() is not allowed. It is an alias; use the canonical function instead.'
     -
@@ -231,13 +231,6 @@ services:
             functions: [sleep, usleep, time_nanosleep, time_sleep_until]
             identifier: bluenostrum.sleep.forbidden
             message: 'Use of %s() is not allowed.'
-    -
-        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
-        tags: [phpstan.rules.rule]
-        arguments:
-            functions: [socket_set_timeout]
-            identifier: bluenostrum.socketSetTimeout.forbidden
-            message: 'Use of %s() is deprecated. Use stream_set_timeout() instead.'
     -
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
