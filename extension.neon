@@ -239,6 +239,8 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoCastToObjectRule
     - Bluenostrum\PhpStan\Rule\NoClosureUseByReferenceRule
     - Bluenostrum\PhpStan\Rule\NoDieRule
+    - Bluenostrum\PhpStan\Rule\NoDisabledCurlTlsVerificationRule
+    - Bluenostrum\PhpStan\Rule\NoDisabledTlsVerificationRule
     - Bluenostrum\PhpStan\Rule\NoEchoRule
     - Bluenostrum\PhpStan\Rule\NoElseIfRule
     - Bluenostrum\PhpStan\Rule\NoElseRule
@@ -259,6 +261,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoMagicMethodRule
     - Bluenostrum\PhpStan\Rule\NoNonCanonicalCastRule
     - Bluenostrum\PhpStan\Rule\NoParameterPassedByReferenceRule
+    - Bluenostrum\PhpStan\Rule\NoPermissiveFilePermissionsRule
     - Bluenostrum\PhpStan\Rule\NoPhpcsSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoPhpstanSuppressionRule
     - Bluenostrum\PhpStan\Rule\NoPrintRule
@@ -266,6 +269,7 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoReturnByReferenceRule
     - Bluenostrum\PhpStan\Rule\NoSetAccessibleRule
     - Bluenostrum\PhpStan\Rule\NoShellExecutionRule
+    - Bluenostrum\PhpStan\Rule\NoSqlConcatenationRule
     - Bluenostrum\PhpStan\Rule\NoStaticPropertyRule
     - Bluenostrum\PhpStan\Rule\NoStringInterpolationRule
     - Bluenostrum\PhpStan\Rule\NoSuperglobalRule

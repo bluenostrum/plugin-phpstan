@@ -291,6 +291,15 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `SensitiveParameterForwardingRule` | Requires `#[\SensitiveParameter]` on a parameter passed as is into a `#[\SensitiveParameter]` parameter — PHP redacts trace arguments per frame, so an unmarked caller leaks the value. Only a parameter variable passed directly is followed; closure parameters are skipped. Built-in callees are matched against what PHP core marks (e.g. `password_hash($password)`, `hash_hmac($key)`, `PDO::__construct($password)`), including inherited methods and user subclasses |
 | `SensitiveParameterInheritanceRule` | Requires a method to keep `#[\SensitiveParameter]` on every parameter its parent class or an interface marks, matched by position — PHP does not inherit the attribute. Constructors are compared with interfaces only; private parent methods are skipped |
 
+### Transport, filesystem and SQL
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoDisabledTlsVerificationRule` | Forbids switching TLS certificate verification off in an options array: `'verify_peer'`, `'verify_peer_name'`, `'verify_host'` or Guzzle's `'verify'` set to `false`, or `CURLOPT_SSL_VERIFYPEER`, `CURLOPT_SSL_VERIFYHOST` (and their `CURLOPT_PROXY_` forms) set to `false` or `0` — for `curl_setopt_array()`, stream contexts and HTTP clients. The client then accepts any certificate, so anyone on the path can impersonate the server; trust the certificate through the CA bundle. Values PHPStan cannot resolve pass |
+| `NoDisabledCurlTlsVerificationRule` | The same, for `curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, false)` and its siblings |
+| `NoPermissiveFilePermissionsRule` | Forbids `chmod()` and `mkdir()` with a constant mode that lets every user write (`0o777`, `0o666`, anything with the `0o002` bit), and `umask()` with a mask that does not clear that bit (`umask(0)`) — grant the owner and the group only (`0o640` for a file, `0o750` for a directory). `mkdir()` without a mode is not reported |
+| `NoSqlConcatenationRule` | Forbids a concatenated, interpolated or `sprintf()`-built statement passed to the query methods of DBAL's `Connection` and query builder, the ORM's `EntityManagerInterface` and `QueryBuilder`, `PDO` and `mysqli` (`executeQuery`, `prepare`, `createQuery`, `where`, `fetchOne`, …) — a value in the statement text is SQL injection; bind it as a parameter. A statement resolving to constant strings passes, and one built in a variable first is not followed |
+
 ### Test discipline
 
 | Rule | What it enforces |

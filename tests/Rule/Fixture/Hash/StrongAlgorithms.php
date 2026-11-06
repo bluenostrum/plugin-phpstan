@@ -26,8 +26,8 @@ final class StrongAlgorithms
         return $function('md5', $data);
     }
 
-    public function otherFunction(string $data): string
+    public function otherFunction(): string
     {
-        return strtolower('md5' . $data);
+        return strtolower('md5');
     }
 }

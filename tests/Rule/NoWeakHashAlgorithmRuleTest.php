@@ -39,6 +39,9 @@ final class NoWeakHashAlgorithmRuleTest extends RuleTestCase
             ['The crc32b algorithm of hash_file() ' . self::ADVICE, 26],
             ['The md5 algorithm of hash() ' . self::ADVICE, 31],
             ['The md4 algorithm of hash() ' . self::ADVICE, 36],
+            ['The md5 algorithm of hash() ' . self::ADVICE, 41],
+            ['The md5 algorithm of hash() ' . self::ADVICE, 46],
+            ['The sha1 algorithm of hash() ' . self::ADVICE, 46],
         ]);
     }
 }

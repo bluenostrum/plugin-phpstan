@@ -101,26 +101,28 @@ final readonly class RequiredJoinTableNameRule implements Rule
             ];
         }
 
-        foreach ($attributes[strtolower(ManyToMany::class)] ?? [] as $association) {
-            $isInverse = $this->attributeReader->hasValue(
-                $association->args,
-                'mappedBy',
-                self::MAPPED_BY_POSITION,
-                $scope,
-            );
+        $association = $attributes[strtolower(ManyToMany::class)][0] ?? null;
 
-            if ($isInverse) {
-                continue;
-            }
-
-            return [
-                $this->error($association, sprintf(
-                    '#[ManyToMany] on %s owns the association and must declare a #[JoinTable] with a non-empty name;',
-                    $property,
-                )),
-            ];
+        if (! $association instanceof Attribute) {
+            return [];
         }
 
-        return [];
+        $isInverse = $this->attributeReader->hasValue(
+            $association->args,
+            'mappedBy',
+            self::MAPPED_BY_POSITION,
+            $scope,
+        );
+
+        if ($isInverse) {
+            return [];
+        }
+
+        return [
+            $this->error($association, sprintf(
+                '#[ManyToMany] on %s owns the association and must declare a #[JoinTable] with a non-empty name;',
+                $property,
+            )),
+        ];
     }
 }

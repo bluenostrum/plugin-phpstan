@@ -35,4 +35,14 @@ final class WeakAlgorithms
     {
         return HASH('md4', $data);
     }
+
+    public function strongFirst(string $data, bool $legacy): string
+    {
+        return hash($legacy ? 'gost' : 'md5', $data);
+    }
+
+    public function bothWeak(string $data, bool $legacy): string
+    {
+        return hash($legacy ? 'md5' : 'sha1', $data);
+    }
 }
