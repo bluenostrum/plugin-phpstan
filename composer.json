@@ -103,19 +103,6 @@
                             "webmozart/assert"
                         ],
                         "reason": "The Webmozart and clock rules match the class in the analysed code and name it only through ::class, which never autoloads it."
-                    },
-                    {
-                        "errors": [
-                            "shadow-dependency"
-                        ],
-                        "extensions": [
-                            "ext-mysqli",
-                            "ext-pdo"
-                        ],
-                        "packages": [
-                            "doctrine/dbal"
-                        ],
-                        "reason": "The SQL rule matches the database classes in the analysed code and names them only through ::class, which never autoloads them."
                     }
                 ]
             },

@@ -269,7 +269,6 @@ rules:
     - Bluenostrum\PhpStan\Rule\NoReturnByReferenceRule
     - Bluenostrum\PhpStan\Rule\NoSetAccessibleRule
     - Bluenostrum\PhpStan\Rule\NoShellExecutionRule
-    - Bluenostrum\PhpStan\Rule\NoSqlConcatenationRule
     - Bluenostrum\PhpStan\Rule\NoStaticPropertyRule
     - Bluenostrum\PhpStan\Rule\NoStringInterpolationRule
     - Bluenostrum\PhpStan\Rule\NoSuperglobalRule
