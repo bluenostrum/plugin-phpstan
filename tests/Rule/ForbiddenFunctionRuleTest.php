@@ -88,6 +88,10 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'functions' => ['trigger_error'],
             'message' => 'Use of %s() is not allowed. Throw an exception instead.',
         ],
+        'bluenostrum.uniqid.forbidden' => [
+            'functions' => ['uniqid'],
+            'message' => 'Use of %s() is not allowed. Use random_bytes() or a UUID instead.',
+        ],
         'bluenostrum.unserialize.forbidden' => [
             'functions' => ['unserialize'],
             'message' => 'Use of %s() is not allowed. Use json_decode() instead.',
@@ -95,6 +99,10 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
         'bluenostrum.utf8EncodeDecode.forbidden' => [
             'functions' => ['utf8_encode', 'utf8_decode'],
             'message' => 'Use of %s() is not allowed. Use mb_convert_encoding() instead.',
+        ],
+        'bluenostrum.weakHash.forbidden' => [
+            'functions' => ['md5', 'sha1'],
+            'message' => 'Use of %s() is not allowed. Use hash() or password_hash() instead.',
         ],
     ];
 
@@ -256,6 +264,15 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             ],
         ];
 
+        yield 'uniqid() allows normal code' => ['bluenostrum.uniqid.forbidden', 'MatchClass.php', []];
+        yield 'uniqid() is reported' => [
+            'bluenostrum.uniqid.forbidden',
+            'ForbiddenFunction/UniqidClass.php',
+            [
+                ['Use of uniqid() is not allowed. Use random_bytes() or a UUID instead.', 11],
+            ],
+        ];
+
         yield 'unserialize() allows normal code' => ['bluenostrum.unserialize.forbidden', 'MatchClass.php', []];
         yield 'unserialize() is reported' => [
             'bluenostrum.unserialize.forbidden',
@@ -272,6 +289,16 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             [
                 ['Use of utf8_encode() is not allowed. Use mb_convert_encoding() instead.', 11],
                 ['Use of utf8_decode() is not allowed. Use mb_convert_encoding() instead.', 16],
+            ],
+        ];
+
+        yield 'md5() allows normal code' => ['bluenostrum.weakHash.forbidden', 'MatchClass.php', []];
+        yield 'md5() and sha1() are reported' => [
+            'bluenostrum.weakHash.forbidden',
+            'ForbiddenFunction/WeakHashClass.php',
+            [
+                ['Use of md5() is not allowed. Use hash() or password_hash() instead.', 11],
+                ['Use of sha1() is not allowed. Use hash() or password_hash() instead.', 16],
             ],
         ];
 

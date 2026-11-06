@@ -178,6 +178,13 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
         tags: [phpstan.rules.rule]
         arguments:
+            functions: [uniqid]
+            identifier: bluenostrum.uniqid.forbidden
+            message: 'Use of %s() is not allowed. Use random_bytes() or a UUID instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
             functions: [unserialize]
             identifier: bluenostrum.unserialize.forbidden
             message: 'Use of %s() is not allowed. Use json_decode() instead.'
@@ -188,6 +195,13 @@ services:
             functions: [utf8_encode, utf8_decode]
             identifier: bluenostrum.utf8EncodeDecode.forbidden
             message: 'Use of %s() is not allowed. Use mb_convert_encoding() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [md5, sha1]
+            identifier: bluenostrum.weakHash.forbidden
+            message: 'Use of %s() is not allowed. Use hash() or password_hash() instead.'
 
 rules:
     # Global rules (not interface-constrained, apply to all classes)

@@ -9,6 +9,11 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Added
+
+- `bluenostrum.weakHash.forbidden` reports calls to `md5()` and `sha1()`; use `hash()` with a stronger algorithm, or `password_hash()` for passwords.
+- `bluenostrum.uniqid.forbidden` reports calls to `uniqid()`, which is predictable; use `random_bytes()` or a UUID.
+
 ## [2.4.1] - 2026-11-05
 
 ### Changed

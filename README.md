@@ -205,8 +205,10 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `bluenostrum.sleep.forbidden` | `sleep()`, `usleep()`, `time_nanosleep()`, `time_sleep_until()` |
 | `bluenostrum.socketSetTimeout.forbidden` | `socket_set_timeout()`, deprecated in PHP 8.5 — use `stream_set_timeout()` instead |
 | `bluenostrum.triggerError.forbidden` | `trigger_error()` — throw an exception instead |
+| `bluenostrum.uniqid.forbidden` | `uniqid()` — predictable, use `random_bytes()` or a UUID instead |
 | `bluenostrum.unserialize.forbidden` | `unserialize()` — use `json_decode()` instead |
 | `bluenostrum.utf8EncodeDecode.forbidden` | `utf8_encode()` / `utf8_decode()` — use `mb_convert_encoding()` instead |
+| `bluenostrum.weakHash.forbidden` | `md5()` / `sha1()` — use `hash()` with a stronger algorithm, or `password_hash()` for passwords |
 
 ### Cast restrictions
 
