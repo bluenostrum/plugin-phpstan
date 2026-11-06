@@ -10,10 +10,12 @@ final class ClosureUseByReferenceClass
     {
         $count = 0;
         $name = 'a';
+        $name2 = 'b';
 
         $byReference = static function () use (
             $name,
             &$count,
+            &$name2,
         ): void {
             ++$count;
         };

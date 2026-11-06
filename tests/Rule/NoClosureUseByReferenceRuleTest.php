@@ -33,7 +33,11 @@ final class NoClosureUseByReferenceRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/Fixture/ClosureUseByReferenceClass.php'], [
             [
                 'Closure use by reference (&) is not allowed.',
-                16,
+                17,
+            ],
+            [
+                'Closure use by reference (&) is not allowed.',
+                18,
             ],
         ]);
     }
