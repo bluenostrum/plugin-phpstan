@@ -16,7 +16,6 @@ use PHPStan\Analyser\Scope;
 use PHPStan\BetterReflection\NodeCompiler\Exception\UnableToCompileNode;
 use PHPStan\BetterReflection\Reflection\Adapter\FakeReflectionAttribute;
 use PHPStan\BetterReflection\Reflection\Adapter\ReflectionAttribute;
-use PHPStan\BetterReflection\Reflection\Adapter\ReflectionClass;
 use PHPStan\Node\ClassPropertyNode;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\IdentifierRuleError;
@@ -105,13 +104,7 @@ final readonly class NoOwningOneToOneRule implements Rule
         string|null $column,
     ): bool {
         foreach ([$classReflection, ...$classReflection->getParents()] as $class) {
-            $nativeClass = $class->getNativeReflection();
-
-            if (! $nativeClass instanceof ReflectionClass) {
-                continue;
-            }
-
-            foreach ($nativeClass->getAttributes() as $attribute) {
+            foreach ($class->getNativeReflection()->getAttributes() as $attribute) {
                 if (strtolower($attribute->getName()) !== strtolower(UniqueConstraint::class)) {
                     continue;
                 }

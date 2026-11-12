@@ -13,7 +13,6 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 use function in_array;
-use function is_string;
 use function sprintf;
 
 /** @implements Rule<Variable> */
@@ -45,10 +44,6 @@ final readonly class NoSuperglobalRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        if (! is_string($node->name)) {
-            return [];
-        }
-
         if (! in_array($node->name, self::FORBIDDEN_SUPERGLOBALS, true)) {
             return [];
         }

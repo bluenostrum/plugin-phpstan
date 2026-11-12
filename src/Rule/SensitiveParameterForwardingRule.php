@@ -18,6 +18,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ExtendedMethodReflection;
+use PHPStan\Reflection\ExtendedParameterReflection;
 use PHPStan\Reflection\FunctionReflection;
 use PHPStan\Reflection\ParameterReflection;
 use PHPStan\Reflection\Php\PhpFunctionFromParserNodeReflection;
@@ -51,7 +52,7 @@ use function str_contains;
  * A marked parameter passed into a built-in or a callee declared under vendor/
  * is not reported, since the application cannot mark those parameters.
  *
- * @implements Rule<CallLike>
+ * @implements Rule<Node>
  */
 final readonly class SensitiveParameterForwardingRule implements Rule
 {
@@ -69,6 +70,38 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         $this->builtInSensitiveParameters = new BuiltInSensitiveParameters();
     }
 
+    /** @return list<IdentifierRuleError> */
+    private function callErrors(
+        CallLike $callLike,
+        PhpFunctionFromParserNodeReflection $caller,
+        ExtendedMethodReflection|FunctionReflection|null $callee,
+        Scope $scope,
+    ): array {
+        if ($callee === null) {
+            return [];
+        }
+
+        $errors = [];
+
+        foreach ($callLike->getArgs() as $position => $arg) {
+            assert(is_int($position));
+
+            $callerParameter = $this->forwardedParameter($arg, $caller, $scope);
+
+            if (! $callerParameter instanceof ExtendedParameterReflection) {
+                continue;
+            }
+
+            $targets = $this->targetParameters($callee, $arg, $position);
+
+            foreach ($this->forwardingErrors($caller, $callerParameter, $callee, $targets) as $error) {
+                $errors[] = $error;
+            }
+        }
+
+        return $errors;
+    }
+
     private function describe(ExtendedMethodReflection|FunctionReflection $reflection): string
     {
         if ($reflection instanceof ExtendedMethodReflection) {
@@ -82,7 +115,7 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         Arg $arg,
         ExtendedMethodReflection|FunctionReflection $caller,
         Scope $scope,
-    ): ParameterReflection|null {
+    ): ExtendedParameterReflection|null {
         if (! $arg->value instanceof Variable || ! is_string($arg->value->name)) {
             return null;
         }
@@ -105,13 +138,13 @@ final readonly class SensitiveParameterForwardingRule implements Rule
     }
 
     /**
-     * @param array<string, array{ParameterReflection, bool}> $targets
+     * @param array<string, array{ExtendedParameterReflection, bool}> $targets
      *
      * @return list<IdentifierRuleError>
      */
     private function forwardingErrors(
         PhpFunctionFromParserNodeReflection $caller,
-        ParameterReflection $callerParameter,
+        ExtendedParameterReflection $callerParameter,
         ExtendedMethodReflection|FunctionReflection $callee,
         array $targets,
     ): array {
@@ -131,7 +164,7 @@ final readonly class SensitiveParameterForwardingRule implements Rule
     #[Override]
     public function getNodeType(): string
     {
-        return CallLike::class;
+        return Node::class;
     }
 
     private function isClosureParameter(string $variableName, Scope $scope): bool
@@ -161,7 +194,7 @@ final readonly class SensitiveParameterForwardingRule implements Rule
 
     private function isSensitive(
         ExtendedMethodReflection|FunctionReflection $callee,
-        ParameterReflection $parameter,
+        ExtendedParameterReflection $parameter,
     ): bool {
         if ($this->sensitiveParameterMarker->isMarked($parameter)) {
             return true;
@@ -186,13 +219,13 @@ final readonly class SensitiveParameterForwardingRule implements Rule
     }
 
     /**
-     * @param array<string, array{ParameterReflection, bool}> $targets
+     * @param array<string, array{ExtendedParameterReflection, bool}> $targets
      *
      * @return list<IdentifierRuleError>
      */
     private function markedForwardingErrors(
         ExtendedMethodReflection|FunctionReflection $caller,
-        ParameterReflection $callerParameter,
+        ExtendedParameterReflection $callerParameter,
         ExtendedMethodReflection|FunctionReflection $callee,
         array $targets,
     ): array {
@@ -217,9 +250,9 @@ final readonly class SensitiveParameterForwardingRule implements Rule
     }
 
     /**
-     * @param list<ParameterReflection> $parameters
+     * @param list<ExtendedParameterReflection> $parameters
      *
-     * @return list<ParameterReflection>
+     * @return list<ExtendedParameterReflection>
      */
     private function parametersFor(array $parameters, Arg $arg, int $position): array
     {
@@ -246,11 +279,7 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         return [$parameters[$last]];
     }
 
-    /**
-     * @param CallLike $node
-     *
-     * @return list<IdentifierRuleError>
-     */
+    /** @return list<IdentifierRuleError> */
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
@@ -260,60 +289,33 @@ final readonly class SensitiveParameterForwardingRule implements Rule
             return [];
         }
 
-        $callee = $this->resolveCallee($node, $scope);
-
-        if ($callee === null) {
-            return [];
-        }
-
-        $errors = [];
-
-        foreach ($node->getArgs() as $position => $arg) {
-            assert(is_int($position));
-
-            $callerParameter = $this->forwardedParameter($arg, $caller, $scope);
-
-            if (! $callerParameter instanceof ParameterReflection) {
-                continue;
-            }
-
-            $targets = $this->targetParameters($callee, $arg, $position);
-
-            foreach ($this->forwardingErrors($caller, $callerParameter, $callee, $targets) as $error) {
-                $errors[] = $error;
-            }
-        }
-
-        return $errors;
-    }
-
-    private function resolveCallee(CallLike $callLike, Scope $scope): ExtendedMethodReflection|FunctionReflection|null
-    {
-        if ($callLike instanceof FuncCall) {
-            return $this->resolveFunction($callLike, $scope);
-        }
-
-        if ($callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall) {
-            if (! $callLike->name instanceof Identifier) {
-                return null;
-            }
-
-            return $scope->getMethodReflection($scope->getType($callLike->var), $callLike->name->toString());
-        }
-
-        if ($callLike instanceof StaticCall) {
-            if (! $callLike->name instanceof Identifier) {
-                return null;
-            }
-
-            return $this->resolveMethod($callLike->class, $callLike->name->toString(), $scope);
-        }
-
-        if ($callLike instanceof New_) {
-            return $this->resolveMethod($callLike->class, '__construct', $scope);
-        }
-
-        return null;
+        return match (true) {
+            $node instanceof FuncCall => $this->callErrors(
+                $node,
+                $caller,
+                $this->resolveFunction($node, $scope),
+                $scope,
+            ),
+            $node instanceof MethodCall, $node instanceof NullsafeMethodCall => $this->callErrors(
+                $node,
+                $caller,
+                $this->resolveInstanceMethod($node, $scope),
+                $scope,
+            ),
+            $node instanceof StaticCall => $this->callErrors(
+                $node,
+                $caller,
+                $this->resolveStaticMethod($node, $scope),
+                $scope,
+            ),
+            $node instanceof New_ => $this->callErrors(
+                $node,
+                $caller,
+                $this->resolveMethod($node->class, '__construct', $scope),
+                $scope,
+            ),
+            default => [],
+        };
     }
 
     private function resolveFunction(FuncCall $funcCall, Scope $scope): FunctionReflection|null
@@ -327,6 +329,17 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         }
 
         return $this->reflectionProvider->getFunction($funcCall->name, $scope);
+    }
+
+    private function resolveInstanceMethod(
+        MethodCall|NullsafeMethodCall $callLike,
+        Scope $scope,
+    ): ExtendedMethodReflection|null {
+        if (! $callLike->name instanceof Identifier) {
+            return null;
+        }
+
+        return $scope->getMethodReflection($scope->getType($callLike->var), $callLike->name->toString());
     }
 
     private function resolveMethod(Node $class, string $methodName, Scope $scope): ExtendedMethodReflection|null
@@ -350,13 +363,22 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         return $classReflection->getMethod($methodName, $scope);
     }
 
+    private function resolveStaticMethod(StaticCall $staticCall, Scope $scope): ExtendedMethodReflection|null
+    {
+        if (! $staticCall->name instanceof Identifier) {
+            return null;
+        }
+
+        return $this->resolveMethod($staticCall->class, $staticCall->name->toString(), $scope);
+    }
+
     /**
      * The callee parameters the argument lands in, keyed by name, so a callee
      * with several signatures reports each parameter once. Only a built-in
      * has several, and its marks are looked up by name, so every signature
      * gives the same answer.
      *
-     * @return array<string, array{ParameterReflection, bool}>
+     * @return array<string, array{ExtendedParameterReflection, bool}>
      */
     private function targetParameters(
         ExtendedMethodReflection|FunctionReflection $callee,
@@ -376,10 +398,10 @@ final readonly class SensitiveParameterForwardingRule implements Rule
         return $targets;
     }
 
-    /** @param array<string, array{ParameterReflection, bool}> $targets */
+    /** @param array<string, array{ExtendedParameterReflection, bool}> $targets */
     private function unmarkedForwardingError(
         ExtendedMethodReflection|FunctionReflection $caller,
-        ParameterReflection $callerParameter,
+        ExtendedParameterReflection $callerParameter,
         ExtendedMethodReflection|FunctionReflection $callee,
         array $targets,
     ): IdentifierRuleError|null {

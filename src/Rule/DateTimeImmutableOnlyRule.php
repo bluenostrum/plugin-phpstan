@@ -9,6 +9,7 @@ use DateTimeInterface;
 use Override;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
+use PHPStan\BetterReflection\Reflection\Adapter\ReflectionProperty;
 use PHPStan\Node\InClassNode;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\MethodReflection;
@@ -20,6 +21,7 @@ use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 use PHPStan\Type\UnionType;
 
+use function array_filter;
 use function sprintf;
 
 /** @implements Rule<InClassNode> */
@@ -206,20 +208,15 @@ final readonly class DateTimeImmutableOnlyRule implements Rule
 
         $className = $classReflection->getName();
 
-        // Check properties using native reflection, then get PHPStan property
-        $nativeProperties = $classReflection->getNativeReflection()->getProperties();
+        // Check the properties the class declares using native reflection, then get PHPStan property
+        $nativeProperties = array_filter(
+            $classReflection->getNativeReflection()->getProperties(),
+            static fn (ReflectionProperty $nativeProperty): bool => $nativeProperty->getDeclaringClass()->getName()
+                === $className,
+        );
 
         foreach ($nativeProperties as $nativeProperty) {
-            if ($nativeProperty->getDeclaringClass()->getName() !== $className) {
-                continue;
-            }
-
             $propertyName = $nativeProperty->getName();
-
-            // Try to get the PHPStan PropertyReflection
-            if (! $classReflection->hasNativeProperty($propertyName)) {
-                continue;
-            }
 
             $property = $classReflection->getNativeProperty($propertyName);
 

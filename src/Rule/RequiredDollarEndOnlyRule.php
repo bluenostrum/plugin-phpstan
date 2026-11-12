@@ -164,11 +164,9 @@ final readonly class RequiredDollarEndOnlyRule implements Rule
     {
         $pattern = ltrim($pattern);
 
-        if ($pattern === '') {
-            return false;
-        }
+        $opening = substr($pattern, 0, 1);
 
-        $closing = self::BRACKET_DELIMITERS[$pattern[0]] ?? $pattern[0];
+        $closing = self::BRACKET_DELIMITERS[$opening] ?? $opening;
 
         $end = strrpos($pattern, $closing);
 

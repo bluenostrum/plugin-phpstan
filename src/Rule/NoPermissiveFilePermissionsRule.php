@@ -107,14 +107,8 @@ final readonly class NoPermissiveFilePermissionsRule implements Rule
         $errors = [];
 
         foreach ($scope->getType($permissions->value)->getConstantScalarValues() as $value) {
-            if (! is_int($value)) {
-                continue;
-            }
-
-            $hasWorldWrite = ($value & self::WORLD_WRITE) !== 0;
-
             // A mode must not carry the bit; a mask must clear it.
-            if ($isMask === $hasWorldWrite) {
+            if (! is_int($value) || $isMask === (($value & self::WORLD_WRITE) !== 0)) {
                 continue;
             }
 

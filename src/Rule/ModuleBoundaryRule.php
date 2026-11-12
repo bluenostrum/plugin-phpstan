@@ -85,11 +85,7 @@ final readonly class ModuleBoundaryRule implements Rule
 
         $currentModule = $this->moduleResolver->moduleOf($currentNamespace);
 
-        if ($currentModule === null) {
-            return [];
-        }
-
-        if (! array_key_exists($currentModule, $this->allowedDependencies)) {
+        if ($currentModule === null || ! array_key_exists($currentModule, $this->allowedDependencies)) {
             return [];
         }
 

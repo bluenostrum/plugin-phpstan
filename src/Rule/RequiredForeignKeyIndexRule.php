@@ -18,6 +18,7 @@ use PHPStan\BetterReflection\NodeCompiler\Exception\UnableToCompileNode;
 use PHPStan\BetterReflection\Reflection\Adapter\FakeReflectionAttribute;
 use PHPStan\BetterReflection\Reflection\Adapter\ReflectionAttribute;
 use PHPStan\BetterReflection\Reflection\Adapter\ReflectionClass;
+use PHPStan\BetterReflection\Reflection\Adapter\ReflectionEnum;
 use PHPStan\BetterReflection\Reflection\Adapter\ReflectionProperty;
 use PHPStan\Node\InClassNode;
 use PHPStan\Reflection\ClassReflection;
@@ -103,8 +104,10 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
     }
 
     /** @return list<ReflectionAttribute|FakeReflectionAttribute> */
-    private function attributes(ReflectionClass|ReflectionProperty $reflection, string $attributeClass): array
-    {
+    private function attributes(
+        ReflectionClass|ReflectionEnum|ReflectionProperty $reflection,
+        string $attributeClass,
+    ): array {
         $wanted = strtolower($attributeClass);
 
         $attributes = [];
@@ -134,7 +137,7 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
     }
 
     /**
-     * @param list<ReflectionClass> $lineage root ancestor first, the class itself last
+     * @param list<ReflectionClass|ReflectionEnum> $lineage root ancestor first, the class itself last
      *
      * @return list<array{columns: list<string>, fields: list<string>}> normalised column and field prefixes
      */
@@ -251,19 +254,13 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
         return $columns;
     }
 
-    /** @return list<ReflectionClass> root ancestor first, the class itself last */
+    /** @return list<ReflectionClass|ReflectionEnum> root ancestor first, the class itself last */
     private function lineage(ClassReflection $classReflection, ReflectionClass $reflectionClass): array
     {
         $lineage = [$reflectionClass];
 
         foreach ($classReflection->getParents() as $parent) {
-            $nativeParent = $parent->getNativeReflection();
-
-            if (! $nativeParent instanceof ReflectionClass) {
-                continue;
-            }
-
-            array_unshift($lineage, $nativeParent);
+            array_unshift($lineage, $parent->getNativeReflection());
         }
 
         return $lineage;
@@ -300,7 +297,7 @@ final readonly class RequiredForeignKeyIndexRule implements Rule
      * The first identifier property of the entity, in mapping order (ancestors
      * first), leads the primary key; the primary key then covers its columns.
      *
-     * @param list<ReflectionClass> $lineage
+     * @param list<ReflectionClass|ReflectionEnum> $lineage
      */
     private function primaryKeyLeader(array $lineage): string|null
     {

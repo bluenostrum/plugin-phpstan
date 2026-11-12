@@ -16,8 +16,6 @@ use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
 
 use function sprintf;
-use function strrchr;
-use function substr;
 
 /**
  * Restricts a PHP attribute to classes implementing a given interface.
@@ -138,14 +136,6 @@ final readonly class AttributeTargetRule implements Rule
     /** @param string $attributeName a known class, possibly miscased */
     private function shortName(string $attributeName): string
     {
-        $className = $this->reflectionProvider->getClass($attributeName)->getName();
-
-        $separator = strrchr($className, '\\');
-
-        if ($separator === false) {
-            return $className;
-        }
-
-        return substr($separator, 1);
+        return $this->reflectionProvider->getClass($attributeName)->getNativeReflection()->getShortName();
     }
 }

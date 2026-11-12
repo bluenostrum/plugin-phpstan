@@ -64,7 +64,7 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
     ) {
     }
 
-    private function describe(CallLike $callLike, Scope $scope): string
+    private function describe(FuncCall|MethodCall|New_|NullsafeMethodCall|StaticCall $callLike, Scope $scope): string
     {
         if ($callLike instanceof New_ || $callLike instanceof StaticCall) {
             return $this->describeClassCall($callLike, $scope);
@@ -74,11 +74,7 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
             return $this->describeMethodCall($callLike);
         }
 
-        if ($callLike instanceof FuncCall) {
-            return $this->describeFunctionCall($callLike, $scope);
-        }
-
-        return self::UNDESCRIBED;
+        return $this->describeFunctionCall($callLike, $scope);
     }
 
     private function describeClassCall(New_|StaticCall $callLike, Scope $scope): string
@@ -154,8 +150,12 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
         return true;
     }
 
-    private function message(Catch_ $catch, string|null $variableName, CallLike $callLike, Scope $scope): string
-    {
+    private function message(
+        Catch_ $catch,
+        string|null $variableName,
+        FuncCall|MethodCall|New_|NullsafeMethodCall|StaticCall $callLike,
+        Scope $scope,
+    ): string {
         if ($variableName !== null) {
             return sprintf(
                 'Exception $%s is not passed as previous to %s; pass it so the cause is not lost.',
@@ -273,7 +273,7 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
      * The calls a throw may raise that do not receive the caught variable;
      * ternary and match branches are followed, anything else is not judged.
      *
-     * @return list<CallLike>
+     * @return list<FuncCall|MethodCall|New_|NullsafeMethodCall|StaticCall>
      */
     private function unchainedCalls(Expr $expr, string|null $variableName, Scope $scope): array
     {
@@ -294,7 +294,11 @@ final readonly class RequirePreviousExceptionPassRule implements Rule
             return $calls;
         }
 
-        if (! $expr instanceof CallLike || $expr->isFirstClassCallable()) {
+        if (
+            ! ($expr instanceof FuncCall || $expr instanceof MethodCall || $expr instanceof New_
+                || $expr instanceof NullsafeMethodCall || $expr instanceof StaticCall)
+            || $expr->isFirstClassCallable()
+        ) {
             return [];
         }
 

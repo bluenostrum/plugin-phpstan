@@ -25,14 +25,8 @@ final readonly class NonBlankName
             return false;
         }
 
-        $constantStrings = $type->getConstantStrings();
-
-        if ($constantStrings === []) {
-            return true;
-        }
-
         return array_all(
-            $constantStrings,
+            $type->getConstantStrings(),
             static fn (ConstantStringType $constantStringType): bool => trim($constantStringType->getValue()) !== '',
         );
     }
