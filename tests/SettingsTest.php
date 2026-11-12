@@ -473,6 +473,14 @@ final class SettingsTest extends TestCase
             ],
         ];
 
+        yield 'an ignore that is no object' => [
+            ['ignoreErrors' => ['bluenostrum.isNull.forbidden', []]],
+            [
+                self::AT . '.ignoreErrors[0] must be an object of identifier, message, paths and reason.',
+                self::AT . '.ignoreErrors[1] must be an object of identifier, message, paths and reason.',
+            ],
+        ];
+
         yield 'an ignore without an identifier or a message, or with both, and one without paths' => [
             [
                 'ignoreErrors' => [
