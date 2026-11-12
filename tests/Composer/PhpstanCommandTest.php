@@ -23,6 +23,8 @@ use function sprintf;
 use function str_replace;
 use function symlink;
 
+use const PHP_BINARY;
+
 /**
  * Each test lays a project out the way a consumer installs the package, borrowing this
  * repository's vendor/bin and autoloader, and runs the command in this process from its root, as
@@ -66,7 +68,7 @@ final class PhpstanCommandTest extends TestCase
             $mode === false ? Platform::clearEnv('XDEBUG_MODE') : Platform::putEnv('XDEBUG_MODE', $mode);
         }
 
-        return new Ran($status, $executor->output, $io->getOutput());
+        return new Ran($status, $executor->output, $io->getOutput(), $executor->commands, $executor->xdebugMode);
     }
 
     /**
@@ -218,7 +220,7 @@ final class PhpstanCommandTest extends TestCase
         Assert::assertFileDoesNotExist($project->root . '/var/phpstan.neon');
     }
 
-    #[TestDox('reports the errors the shared rules find')]
+    #[TestDox('reports the errors the shared rules find, PHPStan run on var/phpstan.neon with Xdebug off')]
     public function testReportsTheErrors(): void
     {
         $project = $this->project();
@@ -228,6 +230,23 @@ final class PhpstanCommandTest extends TestCase
         Assert::assertSame(1, $ran->status, $ran->phpstan . $ran->messages);
 
         Assert::assertStringContainsString('is_null()', $ran->phpstan);
+
+        Assert::assertSame(
+            [
+                [
+                    PHP_BINARY,
+                    $project->root . '/vendor/bin/phpstan',
+                    'analyse',
+                    '--memory-limit',
+                    '2G',
+                    '--configuration',
+                    'var/phpstan.neon',
+                ],
+            ],
+            $ran->commands,
+        );
+
+        Assert::assertSame('off', $ran->xdebugMode);
     }
 
     #[TestDox('fails naming the missing executable when PHPStan is not installed')]
@@ -243,5 +262,7 @@ final class PhpstanCommandTest extends TestCase
             $project->root . "/vendor/bin/phpstan is missing: run composer install.\n",
             $ran->messages,
         );
+
+        Assert::assertSame([], $ran->commands);
     }
 }
