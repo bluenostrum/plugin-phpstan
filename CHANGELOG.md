@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-11-12
+
 ### Changed
 
 - `PhpstanCommand` takes an optional `ProcessExecutor`, so a test runs `composer phpstan` in process and reads PHPStan's output; Composer's own runs PHPStan otherwise. The command tests run in process, since coverage follows no child process; `tests/Composer/run.php` stays for the repository's own `phpstan` script.
@@ -147,7 +149,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.5.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.5.1...HEAD
+[2.5.1]: https://github.com/bluenostrum/plugin-phpstan/compare/2.5.0...2.5.1
 [2.5.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.4.1...2.5.0
 [2.4.1]: https://github.com/bluenostrum/plugin-phpstan/compare/2.4.0...2.4.1
 [2.4.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.3.0...2.4.0
