@@ -58,6 +58,9 @@ final readonly class SensitiveParameterForwardingRule implements Rule
 {
     private const string IDENTIFIER = 'bluenostrum.security.sensitiveParameterForwarded';
 
+    /** The attribute of the method call PHPStan derives from a nullsafe one, which is reported on its own. */
+    private const string VIRTUAL_NULLSAFE = 'virtualNullsafeMethodCall';
+
     private SensitiveParameterMarker $sensitiveParameterMarker;
 
     private BuiltInSensitiveParameters $builtInSensitiveParameters;
@@ -296,7 +299,8 @@ final readonly class SensitiveParameterForwardingRule implements Rule
                 $this->resolveFunction($node, $scope),
                 $scope,
             ),
-            $node instanceof MethodCall, $node instanceof NullsafeMethodCall => $this->callErrors(
+            $node instanceof NullsafeMethodCall,
+            $node instanceof MethodCall && $node->getAttribute(self::VIRTUAL_NULLSAFE) !== true => $this->callErrors(
                 $node,
                 $caller,
                 $this->resolveInstanceMethod($node, $scope),

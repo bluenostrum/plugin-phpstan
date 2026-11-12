@@ -67,8 +67,8 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         );
     }
 
-    #[TestDox('A parameter forwarded through a nullsafe call is flagged, also on the method call PHPStan derives')]
-    public function testAParameterForwardedThroughANullsafeCallIsFlagged(): void
+    #[TestDox('A parameter forwarded through a nullsafe call is flagged once, not again on the call PHPStan derives')]
+    public function testAParameterForwardedThroughANullsafeCallIsFlaggedOnce(): void
     {
         $message = $this->message(
             'password',
@@ -79,7 +79,7 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
 
         $this->analyse(
             [__DIR__ . '/Fixture/Sensitive/SensitiveParameterNullsafeFixture.php'],
-            [[$message, 11], [$message, 11]],
+            [[$message, 11]],
         );
     }
 

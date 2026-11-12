@@ -16,6 +16,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 - Branches no input reaches are restructured away, with no change to what any rule reports: `SensitiveParameterForwardingRule` visits every node and dispatches on the call kinds, `RequirePreviousExceptionPassRule` narrows the thrown calls to the call kinds, `SensitiveParameterMarker` takes PHPStan's `ExtendedParameterReflection`, the class-level rules take the class reflection from `InClassNode`, and `NoOwningOneToOneRule` and `RequiredForeignKeyIndexRule` read attributes from enum reflections as from class ones.
 - `Configuration` takes the path of `extension.neon` from `__DIR__`, which PHP keeps free of symbolic links, in place of `realpath()`; the error for a missing shared `extension.neon`, which ships with the package, is gone. The written file does not change.
 
+### Fixed
+
+- `SensitiveParameterForwardingRule` reports a parameter forwarded through a nullsafe call (`$vault?->store($password)`) once, not a second time on the method call PHPStan derives from it.
+
 ## [2.5.0] - 2026-11-06
 
 ### Added
