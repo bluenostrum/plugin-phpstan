@@ -159,6 +159,9 @@ refuses, after the problems of the other settings:
 
 `extra.bluenostrum.plugin` in this package's `composer.json` declares the command and the
 settings key to `bluenostrum/plugin-captainhook`, whose `verify` runs `composer phpstan`.
+The command takes an optional Composer `ProcessExecutor`: a test runs it in process with one that
+captures PHPStan's output, since coverage follows no child process; Composer's own runs PHPStan
+otherwise.
 
 ## Rules included automatically
 

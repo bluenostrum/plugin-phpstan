@@ -9,6 +9,13 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Changed
+
+- `PhpstanCommand` takes an optional `ProcessExecutor`, so a test runs `composer phpstan` in process and reads PHPStan's output; Composer's own runs PHPStan otherwise. The command tests run in process, since coverage follows no child process; `tests/Composer/run.php` stays for the repository's own `phpstan` script.
+- The development requirement on `bluenostrum/plugin-phpunit` is raised to `^1.2.0`, whose `composer coverage` fails below 100% line coverage and runs in `composer ci`; the package is covered to the line. `symfony/console` replaces `symfony/process` among the development requirements.
+- Branches no input reaches are restructured away, with no change to what any rule reports: `SensitiveParameterForwardingRule` visits every node and dispatches on the call kinds, `RequirePreviousExceptionPassRule` narrows the thrown calls to the call kinds, `SensitiveParameterMarker` takes PHPStan's `ExtendedParameterReflection`, the class-level rules take the class reflection from `InClassNode`, and `NoOwningOneToOneRule` and `RequiredForeignKeyIndexRule` read attributes from enum reflections as from class ones.
+- `Configuration` takes the path of `extension.neon` from `__DIR__`, which PHP keeps free of symbolic links, in place of `realpath()`; the error for a missing shared `extension.neon`, which ships with the package, is gone. The written file does not change.
+
 ## [2.5.0] - 2026-11-06
 
 ### Added
