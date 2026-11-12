@@ -35,6 +35,12 @@ use const PHP_BINARY;
 )]
 final class PhpstanCommand extends BaseCommand
 {
+    /** @param ProcessExecutor|null $executor What runs PHPStan; Composer's own, writing to the IO, when null. */
+    public function __construct(private readonly ProcessExecutor|null $executor = null)
+    {
+        parent::__construct();
+    }
+
     /** The PHPStan executable under Composer's bin directory. */
     private function binary(mixed $binDir): string
     {
@@ -64,7 +70,7 @@ final class PhpstanCommand extends BaseCommand
 
         Platform::putEnv('XDEBUG_MODE', 'off');
 
-        return new ProcessExecutor($this->getIO())->executeTty([
+        return ($this->executor ?? new ProcessExecutor($this->getIO()))->executeTty([
             PHP_BINARY,
             $phpstan,
             'analyse',

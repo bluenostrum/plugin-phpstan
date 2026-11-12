@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bluenostrum\PhpStan\Tests\Composer;
+
+use Composer\Util\ProcessExecutor;
+use Override;
+
+use function is_string;
+
+/**
+ * Runs what a command hands executeTty() without a terminal, keeping its standard output, so a test
+ * running the command in process reads what PHPStan printed.
+ */
+final class CapturingExecutor extends ProcessExecutor
+{
+    public string $output = '';
+
+    /** @param string|non-empty-list<string> $command */
+    #[Override]
+    public function executeTty($command, string|null $cwd = null): int
+    {
+        $output = '';
+
+        $status = $this->execute($command, $output, $cwd);
+
+        $this->output .= is_string($output) ? $output : '';
+
+        return $status;
+    }
+}

@@ -6,23 +6,27 @@ namespace Bluenostrum\PhpStan\Tests\Composer;
 
 use Bluenostrum\PhpStan\Composer\PhpstanCommand;
 use Bluenostrum\PhpStan\Tests\TemporaryProject;
+use Composer\Console\Application;
+use Composer\Factory;
+use Composer\IO\BufferIO;
+use Composer\Util\Platform;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Process\Process;
+use Symfony\Component\Console\Tester\CommandTester;
 
+use function chdir;
 use function dirname;
+use function getcwd;
 use function sprintf;
 use function str_replace;
 use function symlink;
 
-use const PHP_BINARY;
-
 /**
  * Each test lays a project out the way a consumer installs the package, borrowing this
- * repository's vendor/bin and autoloader, and runs the command from its root through
- * tests/Composer/run.php, as "composer phpstan" runs it.
+ * repository's vendor/bin and autoloader, and runs the command in this process from its root, as
+ * "composer phpstan" runs it, and PHPStan with it in a child process.
  */
 #[CoversClass(PhpstanCommand::class)]
 final class PhpstanCommandTest extends TestCase
@@ -30,18 +34,39 @@ final class PhpstanCommandTest extends TestCase
     private const string LEGACY = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Acme;\n\nfinal class A\n{\n"
         . "    public function isNothing(mixed \$value): bool\n    {\n        return is_null(\$value);\n    }\n}\n";
 
-    /** @param list<string> $arguments */
-    private function phpstan(TemporaryProject $project, array $arguments = []): Process
+    /**
+     * Runs the command from the project's root in this process, as Composer would with the plugin
+     * installed, PHPStan's output captured, and XDEBUG_MODE restored after it.
+     */
+    private function phpstan(TemporaryProject $project): Ran
     {
-        $process = new Process(
-            [PHP_BINARY, __DIR__ . '/run.php', 'phpstan', '--no-ansi', ...$arguments],
-            $project->root,
-            ['COMPOSER' => false, 'XDEBUG_MODE' => 'off'],
-        );
+        $executor = new CapturingExecutor();
 
-        $process->run();
+        $command = new PhpstanCommand($executor);
 
-        return $process;
+        $io = new BufferIO();
+
+        $command->setApplication(new Application());
+
+        $command->setIO($io);
+
+        $command->setComposer(Factory::create($io, $project->root . '/composer.json', true, true));
+
+        $directory = getcwd();
+
+        $mode = Platform::getEnv('XDEBUG_MODE');
+
+        chdir($project->root);
+
+        try {
+            $status = new CommandTester($command)->execute([]);
+        } finally {
+            chdir($directory === false ? '/' : $directory);
+
+            $mode === false ? Platform::clearEnv('XDEBUG_MODE') : Platform::putEnv('XDEBUG_MODE', $mode);
+        }
+
+        return new Ran($status, $executor->output, $io->getOutput());
     }
 
     /**
@@ -115,11 +140,11 @@ final class PhpstanCommandTest extends TestCase
             );
         }
 
-        $process = $this->phpstan($project);
+        $ran = $this->phpstan($project);
 
-        Assert::assertSame(1, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+        Assert::assertSame(1, $ran->status, $ran->phpstan . $ran->messages);
 
-        $output = $process->getOutput();
+        $output = $ran->phpstan;
 
         Assert::assertStringContainsString('Helper::run() throws checked exception', $output);
 
@@ -143,11 +168,11 @@ final class PhpstanCommandTest extends TestCase
             $project->write($file, str_replace('final class A', 'final class A' . $index, self::LEGACY));
         }
 
-        $process = $this->phpstan($project);
+        $ran = $this->phpstan($project);
 
-        Assert::assertSame(1, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+        Assert::assertSame(1, $ran->status, $ran->phpstan . $ran->messages);
 
-        $output = $process->getOutput();
+        $output = $ran->phpstan;
 
         $reported = ['src/A.php', 'tests/FixtureTest.php', 'tests/Fixtures/Sibling.php', 'tests/Odd1/Sibling.php'];
 
@@ -167,9 +192,9 @@ final class PhpstanCommandTest extends TestCase
             ],
         ]);
 
-        $process = $this->phpstan($project);
+        $ran = $this->phpstan($project);
 
-        Assert::assertSame(0, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+        Assert::assertSame(0, $ran->status, $ran->phpstan . $ran->messages);
 
         Assert::assertFileExists($project->root . '/var/phpstan.neon');
     }
@@ -179,15 +204,15 @@ final class PhpstanCommandTest extends TestCase
     {
         $project = $this->project(['excludePaths' => [['paths' => ['src'], 'reason' => 'All of it.']]]);
 
-        $process = $this->phpstan($project);
+        $ran = $this->phpstan($project);
 
-        Assert::assertSame(2, $process->getExitCode());
+        Assert::assertSame(2, $ran->status);
 
         Assert::assertSame(
             $project->root . "/composer.json weakens the PHPStan configuration:\n"
             . '- extra.bluenostrum.phpstan.excludePaths[0].paths holds "src", which covers all of src/: name the files'
             . " or directories inside it that need the exclusion.\n",
-            $process->getErrorOutput(),
+            $ran->messages,
         );
 
         Assert::assertFileDoesNotExist($project->root . '/var/phpstan.neon');
@@ -198,11 +223,11 @@ final class PhpstanCommandTest extends TestCase
     {
         $project = $this->project();
 
-        $process = $this->phpstan($project);
+        $ran = $this->phpstan($project);
 
-        Assert::assertSame(1, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+        Assert::assertSame(1, $ran->status, $ran->phpstan . $ran->messages);
 
-        Assert::assertStringContainsString('is_null()', $process->getOutput());
+        Assert::assertStringContainsString('is_null()', $ran->phpstan);
     }
 
     #[TestDox('fails naming the missing executable when PHPStan is not installed')]
@@ -210,13 +235,13 @@ final class PhpstanCommandTest extends TestCase
     {
         $project = $this->project(phpstanInstalled: false);
 
-        $process = $this->phpstan($project);
+        $ran = $this->phpstan($project);
 
-        Assert::assertSame(1, $process->getExitCode());
+        Assert::assertSame(1, $ran->status);
 
-        Assert::assertStringContainsString(
-            'vendor/bin/phpstan is missing: run composer install.',
-            $process->getErrorOutput(),
+        Assert::assertSame(
+            $project->root . "/vendor/bin/phpstan is missing: run composer install.\n",
+            $ran->messages,
         );
     }
 }
