@@ -11,10 +11,17 @@ use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 use function dirname;
 use function file_get_contents;
+use function mkdir;
 use function realpath;
+use function restore_error_handler;
+use function set_error_handler;
+use function sprintf;
+
+use const E_WARNING;
 
 #[CoversClass(Configuration::class)]
 final class ConfigurationTest extends TestCase
@@ -156,6 +163,29 @@ final class ConfigurationTest extends TestCase
         );
     }
 
+    #[TestDox('write() fails naming the directory it cannot create')]
+    public function testRefusesAnUncreatableDirectory(): void
+    {
+        $project = $this->project(null);
+
+        $project->write('var', '');
+
+        Assert::assertSame(sprintf('Could not create %s/var.', $project->root), $this->writeFailure($project));
+    }
+
+    #[TestDox('write() fails naming the file it cannot write')]
+    public function testRefusesAnUnwritableFile(): void
+    {
+        $project = $this->project(null);
+
+        mkdir($project->root . '/var/phpstan.neon', recursive: true);
+
+        Assert::assertSame(
+            sprintf('Could not write %s/var/phpstan.neon.', $project->root),
+            $this->writeFailure($project),
+        );
+    }
+
     #[TestDox('Weakened settings are refused before anything is written')]
     public function testRefusesWeakenedSettings(): void
     {
@@ -198,5 +228,21 @@ final class ConfigurationTest extends TestCase
             . "parameters:\n    paths:\n        - ../resources/stubs\n",
             file_get_contents($project->root . '/var/phpstan.neon'),
         );
+    }
+
+    /** The message of the RuntimeException write() throws, the warning PHP raises with it silenced. */
+    private function writeFailure(TemporaryProject $project): string
+    {
+        set_error_handler(static fn (): bool => true, E_WARNING);
+
+        try {
+            Configuration::write(Project::at($project->root));
+        } catch (RuntimeException $runtimeException) {
+            return $runtimeException->getMessage();
+        } finally {
+            restore_error_handler();
+        }
+
+        Assert::fail('No exception was thrown.');
     }
 }

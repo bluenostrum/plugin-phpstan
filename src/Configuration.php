@@ -16,7 +16,6 @@ use function dirname;
 use function file_put_contents;
 use function is_dir;
 use function mkdir;
-use function realpath;
 use function rtrim;
 use function sprintf;
 use function str_starts_with;
@@ -36,8 +35,6 @@ final readonly class Configuration
 {
     public const string FILE = 'var/phpstan.neon';
 
-    private const string EXTENSION = __DIR__ . '/../extension.neon';
-
     /** From var/, where the file sits, to the project root the settings' paths are relative to. */
     private const string UP = '../';
 
@@ -47,19 +44,11 @@ final readonly class Configuration
     /**
      * The path of this package's extension.neon as the file refers to it: relative to the root
      * when the package is installed under it, so the file holds nothing of the machine, else
-     * absolute.
-     *
-     * @throws RuntimeException When the extension cannot be located.
+     * absolute. PHP resolves symbolic links in __DIR__, so the path is the real one.
      */
     private static function extension(Project $project): string
     {
-        $extension = realpath(self::EXTENSION);
-
-        if ($extension === false) {
-            throw new RuntimeException(
-                sprintf('The shared %s is missing: reinstall bluenostrum/plugin-phpstan.', 'extension.neon'),
-            );
-        }
+        $extension = sprintf('%s/extension.neon', dirname(__DIR__));
 
         $root = $project->root . '/';
 
@@ -70,7 +59,8 @@ final readonly class Configuration
      * The NEON text of the project's configuration.
      *
      * @throws InvalidSettings  When the settings would weaken the shared configuration.
-     * @throws RuntimeException When the extension cannot be located.
+     * @throws RuntimeException When installed.json is unreadable, or a declared extension is no
+     *                          .neon file inside the package or is missing.
      */
     public static function for(Project $project): string
     {
