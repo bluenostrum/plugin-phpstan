@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\AttributeReader;
+use Bluenostrum\PhpStan\Rule\NonBlankName;
 use Bluenostrum\PhpStan\Rule\RequiredJoinTableNameRule;
 use Doctrine\ORM\Mapping\JoinTable;
 use Doctrine\ORM\Mapping\ManyToMany;
@@ -20,6 +22,8 @@ use function sprintf;
 
 /** @extends RuleTestCase<RequiredJoinTableNameRule> */
 #[CoversClass(RequiredJoinTableNameRule::class)]
+#[CoversClass(AttributeReader::class)]
+#[CoversClass(NonBlankName::class)]
 final class RequiredJoinTableNameRuleTest extends RuleTestCase
 {
     private const string REASON = ' Doctrine otherwise derives the join table name from the two table names,'

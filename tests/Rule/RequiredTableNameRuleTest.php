@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\AttributeReader;
+use Bluenostrum\PhpStan\Rule\NonBlankName;
 use Bluenostrum\PhpStan\Rule\RequiredTableNameRule;
 use Doctrine\ORM\Mapping\Table;
 use Override;
@@ -16,6 +18,8 @@ use ReflectionMethod;
 
 /** @extends RuleTestCase<RequiredTableNameRule> */
 #[CoversClass(RequiredTableNameRule::class)]
+#[CoversClass(AttributeReader::class)]
+#[CoversClass(NonBlankName::class)]
 final class RequiredTableNameRuleTest extends RuleTestCase
 {
     private const string REASON = ' Doctrine otherwise derives the table name from the class name,'

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\SensitiveParameterInheritanceRule;
+use Bluenostrum\PhpStan\Rule\SensitiveParameterMarker;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -15,6 +16,7 @@ use function sprintf;
 
 /** @extends RuleTestCase<SensitiveParameterInheritanceRule> */
 #[CoversClass(SensitiveParameterInheritanceRule::class)]
+#[CoversClass(SensitiveParameterMarker::class)]
 final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
 {
     private const string NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\\';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\InterfaceExemption;
 use Bluenostrum\PhpStan\Rule\NoImplicitNowRule;
 use Override;
 use PHPStan\Rules\Rule;
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoImplicitNowRule> */
 #[CoversClass(NoImplicitNowRule::class)]
+#[CoversClass(InterfaceExemption::class)]
 final class NoImplicitNowRuleTest extends RuleTestCase
 {
     private const string ADVICE = ' reads the system clock.'

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\AttributeReader;
 use Bluenostrum\PhpStan\Rule\NoEagerFetchRule;
 use Doctrine\ORM\Mapping\ManyToMany;
 use Doctrine\ORM\Mapping\ManyToOne;
@@ -22,6 +23,7 @@ use function sprintf;
 
 /** @extends RuleTestCase<NoEagerFetchRule> */
 #[CoversClass(NoEagerFetchRule::class)]
+#[CoversClass(AttributeReader::class)]
 final class NoEagerFetchRuleTest extends RuleTestCase
 {
     private function eager(string $attribute): string

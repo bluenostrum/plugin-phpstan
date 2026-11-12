@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\AttributeReader;
+use Bluenostrum\PhpStan\Rule\NonBlankName;
 use Bluenostrum\PhpStan\Rule\RequiredForeignKeyNameRule;
 use Composer\InstalledVersions;
 use Doctrine\ORM\Mapping\JoinColumn;
@@ -25,6 +27,8 @@ use function version_compare;
 
 /** @extends RuleTestCase<RequiredForeignKeyNameRule> */
 #[CoversClass(RequiredForeignKeyNameRule::class)]
+#[CoversClass(AttributeReader::class)]
+#[CoversClass(NonBlankName::class)]
 final class RequiredForeignKeyNameRuleTest extends RuleTestCase
 {
     private const string REASON = ' Doctrine otherwise autogenerates a hash-based FK_ name'

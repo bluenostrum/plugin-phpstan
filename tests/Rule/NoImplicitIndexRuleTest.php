@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\AttributeReader;
 use Bluenostrum\PhpStan\Rule\NoImplicitIndexRule;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Table;
@@ -20,6 +21,7 @@ use function sprintf;
 
 /** @extends RuleTestCase<NoImplicitIndexRule> */
 #[CoversClass(NoImplicitIndexRule::class)]
+#[CoversClass(AttributeReader::class)]
 final class NoImplicitIndexRuleTest extends RuleTestCase
 {
     private function column(string $attribute): string

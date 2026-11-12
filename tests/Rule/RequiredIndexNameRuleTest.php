@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\NonBlankName;
 use Bluenostrum\PhpStan\Rule\RequiredIndexNameRule;
 use Doctrine\ORM\Mapping\Index;
 use Doctrine\ORM\Mapping\UniqueConstraint;
@@ -29,6 +30,7 @@ use function sprintf;
 
 /** @extends RuleTestCase<RequiredIndexNameRule> */
 #[CoversClass(RequiredIndexNameRule::class)]
+#[CoversClass(NonBlankName::class)]
 final class RequiredIndexNameRuleTest extends RuleTestCase
 {
     private function acceptsString(ReflectionParameter $reflectionParameter): bool

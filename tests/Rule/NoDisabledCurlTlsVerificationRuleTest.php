@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\NoDisabledCurlTlsVerificationRule;
+use Bluenostrum\PhpStan\Rule\TlsVerification;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -15,6 +16,7 @@ use function sprintf;
 
 /** @extends RuleTestCase<NoDisabledCurlTlsVerificationRule> */
 #[CoversClass(NoDisabledCurlTlsVerificationRule::class)]
+#[CoversClass(TlsVerification::class)]
 final class NoDisabledCurlTlsVerificationRuleTest extends RuleTestCase
 {
     private function disabled(string $option): string

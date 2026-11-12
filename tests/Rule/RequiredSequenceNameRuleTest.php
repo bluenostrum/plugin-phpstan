@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\AttributeReader;
+use Bluenostrum\PhpStan\Rule\NonBlankName;
 use Bluenostrum\PhpStan\Rule\RequiredSequenceNameRule;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\SequenceGenerator;
@@ -20,6 +22,8 @@ use function sprintf;
 
 /** @extends RuleTestCase<RequiredSequenceNameRule> */
 #[CoversClass(RequiredSequenceNameRule::class)]
+#[CoversClass(AttributeReader::class)]
+#[CoversClass(NonBlankName::class)]
 final class RequiredSequenceNameRuleTest extends RuleTestCase
 {
     private const string REASON = ' Doctrine otherwise derives the sequence name from the table and the column,'

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\NamespacePatternMatcher;
 use Bluenostrum\PhpStan\Rule\NoAssertIsTypeRule;
 use Override;
 use PHPStan\Rules\Rule;
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\TestDox;
 
 /** @extends RuleTestCase<NoAssertIsTypeRule> */
 #[CoversClass(NoAssertIsTypeRule::class)]
+#[CoversClass(NamespacePatternMatcher::class)]
 final class NoAssertIsTypeRuleTest extends RuleTestCase
 {
     private bool $withExcludePatterns = false;
