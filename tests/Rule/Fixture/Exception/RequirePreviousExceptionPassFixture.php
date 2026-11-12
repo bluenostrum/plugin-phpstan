@@ -355,6 +355,24 @@ final class RequirePreviousExceptionPassFixture
         }
     }
 
+    public function constructsAnUnknownClassWithoutTheCause(): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw new UnknownUrlException();
+        }
+    }
+
+    public function callsAnUnknownStaticMethodWithoutTheCause(): void
+    {
+        try {
+            $this->parse();
+        } catch (InvalidArgumentException $e) {
+            throw UrlException::unknown();
+        }
+    }
+
     private function failure(): UrlException
     {
         return new UrlException('Invalid URL');

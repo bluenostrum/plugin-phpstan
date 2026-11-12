@@ -89,6 +89,8 @@ class InheritedAssertValidator
     public function run(): int
     {
         $this->assertValid('input'); // no error — declaring class is not Assert
+        self::assertStaticValid('input'); // no error — declaring class is not Assert
+        self::reset(); // no error — not an assertion
 
         return strlen('done'); // plain function call exercises the fallthrough
     }
@@ -96,5 +98,14 @@ class InheritedAssertValidator
     private function assertValid(string $value): void
     {
         Assert::assertNotSame('', $value);
+    }
+
+    private static function assertStaticValid(string $value): void
+    {
+        Assert::assertNotSame('', $value);
+    }
+
+    private static function reset(): void
+    {
     }
 }

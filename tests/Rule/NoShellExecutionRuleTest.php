@@ -27,6 +27,12 @@ final class NoShellExecutionRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/ShellNamedConstant.php'], []);
     }
 
+    #[TestDox('Allows a dynamic call and other functions')]
+    public function testAllowsDynamicCallAndOtherFunctions(): void
+    {
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/ShellLikeCalls.php'], []);
+    }
+
     #[TestDox('Allows normal code')]
     public function testAllowsNormalCode(): void
     {

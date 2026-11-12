@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\AttributeReader;
 use Bluenostrum\PhpStan\Rule\NoOwningOneToOneRule;
 use Override;
 use PHPStan\Rules\Rule;
@@ -15,6 +16,7 @@ use function sprintf;
 
 /** @extends RuleTestCase<NoOwningOneToOneRule> */
 #[CoversClass(NoOwningOneToOneRule::class)]
+#[CoversClass(AttributeReader::class)]
 final class NoOwningOneToOneRuleTest extends RuleTestCase
 {
     #[Override]
@@ -60,12 +62,12 @@ final class NoOwningOneToOneRuleTest extends RuleTestCase
     public function testOwningSingleColumnOneToOnesWithoutASpanningConstraintAreFlagged(): void
     {
         $this->analyse([__DIR__ . '/Fixture/Doctrine/OwningOneToOne.php'], [
-            [$this->message('OneToOne', '$settings', 'settings_id'), 24],
-            [$this->message('onetoone', '$avatar', 'avatar_id'), 28],
-            [$this->message('OneToOne', '$cover', 'cover_id'), 33],
-            [$this->message('OneToOne', '$twin', 'twin_id'), 36],
-            [$this->message('OneToOne', '$twin', 'twin_id'), 37],
-            [$this->message('OneToOne', '$banner', 'banner_id'), 42],
+            [$this->message('OneToOne', '$settings', 'settings_id'), 27],
+            [$this->message('onetoone', '$avatar', 'avatar_id'), 31],
+            [$this->message('OneToOne', '$cover', 'cover_id'), 36],
+            [$this->message('OneToOne', '$twin', 'twin_id'), 39],
+            [$this->message('OneToOne', '$twin', 'twin_id'), 40],
+            [$this->message('OneToOne', '$banner', 'banner_id'), 45],
         ]);
     }
 }

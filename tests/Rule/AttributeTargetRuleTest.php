@@ -62,6 +62,12 @@ final class AttributeTargetRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('A class reflection cannot locate is not checked')]
+    public function testAClassReflectionCannotLocateIsNotChecked(): void
+    {
+        $this->analyse([$this->fixture('UnlocatableService')], []);
+    }
+
     #[TestDox('A matching attribute declared after an unrelated one is still checked')]
     public function testAMatchingAttributeDeclaredAfterAnUnrelatedOneIsStillChecked(): void
     {

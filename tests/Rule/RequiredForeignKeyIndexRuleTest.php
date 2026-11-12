@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\AttributeReader;
 use Bluenostrum\PhpStan\Rule\RequiredForeignKeyIndexRule;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Doctrine\AuditedBase;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Doctrine\ReviewedBase;
@@ -17,6 +18,7 @@ use function sprintf;
 
 /** @extends RuleTestCase<RequiredForeignKeyIndexRule> */
 #[CoversClass(RequiredForeignKeyIndexRule::class)]
+#[CoversClass(AttributeReader::class)]
 final class RequiredForeignKeyIndexRuleTest extends RuleTestCase
 {
     private const string REASON = ' Doctrine otherwise adds an IDX_<hash> index on the join column'
@@ -112,6 +114,14 @@ final class RequiredForeignKeyIndexRuleTest extends RuleTestCase
             [$this->unindexed('OneToOne', '$invoice', "'invoice_id'"), 50],
             [$this->unindexed('ManyToOne', '$parcel', "'parcel_id'"), 53],
             [$this->unindexed('ManyToOne', '$issuer', "'issuer_id'"), 57],
+        ]);
+    }
+
+    #[TestDox('Mapping that cannot be read covers nothing and is not checked')]
+    public function testUnreadableMappingCoversNothingAndIsNotChecked(): void
+    {
+        $this->analyse([__DIR__ . '/Fixture/Doctrine/UnreadableForeignKeys.php'], [
+            [$this->unindexed('ManyToOne', '$owner', "'owner_id'"), 30],
         ]);
     }
 

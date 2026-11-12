@@ -68,4 +68,9 @@ final class RestrictedPermissions
     {
         return touch($path, 0o777);
     }
+
+    public function symbolicMode(string $path): bool
+    {
+        return chmod($path, 'a+w');
+    }
 }

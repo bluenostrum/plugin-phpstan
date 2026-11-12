@@ -7,9 +7,12 @@ namespace Bluenostrum\PhpStan\Tests\Rule\Fixture\Doctrine;
 use Doctrine\ORM\Mapping as ORM;
 
 // The declared constraints below span none of the join columns exactly, so the
-// schema tool keeps the implicit UNIQ_<hash> index next to them.
+// schema tool keeps the implicit UNIQ_<hash> index next to them; one that does
+// not evaluate, or names no column, spans nothing.
 #[ORM\Entity]
 #[ORM\Table(name: 'accounts')]
+#[ORM\UniqueConstraint(name: 'uniq_accounts_unknown', columns: [OwningOneToOne::UNKNOWN_COLUMN])]
+#[ORM\UniqueConstraint(name: 'uniq_accounts_numbered', columns: [42])]
 #[ORM\UniqueConstraint(name: 'uniq_accounts_settings_region', columns: ['settings_id', 'region'])]
 #[ORM\Index(name: 'idx_accounts_avatar', columns: ['avatar_id'])]
 #[ORM\UniqueConstraint(name: 'uniq_accounts_cover', columns: ['cover_image_id'])]

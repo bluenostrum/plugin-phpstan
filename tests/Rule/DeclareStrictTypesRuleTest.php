@@ -21,6 +21,12 @@ final class DeclareStrictTypesRuleTest extends RuleTestCase
         return new DeclareStrictTypesRule();
     }
 
+    #[TestDox('Allows an empty file, which holds no statement to report on')]
+    public function testAllowsEmptyFile(): void
+    {
+        $this->analyse([__DIR__ . '/Fixture/DeclareStrictTypes/EmptyFile.php'], []);
+    }
+
     #[TestDox('Allows file with strict types')]
     public function testAllowsFileWithStrictTypes(): void
     {

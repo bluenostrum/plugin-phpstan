@@ -30,4 +30,9 @@ final class StrongAlgorithms
     {
         return strtolower('md5');
     }
+
+    public function noAlgorithm(string $data): string
+    {
+        return hash(data: $data);
+    }
 }

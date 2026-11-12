@@ -27,6 +27,12 @@ final class NoSuperglobalRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/NoSuperglobalClass.php'], []);
     }
 
+    #[TestDox('Allows a variable variable, whose name is not written out')]
+    public function testAllowsVariableVariables(): void
+    {
+        $this->analyse([__DIR__ . '/Fixture/ForbiddenFunction/VariableVariableClass.php'], []);
+    }
+
     #[TestDox('Forbids superglobals')]
     public function testForbidsSuperglobals(): void
     {

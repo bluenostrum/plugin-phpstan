@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\ForbiddenFunctionRule;
+use Bluenostrum\PhpStan\Rule\InterfaceExemption;
 use Nette\Neon\Neon;
 use Override;
 use PHPStan\Rules\Rule;
@@ -19,6 +20,7 @@ use function array_key_exists;
 
 /** @extends RuleTestCase<ForbiddenFunctionRule> */
 #[CoversClass(ForbiddenFunctionRule::class)]
+#[CoversClass(InterfaceExemption::class)]
 final class ForbiddenFunctionRuleTest extends RuleTestCase
 {
     private const array REGISTERED = [
@@ -270,6 +272,12 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
             'bluenostrum.clock.forbidden',
             'ForbiddenFunction/InheritedClockImplementation.php',
             [],
+        ];
+
+        yield 'a function outside any class is never exempt' => [
+            'bluenostrum.clock.forbidden',
+            'ForbiddenFunction/ClockFunction.php',
+            [['Use of time() is not allowed. Inject a PSR-20 ClockInterface instead.', 9]],
         ];
 
         yield 'compact() allows explicit array' => ['bluenostrum.compact.forbidden', 'ExplicitArrayClass.php', []];

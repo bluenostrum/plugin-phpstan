@@ -19,6 +19,9 @@ final class VendorBoundaryRuleTest extends RuleTestCase
 {
     private const string ROOT = 'Bluenostrum\PhpStan\Tests\Rule\Fixture\VendorBoundary';
 
+    /** @var list<non-empty-string> */
+    private array $alwaysAllowed = ['SharedVendor\Assert', 'SharedVendor\Log'];
+
     private function forbiddenMessage(string $currentModule, string $importedName, string $allowed): string
     {
         return sprintf(
@@ -38,7 +41,7 @@ final class VendorBoundaryRuleTest extends RuleTestCase
                 'Billing' => ['AcmeVendor\Payments'],
                 'Ghost' => [],
             ],
-            alwaysAllowed: ['SharedVendor\Assert', 'SharedVendor\Log'],
+            alwaysAllowed: $this->alwaysAllowed,
             alwaysAllowedInDev: ['TestVendor\TestKit', 'TestVendor\Faker'],
             allowedDevVendors: [
                 'Billing' => ['AcmeVendor\Cache', 'AcmeVendor\Clock'],
@@ -63,6 +66,18 @@ final class VendorBoundaryRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('Importing an allowed prefix itself is allowed')]
+    public function testImportingAnAllowedPrefixItselfIsAllowed(): void
+    {
+        $this->analyse([__DIR__ . '/Fixture/VendorBoundary/Billing/Service/PrefixImport.php'], []);
+    }
+
+    #[TestDox('Imports in global code and outside the root namespace are ignored')]
+    public function testImportsOutsideTheModulesAreIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/Fixture/VendorBoundary/OutsideModules.php'], []);
+    }
+
     #[TestDox('Module with empty allowlist falls back to always allowed')]
     public function testModuleWithEmptyAllowlistFallsBackToAlwaysAllowed(): void
     {
@@ -78,6 +93,17 @@ final class VendorBoundaryRuleTest extends RuleTestCase
                     7,
                 ],
             ],
+        );
+    }
+
+    #[TestDox('A module with nothing allowed lists none')]
+    public function testModuleWithNothingAllowedListsNone(): void
+    {
+        $this->alwaysAllowed = [];
+
+        $this->analyse(
+            [__DIR__ . '/Fixture/VendorBoundary/Ghost/Service/GhostService.php'],
+            [[$this->forbiddenMessage('Ghost', 'AcmeVendor\Anything\Thing', 'none'), 7]],
         );
     }
 

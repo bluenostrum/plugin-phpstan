@@ -72,6 +72,8 @@ final class RequiredTestDoxRuleTest extends RuleTestCase
                 [$this->missing('attributeMarkedWithoutTestDox'), 33],
                 [$this->blank('testWithEmptySentence'), 40],
                 [$this->blank('testWithBlankSentence'), 47],
+                [$this->blank('testWithoutSentence'), 95],
+                [$this->blank('testWithUnresolvedSentence'), 102],
             ],
         );
     }

@@ -21,6 +21,12 @@ final class NoInterfaceSuffixRuleTest extends RuleTestCase
         return new NoInterfaceSuffixRule();
     }
 
+    #[TestDox('Allows a class carrying the suffix')]
+    public function testAllowsClassWithSuffix(): void
+    {
+        $this->analyse([__DIR__ . '/Fixture/Naming/InterfaceSuffixedClass.php'], []);
+    }
+
     #[TestDox('Allows interface without suffix')]
     public function testAllowsInterfaceWithoutSuffix(): void
     {

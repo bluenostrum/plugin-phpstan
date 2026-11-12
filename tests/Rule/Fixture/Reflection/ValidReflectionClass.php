@@ -14,4 +14,10 @@ final class ValidReflectionClass
 
         return $method->getName();
     }
+
+    public function open(Door $door, string $name): void
+    {
+        $door->setAccessible(true);
+        $door->{$name}(true);
+    }
 }

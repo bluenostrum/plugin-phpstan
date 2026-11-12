@@ -55,13 +55,13 @@ final class NamedForeignKeys
     #[ORM\JoinTable(name: 'order_tag', foreignKeyName: 'fk_order_tag_order', inverseForeignKeyName: 'fk_order_tag_tag')]
     public array $tags = [];
 
-    // The names sit on the nested join columns instead of the table.
+    // The names sit on the nested join columns instead of the table, one of them named by position.
     /** @var list<NamedForeignKeys> */
     #[ORM\ManyToMany(targetEntity: NamedForeignKeys::class)]
     #[JoinTable(
         name: 'order_label',
         joinColumns: new JoinColumn(name: 'order_id', foreignKeyName: 'fk_order_label_order'),
-        inverseJoinColumns: [new JoinColumn(name: 'label_id', foreignKeyName: 'fk_order_label_label')],
+        inverseJoinColumns: [new JoinColumn('label_id', foreignKeyName: 'fk_order_label_label')],
     )]
     public array $labels = [];
 

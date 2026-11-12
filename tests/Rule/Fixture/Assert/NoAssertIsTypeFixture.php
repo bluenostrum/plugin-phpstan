@@ -105,3 +105,25 @@ class ConstantRepository
         assert(IS_NUMERIC); // no error
     }
 }
+
+// (i) NEGATIVE: calls the rule cannot read or does not target, in a matched class — NOT flagged
+class UnreadCallRepository
+{
+    public function check(callable $callback): void
+    {
+        /** @var mixed $result */
+        $result = null;
+        $callback(is_numeric($result)); // no error — dynamic outer call
+        assert($callback($result)); // no error — dynamic inner call
+        assert(is_bool($result)); // no error — not a target function
+        assert(is_string()); // no error — nothing to check
+    }
+}
+
+// (j) NEGATIVE: assert(is_numeric($x)) on a mixed value outside any class — NOT flagged
+function checkOutsideClass(): void
+{
+    /** @var mixed $result */
+    $result = null;
+    assert(is_numeric($result)); // no error — no class to match
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
+use Bluenostrum\PhpStan\Rule\CatchThrowCollector;
 use Bluenostrum\PhpStan\Rule\RequirePreviousExceptionPassRule;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Exception\UrlException;
 use InvalidArgumentException;
@@ -18,9 +19,13 @@ use function sprintf;
 
 /** @extends RuleTestCase<RequirePreviousExceptionPassRule> */
 #[CoversClass(RequirePreviousExceptionPassRule::class)]
+#[CoversClass(CatchThrowCollector::class)]
 final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
 {
     private const string NEW_URL_EXCEPTION = 'new ' . UrlException::class . '()';
+
+    private const string NEW_UNKNOWN_URL_EXCEPTION = 'new Bluenostrum\PhpStan\Tests\Rule\Fixture\Exception'
+        . '\UnknownUrlException()';
 
     private const string URL_EXCEPTION_INVALID = UrlException::class . '::invalid()';
 
@@ -51,7 +56,7 @@ final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
         // chains its own exception, a throw outside any catch and a vendor
         // constructor, factory or method with no parameter for the cause; a
         // project factory or method without one is still flagged, since it can
-        // gain one. Every branch of a ternary or match is judged on its own.
+        // gain one, as is an unknown class or method. Every branch of a ternary or match is judged on its own.
         // A call is named in the message unless its class, method or function
         // is dynamic.
         $this->analyse(
@@ -91,6 +96,8 @@ final class RequirePreviousExceptionPassRuleTest extends RuleTestCase
                 [$this->message('e', self::UNDESCRIBED), 336],
                 [$this->message('e', self::UNDESCRIBED), 345],
                 [$this->message('e', self::UNDESCRIBED), 354],
+                [$this->message('e', self::NEW_UNKNOWN_URL_EXCEPTION), 363],
+                [$this->message('e', UrlException::class . '::unknown()'), 372],
             ],
         );
     }

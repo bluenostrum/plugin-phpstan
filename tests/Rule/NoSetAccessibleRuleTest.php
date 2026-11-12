@@ -21,19 +21,23 @@ final class NoSetAccessibleRuleTest extends RuleTestCase
         return new NoSetAccessibleRule();
     }
 
-    #[TestDox('Allows normal reflection')]
+    #[TestDox('Allows normal reflection, and setAccessible() of another class')]
     public function testAllowsNormalReflection(): void
     {
         $this->analyse([__DIR__ . '/Fixture/Reflection/ValidReflectionClass.php'], []);
     }
 
-    #[TestDox('setAccessible() is reported')]
+    #[TestDox('setAccessible() is reported, on a union holding a reflection class too')]
     public function testForbidsSetAccessible(): void
     {
         $this->analyse([__DIR__ . '/Fixture/Reflection/SetAccessibleClass.php'], [
             [
                 'Call to setAccessible() is not allowed. It is a no-op since PHP 8.1. Remove the call.',
-                14,
+                15,
+            ],
+            [
+                'Call to setAccessible() is not allowed. It is a no-op since PHP 8.1. Remove the call.',
+                20,
             ],
         ]);
     }

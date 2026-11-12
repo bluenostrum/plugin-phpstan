@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Bluenostrum\PhpStan\Tests\Rule;
 
 use Bluenostrum\PhpStan\Rule\SensitiveParameterForwardingRule;
+use Bluenostrum\PhpStan\Rule\SensitiveParameterMarker;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\EndpointMetadata;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\KeyRing;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\MessageDispatcher;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\SensitiveParameterForwardingFixture;
+use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\SensitiveParameterNullsafeFixture;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\SensitiveParameterPassedDownFixture;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\SensitiveParameterSpreadFixture;
 use Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\Vault;
@@ -22,6 +24,7 @@ use function sprintf;
 
 /** @extends RuleTestCase<SensitiveParameterForwardingRule> */
 #[CoversClass(SensitiveParameterForwardingRule::class)]
+#[CoversClass(SensitiveParameterMarker::class)]
 final class SensitiveParameterForwardingRuleTest extends RuleTestCase
 {
     private const string VAULT = Vault::class;
@@ -64,6 +67,22 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('A parameter forwarded through a nullsafe call is flagged, also on the method call PHPStan derives')]
+    public function testAParameterForwardedThroughANullsafeCallIsFlagged(): void
+    {
+        $message = $this->message(
+            'password',
+            SensitiveParameterNullsafeFixture::class . '::forwardsThroughNullsafe()',
+            'secret',
+            self::VAULT . '::store()',
+        );
+
+        $this->analyse(
+            [__DIR__ . '/Fixture/Sensitive/SensitiveParameterNullsafeFixture.php'],
+            [[$message, 11], [$message, 11]],
+        );
+    }
+
     #[TestDox('A sensitive parameter spread into several unmarked parameters is flagged for each')]
     public function testASensitiveParameterSpreadIntoSeveralUnmarkedParametersIsFlaggedForEach(): void
     {
@@ -76,6 +95,14 @@ final class SensitiveParameterForwardingRuleTest extends RuleTestCase
                 [$this->passedDownMessage('secrets', $caller, 'signature', KeyRing::class . '::verify()'), 14],
             ],
         );
+    }
+
+    #[TestDox('Calls outside a function and calls whose parameters are not known pass')]
+    public function testCallsWhoseParametersAreNotKnownPass(): void
+    {
+        // A dynamic or unknown function, method, static method or class, an
+        // argument named after no parameter and a call outside any function.
+        $this->analyse([__DIR__ . '/Fixture/Sensitive/SensitiveParameterUnresolvedFixture.php'], []);
     }
 
     #[TestDox('Parameters forwarded unmarked into sensitive parameters are flagged')]

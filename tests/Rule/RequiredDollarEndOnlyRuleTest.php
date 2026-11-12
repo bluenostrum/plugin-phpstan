@@ -48,7 +48,10 @@ final class RequiredDollarEndOnlyRuleTest extends RuleTestCase
         ]);
     }
 
-    #[TestDox('Dynamic class calls, unterminated patterns, a dollar before trailing space and an escaped dollar pass')]
+    #[TestDox(
+        'Dynamic class calls, unterminated patterns, a dollar before trailing space, an escaped dollar,'
+        . " another class's regex(), a blank pattern and a spread argument pass",
+    )]
     public function testEdgeCasesThatPass(): void
     {
         $this->analyse([__DIR__ . '/Fixture/Regex/DollarEdgeCasesPassing.php'], []);

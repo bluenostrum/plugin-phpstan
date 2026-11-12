@@ -91,6 +91,12 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('Imports in global code and outside the root namespace are ignored')]
+    public function testImportsOutsideTheModulesAreIgnored(): void
+    {
+        $this->analyse([__DIR__ . '/Fixture/ModuleBoundary/OutsideModules.php'], []);
+    }
+
     #[TestDox('Known debt exemption is honored but other imports are not')]
     public function testKnownDebtExemptionIsHonoredButOtherImportsAreNot(): void
     {

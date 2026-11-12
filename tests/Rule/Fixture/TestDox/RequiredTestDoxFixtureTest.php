@@ -89,4 +89,18 @@ final class RequiredTestDoxFixtureTest extends TestCase
     protected function testingHelper(): void
     {
     }
+
+    // (l) POSITIVE: no sentence given — flagged
+    #[TestDox]
+    public function testWithoutSentence(): void
+    {
+        Assert::assertTrue(true);
+    }
+
+    // (m) POSITIVE: a sentence that does not resolve to a constant string — flagged
+    #[TestDox(PHP_OS)]
+    public function testWithUnresolvedSentence(): void
+    {
+        Assert::assertTrue(true);
+    }
 }

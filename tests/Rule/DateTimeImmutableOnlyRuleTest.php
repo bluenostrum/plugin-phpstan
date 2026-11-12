@@ -113,8 +113,8 @@ final class DateTimeImmutableOnlyRuleTest extends RuleTestCase
         ]);
     }
 
-    #[TestDox('Ignores inherited methods')]
-    public function testIgnoresInheritedMethods(): void
+    #[TestDox('Ignores inherited properties and methods')]
+    public function testIgnoresInheritedPropertiesAndMethods(): void
     {
         $this->analyse([__DIR__ . '/Fixture/DateTime/InheritedDateTimeInterfaceUsage.php'], []);
     }

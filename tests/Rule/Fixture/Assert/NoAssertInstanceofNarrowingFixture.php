@@ -92,3 +92,28 @@ function testInstanceofNarrowing_objectOrScalar(object|int $subject): void
 {
     assert($subject instanceof RuntimeException);
 }
+
+function testInstanceofNarrowing_unknownTarget(Exception $subject): void
+{
+    assert($subject instanceof UnknownNarrowingTarget);
+}
+
+function testInstanceofNarrowing_unknownDeclaredClass(UnknownNarrowingSubject $subject): void
+{
+    assert($subject instanceof RuntimeException);
+}
+
+function testInstanceofNarrowing_dynamicClass(Exception $subject, string $class): void
+{
+    assert($subject instanceof $class);
+}
+
+function testInstanceofNarrowing_dynamicCall(callable $check, Exception $subject): void
+{
+    $check($subject instanceof RuntimeException);
+}
+
+function testInstanceofNarrowing_otherFunction(Exception $subject): bool
+{
+    return boolval($subject instanceof RuntimeException);
+}

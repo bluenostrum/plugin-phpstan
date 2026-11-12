@@ -6,7 +6,7 @@ namespace Bluenostrum\PhpStan\Tests\Rule\Fixture\BuildingBlock;
 
 class StaticPropertyParent
 {
-    private static int $counter = 0;
+    protected static int $counter = 0;
 
     public function increment(): void
     {
