@@ -9,6 +9,12 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Changed
+
+- Requires PHP 8.6 (`^8.6`), up from 8.5.12; CI runs on 8.6.
+- Requires PHPStan 2.3.7 (`phpstan/phpstan` `^2.3.7`), the first release whose bundled native extension loads on PHP 8.6.
+- `SensitiveParameterForwardingRule` knows the parameters PHP 8.6 marks `#[\SensitiveParameter]`, its map regenerated from the php-src `php-8.6.0` stubs: the snmp functions and `SNMP` methods, `mhash()` and `mhash_keygen_s2k()`, the sodium ipcrypt, ML-KEM and scalar multiplication functions, `SQLite3::__construct()` and `open()`, `Phar::setSignatureAlgorithm()` and the URI builders.
+
 ## [2.5.1] - 2026-11-12
 
 ### Changed

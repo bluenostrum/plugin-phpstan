@@ -19,7 +19,7 @@ use function sprintf;
 #[CoversClass(SensitiveParameterMarker::class)]
 final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
 {
-    private const string NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\\';
+    private const string FIXTURE_NAMESPACE = 'Bluenostrum\PhpStan\Tests\Rule\Fixture\Sensitive\\';
 
     #[Override]
     protected function getRule(): Rule
@@ -33,9 +33,9 @@ final class SensitiveParameterInheritanceRuleTest extends RuleTestCase
             'Parameter $%1$s of %2$s::%3$s() must be marked #[\SensitiveParameter] like %4$s::%3$s() marks it;'
             . ' PHP does not inherit the attribute.',
             $parameter,
-            self::NAMESPACE . $class,
+            self::FIXTURE_NAMESPACE . $class,
             $method,
-            self::NAMESPACE . $ancestor,
+            self::FIXTURE_NAMESPACE . $ancestor,
         );
     }
 

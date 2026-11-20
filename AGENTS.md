@@ -18,7 +18,7 @@ The tools read this repository's additions from `extra.bluenostrum` in `composer
 | `composer verify` | `doctor`, then every tool in parallel; prints only failed logs and a summary line (`VERIFY_VERBOSE=1` for all) | An answer without a stamp |
 | `composer pre-commit` | `verify`, skipped when the tree is unchanged since its last pass | Once before committing; the commit hook trusts its stamp |
 | `composer pre-push` | `verify`, same stamp rule under its own stamp | Push hook |
-| `composer ci` | Every tool serially, then full Infection | CI, on PHP 8.5 (`.github/workflows/test.yml`) |
+| `composer ci` | Every tool serially, then full Infection | CI, on PHP 8.6 (`.github/workflows/test.yml`) |
 
 ### Validation Loop
 
@@ -83,7 +83,7 @@ All rules are tested using PHPStan's `RuleTestCase`. Test fixtures live in `test
 
 ## Development Standards
 
-- PHP 8.5.12+ with strict types
+- PHP 8.6+ with strict types
 - The `Bluenostrum` coding standard of `bluenostrum/plugin-phpcs`
 - PHPStan level max with this package's own rules: the `var/phpstan.neon` the own `phpstan` script writes includes `extension.neon` from source, which also brings the type-coverage extension, so a rule change is checked against this repository at once. Psalm level 1
 - Rector from the `bluenostrum/plugin-rector` preset

@@ -28,7 +28,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 const TARGET = __DIR__ . '/../src/Rule/BuiltInSensitiveParameters.php';
 
-const PHP_SRC_TAG = 'php-8.5.12';
+const PHP_SRC_TAG = 'php-8.6.0';
 
 /** Stubs of test-only extensions, test fixtures and the template for new extensions. */
 const EXCLUDED_PATHS = ['/tests/', '/ext/zend_test/', '/ext/dl_test/', '/ext/skeleton/'];
