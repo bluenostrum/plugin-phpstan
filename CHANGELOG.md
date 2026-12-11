@@ -9,6 +9,18 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-11
+
+### Changed
+
+- Requires `bluenostrum/plugin-composer` `^1.2.0`, its PHP 8.6 release, up from `^1.1.0`. The development requirements are raised to the installed versions: the bluenostrum tool plugins' PHP 8.6 releases (`plugin-captainhook` `^2.4.0`, `plugin-dependency-analyser` `^2.3.0`, `plugin-infection` `^2.1.0`, `plugin-phpcs` `^2.2.0`, `plugin-phpunit` `^1.3.0`, `plugin-rector` `^2.3.1`), `doctrine/orm` `^3.8.0`, `nikic/php-parser` `^5.10`, `phpunit/phpunit` `^13.5.2`, `symfony/console` `^8.2.1` and `webmozart/assert` `^2.6`.
+- The lock moves to PHPStan 2.4.0 and the latest releases of the bundled extensions (deprecation rules 2.0.7, doctrine 2.1.9, phpunit 2.1.11, strict rules 2.1.3, symfony 2.1.3, webmozart-assert 2.0.1); the `phpstan/phpstan` constraint stays `^2.3.7`. No rule, message or setting changes.
+- CI runs on `actions/checkout` v7 and `actions/cache` v6.
+
+### Security
+
+- The development requirement on `composer/composer` is raised to `^2.11.4`, which fixes GHSA-9hpw-685q-356f and GHSA-374h-4mh9-7rpm.
+
 ## [2.6.0] - 2026-11-20
 
 ### Changed
@@ -157,7 +169,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.1...HEAD
+[2.6.1]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.0...2.6.1
 [2.6.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.5.1...2.6.0
 [2.5.1]: https://github.com/bluenostrum/plugin-phpstan/compare/2.5.0...2.5.1
 [2.5.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.4.1...2.5.0
