@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-11
+
 ### Removed
 
 - The `ForbiddenAttributeRule` registration banning `#[DoesNotPerformAssertions]` (`bluenostrum.test.doesNotPerformAssertions`). PHPUnit 13.5 deprecates `expectNotToPerformAssertions()` in favour of the attribute, so a test that only proves code runs without throwing carries the attribute instead.
@@ -173,7 +175,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.1...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.7.0...HEAD
+[2.7.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.1...2.7.0
 [2.6.1]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.0...2.6.1
 [2.6.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.5.1...2.6.0
 [2.5.1]: https://github.com/bluenostrum/plugin-phpstan/compare/2.5.0...2.5.1
