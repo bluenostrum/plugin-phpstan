@@ -9,6 +9,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Removed
+
+- The `ForbiddenAttributeRule` registration banning `#[DoesNotPerformAssertions]` (`bluenostrum.test.doesNotPerformAssertions`). PHPUnit 13.5 deprecates `expectNotToPerformAssertions()` in favour of the attribute, so a test that only proves code runs without throwing carries the attribute instead.
+
 ## [2.6.1] - 2026-12-11
 
 ### Changed

@@ -59,13 +59,6 @@ services:
         class: Bluenostrum\PhpStan\Rule\ForbiddenAttributeRule
         tags: [phpstan.rules.rule]
         arguments:
-            attributeClass: PHPUnit\Framework\Attributes\DoesNotPerformAssertions
-            identifier: bluenostrum.test.doesNotPerformAssertions
-            message: 'Every test must verify behavior through assertions.'
-    -
-        class: Bluenostrum\PhpStan\Rule\ForbiddenAttributeRule
-        tags: [phpstan.rules.rule]
-        arguments:
             attributeClass: PHPUnit\Framework\Attributes\CoversNothing
             identifier: bluenostrum.test.coversNothing
             message: 'Declare a CoversClass target instead — promote test infrastructure worth covering into the production tree.'
