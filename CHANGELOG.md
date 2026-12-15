@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-15
+
 ### Fixed
 
 - `ModuleBoundaryRule` and `VendorBoundaryRule` check a file declared directly in a module's namespace (`App\Billing`, not only `App\Billing\Service`), whose imports bypassed the declared dependencies and vendors. A consumer with such a file may meet new errors and need to list the dependency or vendor it imports. A file in the root namespace itself still belongs to no module.
@@ -179,7 +181,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.7.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.8.0...HEAD
+[2.8.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.7.0...2.8.0
 [2.7.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.1...2.7.0
 [2.6.1]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.0...2.6.1
 [2.6.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.5.1...2.6.0
