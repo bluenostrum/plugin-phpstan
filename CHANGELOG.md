@@ -9,6 +9,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Fixed
+
+- `ModuleBoundaryRule` and `VendorBoundaryRule` check a file declared directly in a module's namespace (`App\Billing`, not only `App\Billing\Service`), whose imports bypassed the declared dependencies and vendors. A consumer with such a file may meet new errors and need to list the dependency or vendor it imports. A file in the root namespace itself still belongs to no module.
+
 ## [2.7.0] - 2026-12-11
 
 ### Removed

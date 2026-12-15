@@ -118,7 +118,7 @@ final readonly class VendorBoundaryRule implements Rule
             return [];
         }
 
-        $currentModule = $this->moduleResolver->moduleOf($currentNamespace);
+        $currentModule = $this->moduleResolver->segmentsBelowRoot($currentNamespace)[0] ?? null;
 
         if ($currentModule === null || ! array_key_exists($currentModule, $this->allowedVendors)) {
             return [];

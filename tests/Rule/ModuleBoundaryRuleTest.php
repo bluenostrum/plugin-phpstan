@@ -53,6 +53,15 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('A file in the module namespace itself is checked')]
+    public function testAFileInTheModuleNamespaceItselfIsChecked(): void
+    {
+        $this->analyse(
+            [__DIR__ . '/Fixture/ModuleBoundary/Catalog/CatalogFacade.php'],
+            [[$this->forbiddenMessage('Catalog', 'Billing', 'Billing\Entity\Invoice', 'Authorization'), 8]],
+        );
+    }
+
     #[TestDox('Allowed dependencies are listed in the message')]
     public function testAllowedDependenciesAreListedInTheMessage(): void
     {
@@ -91,7 +100,7 @@ final class ModuleBoundaryRuleTest extends RuleTestCase
         );
     }
 
-    #[TestDox('Imports in global code and outside the root namespace are ignored')]
+    #[TestDox('Imports in global code, outside the root namespace and in the root itself are ignored')]
     public function testImportsOutsideTheModulesAreIgnored(): void
     {
         $this->analyse([__DIR__ . '/Fixture/ModuleBoundary/OutsideModules.php'], []);

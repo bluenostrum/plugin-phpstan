@@ -17,3 +17,11 @@ namespace Bluenostrum\PhpStan\Tests\Rule\Fixture\Outside {
     {
     }
 }
+
+namespace Bluenostrum\PhpStan\Tests\Rule\Fixture\VendorBoundary {
+    use AcmeVendor\Mailer\Mailer; // no error — the root is no module
+
+    final class VendorBoundaryRootImporter
+    {
+    }
+}

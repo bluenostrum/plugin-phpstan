@@ -17,3 +17,11 @@ namespace Bluenostrum\PhpStan\Tests\Rule\Fixture\Outside {
     {
     }
 }
+
+namespace Bluenostrum\PhpStan\Tests\Rule\Fixture\ModuleBoundary {
+    use Bluenostrum\PhpStan\Tests\Rule\Fixture\ModuleBoundary\Billing\Entity\Invoice; // no error — the root is no module
+
+    final class ModuleBoundaryRootImporter
+    {
+    }
+}

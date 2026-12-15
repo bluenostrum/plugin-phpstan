@@ -52,6 +52,24 @@ final class VendorBoundaryRuleTest extends RuleTestCase
         );
     }
 
+    #[TestDox('A file in the module namespace itself is checked')]
+    public function testAFileInTheModuleNamespaceItselfIsChecked(): void
+    {
+        $this->analyse(
+            [__DIR__ . '/Fixture/VendorBoundary/Billing/BillingFacade.php'],
+            [
+                [
+                    $this->forbiddenMessage(
+                        'Billing',
+                        'AcmeVendor\Mailer\Mailer',
+                        'SharedVendor\Assert, SharedVendor\Log, AcmeVendor\Payments',
+                    ),
+                    7,
+                ],
+            ],
+        );
+    }
+
     #[TestDox('Dev namespace gets dev vendors but not forbidden ones')]
     public function testDevNamespaceGetsDevVendorsButNotForbiddenOnes(): void
     {
@@ -72,7 +90,7 @@ final class VendorBoundaryRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/Fixture/VendorBoundary/Billing/Service/PrefixImport.php'], []);
     }
 
-    #[TestDox('Imports in global code and outside the root namespace are ignored')]
+    #[TestDox('Imports in global code, outside the root namespace and in the root itself are ignored')]
     public function testImportsOutsideTheModulesAreIgnored(): void
     {
         $this->analyse([__DIR__ . '/Fixture/VendorBoundary/OutsideModules.php'], []);
