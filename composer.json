@@ -1,14 +1,30 @@
 {
     "name": "bluenostrum/plugin-phpstan",
-    "description": "Custom PHPStan rules for bluenostrum architecture enforcement, with the composer phpstan command",
+    "description": "Strict PHPStan rules in sets you include one by one, and a composer phpstan command running them on a strict shared configuration",
     "license": "MIT",
     "type": "composer-plugin",
+    "keywords": [
+        "phpstan",
+        "phpstan-rules",
+        "phpstan-extension",
+        "static-analysis",
+        "code-quality",
+        "doctrine",
+        "phpunit",
+        "composer-plugin"
+    ],
     "authors": [
         {
             "name": "Antonio del Olmo",
             "email": "adelolmo@bluenostrum.com"
         }
     ],
+    "homepage": "https://github.com/bluenostrum/plugin-phpstan",
+    "support": {
+        "issues": "https://github.com/bluenostrum/plugin-phpstan/issues",
+        "source": "https://github.com/bluenostrum/plugin-phpstan",
+        "security": "https://github.com/bluenostrum/plugin-phpstan/security/policy"
+    },
     "require": {
         "php": "^8.6",
         "composer-plugin-api": "^2.6",
