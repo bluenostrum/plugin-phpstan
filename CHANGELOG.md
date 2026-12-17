@@ -9,6 +9,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Changed
+
+- Released under the MIT licence; it was proprietary.
+
 ## [2.8.0] - 2026-12-15
 
 ### Fixed

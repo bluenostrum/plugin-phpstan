@@ -1,7 +1,7 @@
 {
     "name": "bluenostrum/plugin-phpstan",
     "description": "Custom PHPStan rules for bluenostrum architecture enforcement, with the composer phpstan command",
-    "license": "proprietary",
+    "license": "MIT",
     "type": "composer-plugin",
     "authors": [
         {

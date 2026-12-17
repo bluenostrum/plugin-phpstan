@@ -1,9 +1,22 @@
 # bluenostrum/plugin-phpstan
 
-Custom PHPStan rules for enforcing bluenostrum architectural patterns: CQRS message immutability,
-handler structure, clock/UUID abstraction, transaction boundaries, and more, with the
-`composer phpstan` command that runs them on every bluenostrum repository with the same
-configuration.
+A strict PHPStan configuration, the `composer phpstan` command that runs it, and the custom rules
+behind it: forbidden constructs and functions, an injected clock, Doctrine mapping names, sensitive
+parameters, TLS and file permissions, and test discipline, on top of level max, the strictness
+options and the upstream PHPStan extensions.
+
+## Before you adopt it
+
+The package is published under the MIT licence. It is opinionated by design:
+
+- It owns the whole configuration. A project adds paths, scoped ignores and its own rules under
+  `extra.bluenostrum.phpstan` in `composer.json`, each ignore with its reason, but no setting
+  lowers the level or switches a shared rule off. An existing codebase should expect a long first
+  report.
+- It works on its own: require it and run `composer phpstan`. With
+  `bluenostrum/plugin-captainhook`, it also runs in the shared `composer verify` pipeline and git
+  hooks.
+- It needs PHP 8.6 and Composer 2.6 or later.
 
 ## Installation
 
@@ -13,7 +26,7 @@ composer require --dev bluenostrum/plugin-phpstan
 
 The package is a Composer plugin; allow it in `config.allow-plugins`, through the `bluenostrum/plugin-*` pattern that covers every bluenostrum plugin, and delete the repository's
 `phpstan.neon` and its `phpstan` script, which the command replaces. Nothing else changes: the
-command writes its file under `var/`, which every bluenostrum repository ignores already.
+command writes its file under `var/`, which the project keeps out of git.
 
 ```json
 "config": {
