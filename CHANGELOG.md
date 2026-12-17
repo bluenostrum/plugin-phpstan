@@ -9,6 +9,10 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+### Changed
+
+- Every dependency installs from Packagist: the bluenostrum.com Composer repository is gone, and CI needs no private access token.
+
 ## [2.8.0] - 2026-12-15
 
 ### Fixed
