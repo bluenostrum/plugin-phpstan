@@ -9,6 +9,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-17
+
 ### Added
 
 - Rule sets: each group of rules is a NEON file under `resources/rules/` (`construct`, `reference`, `cast`, `type`, `naming`, `clock`, `security`, `deprecated`, `suppression`, `doctrine`, `test`, `function`) holding its rules and nothing else, so a project can include the ones it wants from its own `phpstan.neon`, at its own level and paths, without `composer phpstan`. The shared `extension.neon` includes all of them.
@@ -281,7 +283,8 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 
 - `extension.neon` turns on the strictness options level max leaves off: `checkBenevolentUnionTypes`, `checkMissingCallableSignature`, `checkTooWideReturnTypesInProtectedAndPublicMethods`, `checkUninitializedProperties`, `reportAnyTypeWideningInVarTag`, `reportPossiblyNonexistentConstantArrayOffset` and `reportPossiblyNonexistentGeneralArrayOffset`. Code reading an array offset it has not proved to exist, or a property it has not initialised, is now reported in every consumer.
 
-[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/2.8.0...HEAD
+[Unreleased]: https://github.com/bluenostrum/plugin-phpstan/compare/3.0.0...HEAD
+[3.0.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.8.0...3.0.0
 [2.8.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.7.0...2.8.0
 [2.7.0]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.1...2.7.0
 [2.6.1]: https://github.com/bluenostrum/plugin-phpstan/compare/2.6.0...2.6.1
