@@ -8,7 +8,7 @@ use Bluenostrum\Composer\InvalidSettings;
 use Bluenostrum\Composer\Problems;
 use Bluenostrum\Composer\Project;
 use Bluenostrum\Composer\SharedExclusions;
-use RuntimeException;
+use Nette\Neon\Exception;
 
 use function array_any;
 use function array_is_list;
@@ -32,10 +32,10 @@ use function trim;
 /**
  * The project's settings under extra.bluenostrum.phpstan, refused with every problem at once when
  * one would weaken the shared configuration: paths to analyse besides src/ and tests/, exclusions
- * and ignores scoped to paths inside the analysed ones with a reason, stub files, the extensions
- * of bluenostrum packages to include, and rules and rule services to add. The paths every tool
- * leaves alone, under extra.bluenostrum.exclude, join the exclusions. Nothing a setting can say
- * switches a shared rule or check off.
+ * and ignores scoped to paths inside the analysed ones with a reason, stub files, extensions to
+ * include that set no parameter the shared configuration owns, and rules and rule services to add.
+ * The paths every tool leaves alone, under extra.bluenostrum.exclude, join the exclusions. Nothing a
+ * setting can say switches a shared rule or check off.
  *
  * @internal Not part of the package's API; the phpstan command is.
  */
@@ -51,11 +51,6 @@ final class Settings
 
     /** What the shared configuration analyses in every project. */
     private const array ANALYSED = ['src', 'tests'];
-
-    /** Where the extensions a project may include live: a bluenostrum package, or the project's own. */
-    private const string VENDOR = 'vendor/bluenostrum/';
-
-    private const string OWN_EXTENSION = 'extension.neon';
 
     /** How the refusal of the settings reads after the file. */
     private const string FAULT = 'weakens the PHPStan configuration';
@@ -195,18 +190,17 @@ final class Settings
     }
 
     /**
-     * The extensions to include: .neon files under vendor/bluenostrum/, or the project's own
-     * extension.neon at the root, which it ships to its consumers.
+     * The extensions to include: .neon files inside the project, a package's under vendor/ or the
+     * project's own, each setting no parameter the shared configuration owns, nor any file it
+     * includes.
      *
      * @return list<string>
      *
-     * @throws RuntimeException When the installed packages cannot be read.
+     * @throws Exception When the shared extension.neon cannot be read.
      */
     private function includes(mixed $value): array
     {
         $includes = [];
-
-        $declared = PackageExtensions::of($this->project);
 
         foreach ($this->problems->strings(self::AT, 'includes', $value, 'extension') as $path) {
             $relative = Project::relative($path);
@@ -217,10 +211,9 @@ final class Settings
                 continue;
             }
 
-            if (! str_ends_with($relative, '.neon') || ! $this->isExtension($relative)) {
+            if (! str_ends_with($relative, '.neon')) {
                 $this->problems->add(sprintf(
-                    '%s.includes holds "%s", which is no extension of a bluenostrum package: include a .neon file'
-                    . " under vendor/bluenostrum/, or the project's own extension.neon at the root.",
+                    '%s.includes holds "%s", which is no .neon file: include a PHPStan extension.',
                     self::AT,
                     $path,
                 ));
@@ -234,17 +227,13 @@ final class Settings
                 continue;
             }
 
-            $package = $declared[$relative] ?? null;
+            $problems = Extension::problems($this->project, $relative);
 
-            if ($package !== null) {
-                $this->problems->add(sprintf(
-                    '%s.includes holds "%s", which %s declares under extra.phpstan.includes and composer phpstan'
-                    . ' includes on its own: remove it.',
-                    self::AT,
-                    $path,
-                    $package,
-                ));
+            foreach ($problems as $problem) {
+                $this->problems->add(sprintf('%s.includes holds "%s", which %s', self::AT, $path, $problem));
+            }
 
+            if ($problems !== []) {
                 continue;
             }
 
@@ -261,11 +250,6 @@ final class Settings
             $this->analysed,
             static fn (string $analysed): bool => str_starts_with($relative . '/', $analysed . '/'),
         );
-    }
-
-    private function isExtension(string $relative): bool
-    {
-        return $relative === self::OWN_EXTENSION || str_starts_with($relative, self::VENDOR);
     }
 
     /**
@@ -304,7 +288,7 @@ final class Settings
 
     /**
      * @throws InvalidSettings
-     * @throws RuntimeException When the installed packages cannot be read.
+     * @throws Exception When the shared extension.neon cannot be read.
      */
     public static function of(Project $project): self
     {
@@ -321,7 +305,7 @@ final class Settings
         return $parsed;
     }
 
-    /** @throws RuntimeException When the installed packages cannot be read. */
+    /** @throws Exception When the shared extension.neon cannot be read. */
     private function parse(mixed $value): self
     {
         $settings = $this->object($value);

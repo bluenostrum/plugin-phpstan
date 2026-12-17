@@ -26,8 +26,7 @@ final class SettingsTest extends TestCase
     private const string OUTSIDE = '", which is no path inside the project: name one relative to the root,'
         . ' without "..".';
 
-    private const string NO_EXTENSION = '", which is no extension of a bluenostrum package: include a .neon file under'
-        . " vendor/bluenostrum/, or the project's own extension.neon at the root.";
+    private const string NO_EXTENSION = '", which is no .neon file: include a PHPStan extension.';
 
     private const array EXCLUSION = ['paths' => ['tests/Fixture'], 'reason' => 'Fixtures hold code the rules report.'];
 
@@ -282,7 +281,11 @@ final class SettingsTest extends TestCase
                     ['message' => '#^Call to#', 'paths' => ['src/A.php', 'tests'], 'reason' => 'R.'],
                 ],
                 'stubFiles' => ['resources/stubs/symfony.php', 'resources/stubs/twig.php'],
-                'includes' => ['vendor/bluenostrum/framework/extension.neon', 'extension.neon'],
+                'includes' => [
+                    'vendor/bluenostrum/framework/extension.neon',
+                    'vendor/acme/tool/extension.neon',
+                    'extension.neon',
+                ],
                 'rules' => ['App\\Rule\\A', 'App\\Rule\\B'],
                 'services' => [
                     ['class' => 'App\\Rule\\C'],
@@ -297,7 +300,11 @@ final class SettingsTest extends TestCase
                     ['message' => '#^Call to#', 'paths' => ['src/A.php', 'tests']],
                 ],
                 'stubFiles' => ['resources/stubs/symfony.php', 'resources/stubs/twig.php'],
-                'includes' => ['vendor/bluenostrum/framework/extension.neon', 'extension.neon'],
+                'includes' => [
+                    'vendor/bluenostrum/framework/extension.neon',
+                    'vendor/acme/tool/extension.neon',
+                    'extension.neon',
+                ],
                 'rules' => ['App\\Rule\\A', 'App\\Rule\\B'],
                 'services' => [
                     ['class' => 'App\\Rule\\C'],
@@ -375,7 +382,7 @@ final class SettingsTest extends TestCase
                 'includes' => [
                     '/tmp/src',
                     'vendor/bluenostrum/other/extension.neon',
-                    'vendor/acme/tool/extension.neon',
+                    'src/A.php',
                 ],
             ],
             [
@@ -387,7 +394,7 @@ final class SettingsTest extends TestCase
                 self::AT . '.stubFiles holds "/tmp/lib' . self::OUTSIDE,
                 self::AT . '.includes holds "/tmp/src' . self::OUTSIDE,
                 self::AT . '.includes holds "vendor/bluenostrum/other/extension.neon", which does not exist.',
-                self::AT . '.includes holds "vendor/acme/tool/extension.neon' . self::NO_EXTENSION,
+                self::AT . '.includes holds "src/A.php' . self::NO_EXTENSION,
             ],
         ];
 
@@ -400,12 +407,12 @@ final class SettingsTest extends TestCase
             ],
         ];
 
-        yield 'extensions outside the bluenostrum packages' => [
-            ['includes' => ['vendor/acme/tool/extension.neon', 'resources/phpstan/local.neon', 'src/A.php']],
+        yield 'includes that are no .neon file' => [
+            ['includes' => ['src/A.php', 'resources/stubs/symfony.php', 'extension']],
             [
-                self::AT . '.includes holds "vendor/acme/tool/extension.neon' . self::NO_EXTENSION,
-                self::AT . '.includes holds "resources/phpstan/local.neon' . self::NO_EXTENSION,
                 self::AT . '.includes holds "src/A.php' . self::NO_EXTENSION,
+                self::AT . '.includes holds "resources/stubs/symfony.php' . self::NO_EXTENSION,
+                self::AT . '.includes holds "extension' . self::NO_EXTENSION,
             ],
         ];
 
@@ -550,27 +557,26 @@ final class SettingsTest extends TestCase
         ];
     }
 
-    #[TestDox('An include an installed bluenostrum package declares already is refused, naming the package')]
-    public function testRefusesAnIncludeAPackageDeclares(): void
+    #[TestDox('An include setting parameters the shared configuration owns is refused with each, between the others')]
+    public function testRefusesAnIncludeSettingOwnedParameters(): void
     {
         $directory = new TemporaryProject();
 
         $project = $this->project($directory, [
             'includes' => [
                 'vendor/acme/tool/extension.neon',
-                './vendor/bluenostrum/framework/extension.neon',
+                './resources/phpstan/local.neon',
                 'vendor/bluenostrum/other/extension.neon',
             ],
         ]);
 
-        $directory->installed([
-            ['name' => 'bluenostrum/framework', 'extra' => ['phpstan' => ['includes' => ['extension.neon']]]],
-        ]);
+        $directory->write('resources/phpstan/local.neon', "parameters:\n    level: 5\n    ignoreErrors: ['#.#']\n");
+
+        $owned = ', which the shared configuration owns: remove it from resources/phpstan/local.neon.';
 
         $this->assertRefused($project, [
-            self::AT . '.includes holds "vendor/acme/tool/extension.neon' . self::NO_EXTENSION,
-            self::AT . '.includes holds "./vendor/bluenostrum/framework/extension.neon", which bluenostrum/framework'
-            . ' declares under extra.phpstan.includes and composer phpstan includes on its own: remove it.',
+            self::AT . '.includes holds "./resources/phpstan/local.neon", which sets parameters.level' . $owned,
+            self::AT . '.includes holds "./resources/phpstan/local.neon", which sets parameters.ignoreErrors' . $owned,
             self::AT . '.includes holds "vendor/bluenostrum/other/extension.neon", which does not exist.',
         ]);
     }

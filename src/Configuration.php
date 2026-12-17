@@ -6,11 +6,11 @@ namespace Bluenostrum\PhpStan;
 
 use Bluenostrum\Composer\InvalidSettings;
 use Bluenostrum\Composer\Project;
+use Nette\Neon\Exception;
 use Nette\Neon\Neon;
 use RuntimeException;
 
 use function array_filter;
-use function array_keys;
 use function array_map;
 use function dirname;
 use function file_put_contents;
@@ -23,13 +23,11 @@ use function strlen;
 use function substr;
 
 /**
- * The phpstan.neon every bluenostrum repository runs PHPStan with, generated from the shared
- * extension.neon, the extensions the installed bluenostrum packages declare under
- * extra.phpstan.includes, and the project's settings: what the settings add, nothing else. Written under
- * var/, which every bluenostrum repository ignores in git, on every run, so the root holds no tool
- * file; an editor integration points at var/phpstan.neon. PHPStan resolves a configuration file's
- * relative paths against the file's own directory, so the settings' root-relative paths are
- * written one level up.
+ * The phpstan.neon a project runs PHPStan with, generated from the shared extension.neon and the
+ * project's settings: what the settings add, nothing else. Written under var/, which the project
+ * keeps out of git, on every run, so the root holds no tool file; an editor integration points at
+ * var/phpstan.neon. PHPStan resolves a configuration file's relative paths against the file's own
+ * directory, so the settings' root-relative paths are written one level up.
  */
 final readonly class Configuration
 {
@@ -59,8 +57,7 @@ final readonly class Configuration
      * The NEON text of the project's configuration.
      *
      * @throws InvalidSettings  When the settings would weaken the shared configuration.
-     * @throws RuntimeException When installed.json is unreadable, or a declared extension is no
-     *                          .neon file inside the package or is missing.
+     * @throws Exception        When the shared extension.neon cannot be read.
      */
     public static function for(Project $project): string
     {
@@ -69,7 +66,6 @@ final readonly class Configuration
         $data = [
             'includes' => [
                 self::extension($project),
-                ...self::up(array_keys(PackageExtensions::of($project))),
                 ...self::up($settings->includes),
             ],
         ];

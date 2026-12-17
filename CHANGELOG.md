@@ -12,6 +12,11 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 ### Changed
 
 - Released under the MIT licence; it was proprietary.
+- `extra.bluenostrum.phpstan.includes` takes any `.neon` file inside the project, a package's under `vendor/` such as Larastan's or the project's own, not only those under `vendor/bluenostrum/` and the root `extension.neon`. An include, and every file it includes in turn, may not set a parameter the shared configuration owns: those the shared `extension.neon` sets (`level`, `paths`, `tmpDir`, the strictness options, `ignoreErrors`, `type_coverage`), `excludePaths` and `strictRules`. An include doing so, naming a missing file or one whose path holds a parameter other than `%currentWorkingDirectory%` and `%rootDir%`, or holding no valid NEON, is refused with the file and the parameter.
+
+### Removed
+
+- The extensions installed `bluenostrum/*` packages declare under `extra.phpstan.includes` are no longer included on their own. A project requiring `bluenostrum/framework` lists `vendor/bluenostrum/framework/extension.neon` under `extra.bluenostrum.phpstan.includes`.
 
 ## [2.8.0] - 2026-12-15
 

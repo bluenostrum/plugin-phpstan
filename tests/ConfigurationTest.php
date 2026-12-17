@@ -122,21 +122,12 @@ final class ConfigurationTest extends TestCase
         );
     }
 
-    #[TestDox('A project without settings includes the shared extension and nothing else')]
-    public function testIncludesTheExtensionAlone(): void
+    #[TestDox('An installed package declaring extensions is not included: only the settings name what is')]
+    public function testIncludesOnlyWhatTheSettingsName(): void
     {
-        $project = $this->project(null);
+        $project = $this->project(['includes' => ['vendor/acme/tool/extension.neon']]);
 
-        Assert::assertSame(
-            self::HEADER . "includes:\n    - " . $this->extension() . "\n",
-            Configuration::for(Project::at($project->root)),
-        );
-    }
-
-    #[TestDox('The extensions installed bluenostrum packages declare follow the shared one, before the own includes')]
-    public function testIncludesThePackageExtensions(): void
-    {
-        $project = $this->project(['includes' => ['vendor/bluenostrum/framework/extension.neon']]);
+        $project->write('vendor/acme/tool/extension.neon', "rules:\n    - Acme\\Rule\n");
 
         $project->write('vendor/bluenostrum/utility/phpstan.neon');
 
@@ -146,8 +137,18 @@ final class ConfigurationTest extends TestCase
 
         Assert::assertSame(
             self::HEADER . "includes:\n    - " . $this->extension() . "\n"
-            . "    - ../vendor/bluenostrum/utility/phpstan.neon\n"
-            . "    - ../vendor/bluenostrum/framework/extension.neon\n",
+            . "    - ../vendor/acme/tool/extension.neon\n",
+            Configuration::for(Project::at($project->root)),
+        );
+    }
+
+    #[TestDox('A project without settings includes the shared extension and nothing else')]
+    public function testIncludesTheExtensionAlone(): void
+    {
+        $project = $this->project(null);
+
+        Assert::assertSame(
+            self::HEADER . "includes:\n    - " . $this->extension() . "\n",
             Configuration::for(Project::at($project->root)),
         );
     }
