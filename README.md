@@ -68,7 +68,8 @@ includes:
 The package is a Composer plugin. To use the rule sets without the command, deny the plugin in
 `config.allow-plugins` (`"bluenostrum/plugin-phpstan": false`): Composer installs it without
 loading it. `extension.neon` is the shared configuration itself, not a rule set; including it takes
-all of it, level and paths included. `bluenostrum/plugin-captainhook`'s `doctor` refuses a
+all of it, level included, and the project's `phpstan.neon` still names its own paths.
+`bluenostrum/plugin-captainhook`'s `doctor` refuses a
 `phpstan.neon` at the root, so use the rule sets this way only in a project without that package.
 
 The package requires the upstream extensions the command runs: `phpstan/phpstan-deprecation-rules`,
@@ -107,8 +108,9 @@ root holds no tool file: the generated file lives under `var/`, with its paths w
 itself, and is rewritten on every run, so do not edit it; point an editor's PHPStan integration at
 `var/phpstan.neon`, after one run of the command.
 
-`extension.neon` sets `level: max`, analyses `src/` and `tests/` and keeps its cache in
-`var/phpstan/`, all against the working directory; turns on the strictness options level max
+The command analyses `src/` and `tests/`, whichever the project has, then the settings' `paths`.
+`extension.neon` sets `level: max` and keeps the cache in `var/phpstan/`, against the working
+directory; turns on the strictness options level max
 leaves off; includes every rule set under `resources/rules/` and the upstream PHPStan extensions (deprecation,
 doctrine, phpunit, strict, symfony, webmozart-assert). Under a checked-exception policy, such as
 `bluenostrum/framework`'s, it exempts test classes, every `*Test.php` file under `tests/`, from
@@ -158,7 +160,7 @@ What a project adds goes under `extra.bluenostrum.phpstan` in `composer.json`:
 
 | Setting | Holds |
 |---|---|
-| `paths` | Paths analysed besides `src` and `tests`, relative to the root; each must exist and lie outside the paths analysed already |
+| `paths` | Paths analysed besides `src` and `tests`, which are analysed wherever they exist; relative to the root, each must exist and lie outside the paths analysed already |
 | `excludePaths` | Exclusions, each the `paths` PHPStan leaves alone and the `reason` it cannot analyse the code there; a path or pattern starts strictly inside an analysed path (`tests/Fixture/*`, not `tests` or `tests/*`) |
 | `ignoreErrors` | Ignores, each an `identifier` or a `message` (one of the two), the `paths` it is scoped to and the `reason` the error cannot be fixed there; a path may cover all of `tests`, never all of `src` |
 | `stubFiles` | Stub files, relative to the root; each must exist |
@@ -175,8 +177,8 @@ configuration, and writes nothing:
   covers one whole; a pattern that starts at all of one (`src/*`) or matches the whole project
   (`*.php`).
 - An include that is no `.neon` file, or that sets, itself or through a file it includes, a
-  parameter the shared configuration owns: one `extension.neon` sets (`level`, `paths`, `tmpDir`,
-  the strictness options, `ignoreErrors`, `type_coverage`), `excludePaths` or `strictRules`. An
+  parameter the shared configuration owns: one `extension.neon` sets (`level`, `tmpDir`, the
+  strictness options, `ignoreErrors`, `type_coverage`), `paths`, `excludePaths` or `strictRules`. An
   extension's parameters of its own, such as `bootstrapFiles` or `exceptions`, are taken. Every
   include is followed as PHPStan follows it, against the including file's directory with
   `%currentWorkingDirectory%` and `%rootDir%` resolved; one naming any other parameter is refused,

@@ -149,13 +149,13 @@ final class ExtensionTest extends TestCase
     {
         $project = $this->project(
             "parameters:\n    level: 5\n    exceptions: []\n    ignoreErrors:\n        - '#.#'\n"
-            . "    type_coverage:\n        return: 0\n    excludePaths: [src]\n    strictRules:\n"
+            . "    type_coverage:\n        return: 0\n    excludePaths: [src]\n    paths: [lib]\n    strictRules:\n"
             . "        allRules: false\n    checkUninitializedProperties: false\n",
         );
 
         $problems = [];
 
-        foreach (['level', 'ignoreErrors', 'type_coverage', 'excludePaths', 'strictRules'] as $parameter) {
+        foreach (['level', 'ignoreErrors', 'type_coverage', 'excludePaths', 'paths', 'strictRules'] as $parameter) {
             $problems[] = 'sets parameters.' . $parameter . self::OWNED . self::FILE . '.';
         }
 

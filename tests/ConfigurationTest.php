@@ -72,6 +72,27 @@ final class ConfigurationTest extends TestCase
         return $project;
     }
 
+    #[TestDox('src/ and tests/ are analysed only where the project has them')]
+    public function testAnalysesOnlyTheExistingLayoutDirectories(): void
+    {
+        $project = new TemporaryProject();
+
+        $project->settings(null);
+
+        Assert::assertSame(
+            self::HEADER . "includes:\n    - " . $this->extension() . "\n",
+            Configuration::for(Project::at($project->root)),
+        );
+
+        $project->write('src/A.php');
+
+        Assert::assertSame(
+            self::HEADER . "includes:\n    - " . $this->extension() . "\n\n"
+            . "parameters:\n    paths:\n        - ../src\n",
+            Configuration::for(Project::at($project->root)),
+        );
+    }
+
     #[TestDox('Every setting lands in its NEON section, its paths one level up, the services tagged as rules')]
     public function testEncodesEverySetting(): void
     {
@@ -92,7 +113,7 @@ final class ConfigurationTest extends TestCase
             self::HEADER
             . "includes:\n    - " . $this->extension() . "\n    - ../vendor/bluenostrum/framework/extension.neon\n\n"
             . "parameters:\n"
-            . "    paths:\n        - ../resources/stubs\n\n"
+            . "    paths:\n        - ../src\n        - ../tests\n        - ../resources/stubs\n\n"
             . "    excludePaths:\n        - ../src/Legacy/*\n\n"
             . "    ignoreErrors:\n"
             . "        -\n            identifier: missingType.checkedException\n"
@@ -128,7 +149,8 @@ final class ConfigurationTest extends TestCase
 
         Assert::assertSame(
             self::HEADER . "includes:\n    - " . $this->extension() . "\n\n"
-            . "parameters:\n    excludePaths:\n        - ../src/Legacy/*\n        - ../fixtures\n"
+            . "parameters:\n    paths:\n        - ../src\n        - ../tests\n\n"
+            . "    excludePaths:\n        - ../src/Legacy/*\n        - ../fixtures\n"
             . "        - ../resources/generated/A.php\n        - ../resources/stubs/symfony.php\n",
             Configuration::for(Project::at($project->root)),
         );
@@ -149,18 +171,20 @@ final class ConfigurationTest extends TestCase
 
         Assert::assertSame(
             self::HEADER . "includes:\n    - " . $this->extension() . "\n"
-            . "    - ../vendor/acme/tool/extension.neon\n",
+            . "    - ../vendor/acme/tool/extension.neon\n\n"
+            . "parameters:\n    paths:\n        - ../src\n        - ../tests\n",
             Configuration::for(Project::at($project->root)),
         );
     }
 
-    #[TestDox('A project without settings includes the shared extension and nothing else')]
+    #[TestDox('A project without settings includes the shared extension and analyses src/ and tests/')]
     public function testIncludesTheExtensionAlone(): void
     {
         $project = $this->project(null);
 
         Assert::assertSame(
-            self::HEADER . "includes:\n    - " . $this->extension() . "\n",
+            self::HEADER . "includes:\n    - " . $this->extension() . "\n\n"
+            . "parameters:\n    paths:\n        - ../src\n        - ../tests\n",
             Configuration::for(Project::at($project->root)),
         );
     }
@@ -283,7 +307,7 @@ final class ConfigurationTest extends TestCase
 
         Assert::assertSame(
             self::HEADER . "includes:\n    - " . $this->extension() . "\n\n"
-            . "parameters:\n    paths:\n        - ../resources/stubs\n",
+            . "parameters:\n    paths:\n        - ../src\n        - ../tests\n        - ../resources/stubs\n",
             file_get_contents($project->root . '/var/phpstan.neon'),
         );
     }

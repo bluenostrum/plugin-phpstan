@@ -32,7 +32,7 @@ use function substr;
 final readonly class Extension
 {
     /** The parameters the shared configuration owns besides those its extension.neon sets. */
-    private const array OWNED = ['excludePaths', 'strictRules'];
+    private const array OWNED = ['paths', 'excludePaths', 'strictRules'];
 
     /**
      * @param list<string>       $owned
