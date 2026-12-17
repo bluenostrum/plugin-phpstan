@@ -6,20 +6,32 @@ namespace Bluenostrum\PhpStan\Tests;
 
 use Bluenostrum\Composer\InvalidSettings;
 use Bluenostrum\Composer\Project;
+use Bluenostrum\Composer\Values;
 use Bluenostrum\PhpStan\Configuration;
+use Nette\Neon\Neon;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function array_diff;
+use function array_filter;
+use function array_keys;
+use function array_map;
+use function array_values;
+use function basename;
 use function dirname;
 use function file_get_contents;
+use function glob;
 use function mkdir;
 use function realpath;
 use function restore_error_handler;
 use function set_error_handler;
+use function sort;
 use function sprintf;
+use function str_starts_with;
+use function ucfirst;
 
 use const E_WARNING;
 
@@ -151,6 +163,51 @@ final class ConfigurationTest extends TestCase
             self::HEADER . "includes:\n    - " . $this->extension() . "\n",
             Configuration::for(Project::at($project->root)),
         );
+    }
+
+    #[TestDox("The shared extension includes every rule set, each with its own namespace's rules and identifiers only")]
+    public function testIncludesTheRuleSets(): void
+    {
+        $package = dirname(__DIR__);
+
+        $files = glob($package . '/resources/rules/*.neon');
+
+        Assert::assertIsArray($files);
+
+        $expected = [];
+
+        foreach ($files as $file) {
+            $group = basename($file, '.neon');
+
+            $expected[] = 'resources/rules/' . $group . '.neon';
+
+            $set = Values::map(Neon::decodeFile($file));
+
+            Assert::assertSame([], array_diff(array_keys($set), ['rules', 'services']));
+
+            foreach (Values::strings($set['rules'] ?? null) as $rule) {
+                Assert::assertStringStartsWith('Bluenostrum\\PhpStan\\Rule\\' . ucfirst($group) . '\\', $rule);
+            }
+
+            foreach (array_map(Values::map(...), Values::map($set['services'] ?? null)) as $service) {
+                $identifier = Values::map($service['arguments'] ?? null)['identifier'] ?? null;
+
+                Assert::assertIsString($identifier);
+
+                Assert::assertStringStartsWith('bluenostrum.' . $group . '.', $identifier);
+            }
+        }
+
+        $included = array_values(array_filter(
+            Values::strings(Values::map(Neon::decodeFile($package . '/extension.neon'))['includes'] ?? null),
+            static fn (string $include): bool => ! str_starts_with($include, '%'),
+        ));
+
+        sort($expected);
+
+        sort($included);
+
+        Assert::assertSame($expected, $included);
     }
 
     #[TestDox('The shared extension is referred to relative to the root when the package sits under it')]

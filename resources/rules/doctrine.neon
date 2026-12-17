@@ -1,0 +1,10 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Doctrine\NoEagerFetchRule
+    - Bluenostrum\PhpStan\Rule\Doctrine\NoImplicitIndexRule
+    - Bluenostrum\PhpStan\Rule\Doctrine\NoOwningOneToOneRule
+    - Bluenostrum\PhpStan\Rule\Doctrine\RequiredForeignKeyIndexRule
+    - Bluenostrum\PhpStan\Rule\Doctrine\RequiredForeignKeyNameRule
+    - Bluenostrum\PhpStan\Rule\Doctrine\RequiredIndexNameRule
+    - Bluenostrum\PhpStan\Rule\Doctrine\RequiredJoinTableNameRule
+    - Bluenostrum\PhpStan\Rule\Doctrine\RequiredSequenceNameRule
+    - Bluenostrum\PhpStan\Rule\Doctrine\RequiredTableNameRule

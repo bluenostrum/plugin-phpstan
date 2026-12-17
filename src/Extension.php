@@ -24,7 +24,8 @@ use function substr;
 /**
  * An extension a project includes, checked with every file it includes in turn: it may add
  * parameters, rules and services of its own, never set a parameter the shared configuration owns,
- * the ones the shared extension.neon sets, the exclusions and the strict rules' switches.
+ * the ones the shared extension.neon sets, the exclusions and the strict rules' switches, nor
+ * include a file of the shared configuration, which composer phpstan includes already.
  *
  * @internal Not part of the package's API; the phpstan command is.
  */
@@ -33,10 +34,15 @@ final readonly class Extension
     /** The parameters the shared configuration owns besides those its extension.neon sets. */
     private const array OWNED = ['excludePaths', 'strictRules'];
 
-    /** @param list<string> $owned */
+    /**
+     * @param list<string>       $owned
+     * @param list<false|string> $shared the real paths of the shared extension.neon and the files it
+     *                                  includes, false for an upstream extension it names by parameter
+     */
     private function __construct(
         private Project $project,
         private array $owned,
+        private array $shared,
     ) {
     }
 
@@ -51,6 +57,12 @@ final readonly class Extension
      */
     private function check(string $file, string $chain, array $ancestors): array
     {
+        if (in_array(realpath($file), $this->shared, true)) {
+            return [
+                $chain . 'is part of the shared configuration, which composer phpstan includes already: remove it.',
+            ];
+        }
+
         try {
             $data = Values::map(Neon::decodeFile($file));
         } catch (Exception $exception) {
@@ -126,15 +138,23 @@ final readonly class Extension
      *
      * @return list<string>
      *
-     * @throws Exception When the shared extension.neon cannot be read.
+     * @throws Exception When a file of the shared configuration cannot be read.
      */
     public static function problems(Project $project, string $relative): array
     {
-        $shared = Values::map(Neon::decodeFile(__DIR__ . '/../extension.neon'));
+        $extension = __DIR__ . '/../extension.neon';
 
-        $owned = [...Values::strings(array_keys(Values::map($shared['parameters'] ?? null))), ...self::OWNED];
+        $data = Values::map(Neon::decodeFile($extension));
 
-        return new self($project, $owned)->check($project->root . '/' . $relative, '', []);
+        $owned = [...Values::strings(array_keys(Values::map($data['parameters'] ?? null))), ...self::OWNED];
+
+        $shared = [realpath($extension)];
+
+        foreach (Values::strings($data['includes'] ?? null) as $include) {
+            $shared[] = realpath(dirname($extension) . '/' . $include);
+        }
+
+        return new self($project, $owned, $shared)->check($project->root . '/' . $relative, '', []);
     }
 
     /** $file as a problem names it: relative to the root when it lies under it. */

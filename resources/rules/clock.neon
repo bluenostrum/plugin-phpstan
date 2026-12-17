@@ -1,0 +1,2 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Clock\NoImplicitNowRule

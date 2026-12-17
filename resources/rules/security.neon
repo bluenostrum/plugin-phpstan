@@ -1,0 +1,7 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Security\NoDisabledCurlTlsVerificationRule
+    - Bluenostrum\PhpStan\Rule\Security\NoDisabledTlsVerificationRule
+    - Bluenostrum\PhpStan\Rule\Security\NoPermissiveFilePermissionsRule
+    - Bluenostrum\PhpStan\Rule\Security\NoWeakHashAlgorithmRule
+    - Bluenostrum\PhpStan\Rule\Security\SensitiveParameterForwardingRule
+    - Bluenostrum\PhpStan\Rule\Security\SensitiveParameterInheritanceRule

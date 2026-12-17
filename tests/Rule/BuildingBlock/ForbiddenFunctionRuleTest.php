@@ -610,10 +610,30 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
         );
     }
 
-    #[TestDox('extension.neon registers every forbidden function with its identifier and message')]
-    public function testExtensionRegistersEveryForbiddenFunction(): void
+    /**
+     * @param key-of<self::REGISTERED> $identifier
+     * @param non-empty-string         $fixture
+     * @param list<array{string, int}> $expectedErrors
+     */
+    #[DataProvider('fixtures')]
+    #[TestDox('$_dataName')]
+    public function testReportsTheRegisteredFunctions(string $identifier, string $fixture, array $expectedErrors): void
     {
-        $extension = Neon::decodeFile(__DIR__ . '/../../../extension.neon');
+        $this->identifier = $identifier;
+
+        $file = __DIR__ . '/../Fixture/' . $fixture;
+
+        $this->analyse([$file], $expectedErrors);
+
+        foreach ($this->gatherAnalyserErrors([$file]) as $error) {
+            Assert::assertSame($identifier, $error->getIdentifier());
+        }
+    }
+
+    #[TestDox('resources/rules/function.neon registers every forbidden function with its identifier and message')]
+    public function testRuleSetRegistersEveryForbiddenFunction(): void
+    {
+        $extension = Neon::decodeFile(__DIR__ . '/../../../resources/rules/function.neon');
 
         Assert::assertIsArray($extension);
 
@@ -650,25 +670,5 @@ final class ForbiddenFunctionRuleTest extends RuleTestCase
         }
 
         Assert::assertSame(self::REGISTERED, $registered);
-    }
-
-    /**
-     * @param key-of<self::REGISTERED> $identifier
-     * @param non-empty-string         $fixture
-     * @param list<array{string, int}> $expectedErrors
-     */
-    #[DataProvider('fixtures')]
-    #[TestDox('$_dataName')]
-    public function testReportsTheRegisteredFunctions(string $identifier, string $fixture, array $expectedErrors): void
-    {
-        $this->identifier = $identifier;
-
-        $file = __DIR__ . '/../Fixture/' . $fixture;
-
-        $this->analyse([$file], $expectedErrors);
-
-        foreach ($this->gatherAnalyserErrors([$file]) as $error) {
-            Assert::assertSame($identifier, $error->getIdentifier());
-        }
     }
 }

@@ -1,0 +1,4 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Cast\NoCastToArrayRule
+    - Bluenostrum\PhpStan\Rule\Cast\NoCastToObjectRule
+    - Bluenostrum\PhpStan\Rule\Cast\NoNonCanonicalCastRule

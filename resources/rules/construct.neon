@@ -1,0 +1,21 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Construct\NoAnonymousClassRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoDieRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoEchoRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoElseIfRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoElseRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoEmptyCatchRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoEmptyRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoErrorSuppressionRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoEvalRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoGlobalKeywordRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoGotoRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoIssetRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoMagicMethodRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoPrintRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoShellExecutionRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoStaticPropertyRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoStringInterpolationRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoSuperglobalRule
+    - Bluenostrum\PhpStan\Rule\Construct\NoSwitchRule
+    - Bluenostrum\PhpStan\Rule\Construct\RequirePreviousExceptionPassRule

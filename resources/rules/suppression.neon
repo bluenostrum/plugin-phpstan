@@ -1,0 +1,5 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Suppression\NoInfectionSuppressionRule
+    - Bluenostrum\PhpStan\Rule\Suppression\NoPhpcsSuppressionRule
+    - Bluenostrum\PhpStan\Rule\Suppression\NoPhpstanSuppressionRule
+    - Bluenostrum\PhpStan\Rule\Suppression\NoPsalmSuppressionRule

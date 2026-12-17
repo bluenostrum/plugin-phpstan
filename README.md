@@ -1,15 +1,18 @@
 # bluenostrum/plugin-phpstan
 
-A strict PHPStan configuration, the `composer phpstan` command that runs it, and the custom rules
-behind it: forbidden constructs and functions, an injected clock, Doctrine mapping names, sensitive
-parameters, TLS and file permissions, and test discipline, on top of level max, the strictness
-options and the upstream PHPStan extensions.
+Custom PHPStan rules: forbidden constructs and functions, an injected clock, Doctrine mapping
+names, sensitive parameters, TLS and file permissions, and test discipline. Use them two ways:
+include the rule sets you want in your own `phpstan.neon`, or let the `composer phpstan` command
+run all of them on a strict shared configuration, at level max with the strictness options and the
+upstream PHPStan extensions.
 
 ## Before you adopt it
 
 The package is published under the MIT licence. It is opinionated by design:
 
-- It owns the whole configuration. A project adds paths, scoped ignores and its own rules under
+- The rule sets ask nothing of the project: include one and its rules run at whatever level and
+  on whatever paths the project already has.
+- `composer phpstan` owns the whole configuration. A project adds paths, scoped ignores and its own rules under
   `extra.bluenostrum.phpstan` in `composer.json`, each ignore with its reason, but no setting
   lowers the level or switches a shared rule off. An existing codebase should expect a long first
   report.
@@ -36,6 +39,37 @@ command writes its file under `var/`, which the project keeps out of git.
 }
 ```
 
+## Rule sets on their own
+
+Each group of rules is a NEON file under `resources/rules/`, holding rules and nothing else: no
+level, path or parameter. Include the ones you want from your own `phpstan.neon`:
+
+```neon
+includes:
+    - vendor/bluenostrum/plugin-phpstan/resources/rules/construct.neon
+    - vendor/bluenostrum/plugin-phpstan/resources/rules/doctrine.neon
+```
+
+| File | Rules |
+|------|-------|
+| `construct.neon` | [Constructs](#constructs-construct) |
+| `reference.neon` | [References](#references-reference) |
+| `cast.neon` | [Casts](#casts-cast) |
+| `type.neon` | [Types](#types-type) |
+| `naming.neon` | [Naming](#naming-naming) |
+| `clock.neon` | [Clock](#clock-clock) |
+| `security.neon` | [Security](#security-security) |
+| `deprecated.neon` | [Deprecated APIs](#deprecated-apis-deprecated) |
+| `suppression.neon` | [Suppressions](#suppressions-suppression) |
+| `doctrine.neon` | [Doctrine mapping](#doctrine-mapping-doctrine) |
+| `test.neon` | [Tests](#tests-test), and the PHPUnit attributes that silence a test (`#[AllowMockObjectsWithoutExpectations]`, `#[IgnoreDeprecations]`, `#[WithoutErrorHandler]`, `#[CoversNothing]`) |
+| `function.neon` | [Forbidden functions](#forbidden-functions) |
+
+The package is a Composer plugin. To use the rule sets without the command, deny the plugin in
+`config.allow-plugins` (`"bluenostrum/plugin-phpstan": false`): Composer installs it without
+loading it. `extension.neon` is the shared configuration itself, not a rule set; including it takes
+all of it, level and paths included.
+
 ## Usage
 
 ```bash
@@ -51,7 +85,7 @@ itself, and is rewritten on every run, so do not edit it; point an editor's PHPS
 
 `extension.neon` sets `level: max`, analyses `src/` and `tests/` and keeps its cache in
 `var/phpstan/`, all against the working directory; turns on the strictness options level max
-leaves off; registers the rules below; and includes the upstream PHPStan extensions (deprecation,
+leaves off; includes every rule set under `resources/rules/` and the upstream PHPStan extensions (deprecation,
 doctrine, phpunit, strict, symfony, webmozart-assert). Under a checked-exception policy, such as
 `bluenostrum/framework`'s, it exempts test classes, every `*Test.php` file under `tests/`, from
 declaring the exceptions they let escape: PHPUnit runs them, so no caller acts on their `@throws`.
@@ -123,6 +157,8 @@ configuration, and writes nothing:
   include is followed as PHPStan follows it, against the including file's directory with
   `%currentWorkingDirectory%` and `%rootDir%` resolved; one naming any other parameter is refused,
   since its file cannot be checked.
+- An include reaching `extension.neon` or a rule set of this package, which `composer phpstan`
+  includes already: its rules would run twice.
 - A field or setting it does not know.
 
 Nothing a setting can say switches a shared rule or check off: the level, the strictness options,

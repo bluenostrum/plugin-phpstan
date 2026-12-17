@@ -1,0 +1,7 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Reference\NoArrayItemByReferenceRule
+    - Bluenostrum\PhpStan\Rule\Reference\NoAssignByReferenceRule
+    - Bluenostrum\PhpStan\Rule\Reference\NoClosureUseByReferenceRule
+    - Bluenostrum\PhpStan\Rule\Reference\NoForeachByReferenceRule
+    - Bluenostrum\PhpStan\Rule\Reference\NoParameterPassedByReferenceRule
+    - Bluenostrum\PhpStan\Rule\Reference\NoReturnByReferenceRule

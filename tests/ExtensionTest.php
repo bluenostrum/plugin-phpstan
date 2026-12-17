@@ -13,6 +13,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 
+use function dirname;
+
 #[CoversClass(Extension::class)]
 final class ExtensionTest extends TestCase
 {
@@ -158,6 +160,28 @@ final class ExtensionTest extends TestCase
         }
 
         $problems[] = 'sets parameters.checkUninitializedProperties' . self::OWNED . self::FILE . '.';
+
+        Assert::assertSame($problems, $this->problems($project));
+    }
+
+    #[TestDox('An include of the shared configuration, its rule sets included, is refused without being read')]
+    public function testRefusesTheSharedConfiguration(): void
+    {
+        $package = dirname(__DIR__);
+
+        $project = $this->project(
+            "includes:\n    - " . $package . "/extension.neon\n    - "
+            . $package . "/resources/rules/doctrine.neon\n    - " . $package . "/resources/rules/function.neon\n",
+        );
+
+        $problems = [];
+
+        $files = ['extension.neon', 'resources/rules/doctrine.neon', 'resources/rules/function.neon'];
+
+        foreach ($files as $file) {
+            $problems[] = 'includes ' . $package . '/' . $file
+                . ', which is part of the shared configuration, which composer phpstan includes already: remove it.';
+        }
 
         Assert::assertSame($problems, $this->problems($project));
     }

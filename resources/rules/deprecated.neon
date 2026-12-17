@@ -1,0 +1,3 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Deprecated\NoHttpResponseHeaderRule
+    - Bluenostrum\PhpStan\Rule\Deprecated\NoSetAccessibleRule

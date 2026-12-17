@@ -1,0 +1,6 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Type\DateTimeImmutableOnlyRule
+    - Bluenostrum\PhpStan\Rule\Type\DeclareStrictTypesRule
+    - Bluenostrum\PhpStan\Rule\Type\EnumBackedTypeRule
+    - Bluenostrum\PhpStan\Rule\Type\NoAssertInstanceofNarrowingRule
+    - Bluenostrum\PhpStan\Rule\Type\RequiredDollarEndOnlyRule

@@ -1,0 +1,198 @@
+services:
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [array_push]
+            identifier: bluenostrum.function.arrayPush
+            message: 'Use of %s() is not allowed. Use $array[] = $value instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [call_user_func, call_user_func_array, forward_static_call, forward_static_call_array]
+            identifier: bluenostrum.function.callUserFunc
+            message: 'Use of %s() is not allowed. Use first-class callables instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [intval, floatval, strval, boolval, settype]
+            identifier: bluenostrum.function.castFunction
+            message: 'Use of %s() is not allowed. Use explicit type casting instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [time, microtime, date, gmdate, idate, mktime, gmmktime, strtotime, date_create, date_create_immutable, getdate, localtime, gettimeofday, strftime, gmstrftime]
+            identifier: bluenostrum.function.clock
+            message: 'Use of %s() is not allowed. Inject a PSR-20 ClockInterface instead.'
+            exemptInterfaces: [Psr\Clock\ClockInterface]
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [compact]
+            identifier: bluenostrum.function.compact
+            message: 'Use of %s() is not allowed. Use an explicit array instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [dd, dump, var_dump, print_r, var_export, debug_backtrace, debug_print_backtrace, debug_zval_dump]
+            identifier: bluenostrum.function.debug
+            message: 'Call to %s() is not allowed. Remove debug statements before committing.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [setlocale, error_log]
+            identifier: bluenostrum.function.environment
+            message: 'Use of %s() is not allowed. It reads or changes process-wide state; set it at the entry point or inject the value instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [extract]
+            identifier: bluenostrum.function.extract
+            message: 'Use of %s() is not allowed. Use explicit variable assignments instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [func_get_args, func_get_arg, func_num_args]
+            identifier: bluenostrum.function.funcGetArgs
+            message: 'Use of %s() is not allowed. Use variadic parameters instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [get_defined_vars]
+            identifier: bluenostrum.function.getDefinedVars
+            message: 'Use of %s() is not allowed. Use explicit variables instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [gettype]
+            identifier: bluenostrum.function.gettype
+            message: 'Use of %s() is not allowed. Use get_debug_type() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [phpinfo, highlight_file, show_source, php_uname]
+            identifier: bluenostrum.function.infoDisclosure
+            message: 'Use of %s() is not allowed. It discloses information about the server or its source.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [is_null]
+            identifier: bluenostrum.function.isNull
+            message: 'Use of %s() is not allowed. Use === null instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [join, chop, sizeof, pos, key_exists, strchr, doubleval, is_integer, is_long, is_double, is_writeable, fputs, diskfreespace, socket_set_timeout]
+            identifier: bluenostrum.function.legacyAlias
+            message: 'Use of %s() is not allowed. It is an alias; use the canonical function instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [rand, mt_rand, srand, mt_srand, lcg_value, getrandmax, mt_getrandmax, openssl_random_pseudo_bytes]
+            identifier: bluenostrum.function.legacyRand
+            message: 'Use of %s() is not allowed. Use random_int() or random_bytes() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [libxml_disable_entity_loader]
+            identifier: bluenostrum.function.libxmlDisableEntityLoader
+            message: 'Use of %s() is deprecated and has no effect since PHP 8.0. Remove the call.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [mail]
+            identifier: bluenostrum.function.mail
+            message: 'Use of %s() is not allowed. Use the Symfony Mailer component instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [mysqli_execute]
+            identifier: bluenostrum.function.mysqliExecute
+            message: 'Use of %s() is deprecated. Use mysqli_stmt_execute() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [curl_close, curl_share_close, xml_parser_free, finfo_close, imagedestroy, openssl_free_key, openssl_pkey_free, openssl_x509_free]
+            identifier: bluenostrum.function.noopResourceClose
+            message: 'Use of %s() is not allowed. Remove the call and let the object be destroyed automatically.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [printf, vprintf]
+            identifier: bluenostrum.function.output
+            message: 'Use of %s() is not allowed. Return the string or write it to a stream instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [parse_url]
+            identifier: bluenostrum.function.parseUrl
+            message: 'Use of %s() is not allowed. Use the Uri extension (Uri\Rfc3986Uri) instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [shuffle, array_rand, str_shuffle]
+            identifier: bluenostrum.function.randomizer
+            message: 'Use of %s() is not allowed. Use Random\Randomizer instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [sleep, usleep, time_nanosleep, time_sleep_until]
+            identifier: bluenostrum.function.sleep
+            message: 'Use of %s() is not allowed.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [trigger_error]
+            identifier: bluenostrum.function.triggerError
+            message: 'Use of %s() is not allowed. Throw an exception instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [uniqid]
+            identifier: bluenostrum.function.uniqid
+            message: 'Use of %s() is not allowed. Use random_bytes() or a UUID instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [unserialize]
+            identifier: bluenostrum.function.unserialize
+            message: 'Use of %s() is not allowed. Use json_decode() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [utf8_encode, utf8_decode]
+            identifier: bluenostrum.function.utf8EncodeDecode
+            message: 'Use of %s() is not allowed. Use mb_convert_encoding() instead.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenFunctionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            functions: [md5, sha1, md5_file, sha1_file, crc32, crypt]
+            identifier: bluenostrum.function.weakHash
+            message: 'Use of %s() is not allowed. Use hash() or password_hash() instead.'

@@ -1,0 +1,3 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Naming\NoAbstractPrefixRule
+    - Bluenostrum\PhpStan\Rule\Naming\NoInterfaceSuffixRule

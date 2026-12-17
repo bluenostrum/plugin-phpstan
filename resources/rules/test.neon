@@ -1,0 +1,34 @@
+rules:
+    - Bluenostrum\PhpStan\Rule\Test\NoInheritedAssertCallRule
+    - Bluenostrum\PhpStan\Rule\Test\NoTestImportRule
+    - Bluenostrum\PhpStan\Rule\Test\RequiredTestDoxRule
+
+services:
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenAttributeRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            attributeClass: PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations
+            identifier: bluenostrum.test.allowMockObjectsWithoutExpectations
+            message: 'Every mock must have expectations that verify behavior.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenAttributeRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            attributeClass: PHPUnit\Framework\Attributes\IgnoreDeprecations
+            identifier: bluenostrum.test.ignoreDeprecations
+            message: 'Fix the deprecation instead of suppressing it.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenAttributeRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            attributeClass: PHPUnit\Framework\Attributes\WithoutErrorHandler
+            identifier: bluenostrum.test.withoutErrorHandler
+            message: 'Disabling the error handler can mask real errors.'
+    -
+        class: Bluenostrum\PhpStan\Rule\BuildingBlock\ForbiddenAttributeRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            attributeClass: PHPUnit\Framework\Attributes\CoversNothing
+            identifier: bluenostrum.test.coversNothing
+            message: 'Declare a CoversClass target instead — promote test infrastructure worth covering into the production tree.'
