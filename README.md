@@ -68,7 +68,8 @@ includes:
 The package is a Composer plugin. To use the rule sets without the command, deny the plugin in
 `config.allow-plugins` (`"bluenostrum/plugin-phpstan": false`): Composer installs it without
 loading it. `extension.neon` is the shared configuration itself, not a rule set; including it takes
-all of it, level and paths included.
+all of it, level and paths included. `bluenostrum/plugin-captainhook`'s `doctor` refuses a
+`phpstan.neon` at the root, so use the rule sets this way only in a project without that package.
 
 ## Usage
 
@@ -185,25 +186,21 @@ per tool:
 
 Each exclusion holds `paths`, relative to the root, and the `reason` they hold no code to check.
 Only `*` is a wildcard, matching any characters within one path segment, never across `/`; a `?`
-or `[` stands for itself. Every file or directory a path matches is added to `excludePaths`, after
-the `excludePaths` of `extra.bluenostrum.phpstan`, which keep working alongside: a directory
-excludes what lies below it, never a sibling sharing its name (`tests/Fixture` leaves
-`tests/FixtureTest.php` and `tests/Fixtures/` analysed), and a name holding `*`, `?`, `[` or `]`,
-which PHPStan would read as a pattern, is written with those characters bracketed. The command
-refuses, after the problems of the other settings:
+or `[` stands for itself. A directory excludes what lies below it, never a sibling sharing its
+name: `tests/Fixture` leaves `tests/FixtureTest.php` and `tests/Fixtures/` alone.
+
+Every file or directory a path matches is added to `excludePaths`, after the `excludePaths` of
+`extra.bluenostrum.phpstan`, which keep working alongside. A name holding `*`, `?`, `[` or `]`,
+which PHPStan would read as a pattern, is written with those characters bracketed.
+
+The command refuses, after the problems of the other settings:
 
 - An `exclude` that is no list, an exclusion that is no object of `paths` and `reason`, one
-  without either or with a field it does not know.
+  without either or with a field it does not know, and a path or reason that is blank.
 - A path that is absolute or climbs out with `..`, is the whole project (`.`), or matches nothing.
 - A path that covers a layout directory, `bin`, `public`, `src` or `tests`, one problem each:
   one that is the directory, or matches every file and directory directly inside it, dotfiles
   included (`src/*`, or `src/*.php` when `src` holds PHP files only).
-
-`extra.bluenostrum.plugin` in this package's `composer.json` declares the command and the
-settings key to `bluenostrum/plugin-captainhook`, whose `verify` runs `composer phpstan`.
-The command takes an optional Composer `ProcessExecutor`: a test runs it in process with one that
-captures PHPStan's output, since coverage follows no child process; Composer's own runs PHPStan
-otherwise.
 
 ## Rules included automatically
 
@@ -404,3 +401,11 @@ Not auto-registered — wire them with your own matrix.
 ```
 
 `composer phpstan` writes it to `var/phpstan.neon` as a service tagged `phpstan.rules.rule`.
+
+## With plugin-captainhook
+
+`extra.bluenostrum.plugin` in this package's `composer.json` declares the command and the
+settings key to `bluenostrum/plugin-captainhook`, whose `verify` runs `composer phpstan`.
+The command takes an optional Composer `ProcessExecutor`: a test runs it in process with one that
+captures PHPStan's output, since coverage follows no child process; Composer's own runs PHPStan
+otherwise.
