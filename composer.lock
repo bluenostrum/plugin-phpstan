@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ee2c3c926662fbcce5cc411c76ed5771",
+    "content-hash": "1880ec378343d35529827f3f5969e0d8",
     "packages": [
         {
             "name": "bluenostrum/plugin-composer",
