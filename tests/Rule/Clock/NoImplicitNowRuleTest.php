@@ -34,13 +34,13 @@ final class NoImplicitNowRuleTest extends RuleTestCase
         $this->analyse($files, []);
     }
 
-    #[TestDox('An explicit or unresolved instant, another class and a dynamic class pass')]
+    #[TestDox('An instant with a year, a timestamp, a rejected or unresolved string and another class pass')]
     public function testExplicitInstantsPass(): void
     {
         $this->analyse([__DIR__ . '/../Fixture/DateTime/ExplicitInstant.php'], []);
     }
 
-    #[TestDox('A missing, null, empty or now argument is reported under the name the code wrote')]
+    #[TestDox('A missing, null, empty or yearless argument is reported under the name the code wrote')]
     public function testImplicitNowIsReported(): void
     {
         $this->analyse([__DIR__ . '/../Fixture/DateTime/ImplicitNow.php'], [
@@ -52,6 +52,12 @@ final class NoImplicitNowRuleTest extends RuleTestCase
             ['new DateTimeImmutable()' . self::ADVICE, 40],
             ['new DateTimeImmutable()' . self::ADVICE, 45],
             ['new datetimeimmutable()' . self::ADVICE, 50],
+            ['new DateTimeImmutable()' . self::ADVICE, 54],
+            ['new DateTimeImmutable()' . self::ADVICE, 59],
+            ['new DateTimeImmutable()' . self::ADVICE, 64],
+            ['new DateTimeImmutable()' . self::ADVICE, 69],
+            ['new DateTimeImmutable()' . self::ADVICE, 74],
+            ['new DateTimeImmutable()' . self::ADVICE, 79],
         ]);
     }
 

@@ -14,9 +14,24 @@ final class ExplicitInstant
         return new DateTimeImmutable('2026-11-06 12:00:00');
     }
 
-    public function relative(): DateTimeImmutable
+    public function relativeToADate(): DateTimeImmutable
     {
-        return new DateTimeImmutable('tomorrow');
+        return new DateTimeImmutable('2026-11-06 +1 day');
+    }
+
+    public function yearZero(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('0000-01-01');
+    }
+
+    public function timestamp(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('@1700000000');
+    }
+
+    public function rejected(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('garbage');
     }
 
     public function unresolved(string $instant): DateTimeImmutable

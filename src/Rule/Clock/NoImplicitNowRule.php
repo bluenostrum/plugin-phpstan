@@ -21,14 +21,13 @@ use PHPStan\Type\ObjectType;
 use Psr\Clock\ClockInterface;
 
 use function array_all;
-use function in_array;
+use function date_parse;
 use function sprintf;
-use function strtolower;
-use function trim;
 
 /**
  * Forbids building a date from the system clock: `new DateTimeImmutable()`,
- * `new DateTimeImmutable(null)` and `new DateTimeImmutable('now')`.
+ * `new DateTimeImmutable(null)`, `new DateTimeImmutable('now')` and any string PHP
+ * resolves against the current date, such as `'today'`, `'+1 day'` or `'12:00'`.
  *
  * Code that reads the clock directly cannot be tested at a fixed instant; it
  * takes a PSR-20 `ClockInterface`, or the instant itself, instead. `time()` and
@@ -38,9 +37,13 @@ use function trim;
  * read the system clock somewhere, and no ignore entry is needed for it. Any
  * class implementing `DateTimeInterface` is matched, so `DateTime`, its
  * immutable sibling and their subclasses are. The first argument is read as
- * the positional one or as `datetime:`; it is flagged when absent, `null`, or
- * a constant `'now'` (any case, surrounding whitespace ignored) or empty
- * string. Any other value, including one PHPStan cannot resolve, is accepted.
+ * the positional one or as `datetime:`; it is flagged when absent, `null`, the
+ * empty string, or a constant string that `date_parse()` reads without error and
+ * without a year: `'now'`, a time, a weekday or a relative date, which take the
+ * date from the clock (PHP fills the month and day in whenever it reads a year).
+ * A string with a year passes, relative parts included (`'2026-01-01 +1 day'`),
+ * as does one `date_parse()` rejects, which the constructor throws on, and any
+ * value PHPStan cannot resolve.
  *
  * @implements Rule<New_>
  */
@@ -98,11 +101,7 @@ final readonly class NoImplicitNowRule implements Rule
 
         return array_all(
             $strings,
-            static fn (ConstantStringType $string): bool => in_array(
-                strtolower(trim($string->getValue())),
-                ['', 'now'],
-                true,
-            ),
+            static fn (ConstantStringType $string): bool => self::readsClock($string->getValue()),
         );
     }
 
@@ -132,5 +131,21 @@ final readonly class NoImplicitNowRule implements Rule
                 $node->class->getLast(),
             ))->identifier(self::IDENTIFIER)->build(),
         ];
+    }
+
+    /** Whether PHP takes the date of $datetime from the clock. */
+    private static function readsClock(string $datetime): bool
+    {
+        if ($datetime === '') {
+            return true;
+        }
+
+        $parsed = date_parse($datetime);
+
+        if (($parsed['year'] ?? null) !== false) {
+            return false;
+        }
+
+        return ($parsed['error_count'] ?? null) === 0;
     }
 }

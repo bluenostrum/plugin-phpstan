@@ -49,4 +49,33 @@ final class ImplicitNow
     {
         return new \datetimeimmutable();
     }
+    public function tomorrow(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('tomorrow');
+    }
+
+    public function relative(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('+1 day');
+    }
+
+    public function time(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('12:00');
+    }
+
+    public function noYear(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('1 January');
+    }
+
+    public function weekday(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('next monday');
+    }
+
+    public function eitherRelative(bool $early): DateTimeImmutable
+    {
+        return new DateTimeImmutable($early ? 'today' : 'now');
+    }
 }

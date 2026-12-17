@@ -1,7 +1,7 @@
 # bluenostrum/plugin-phpstan
 
-Custom PHPStan rules: forbidden constructs and functions, an injected clock, Doctrine mapping
-names, sensitive parameters, TLS and file permissions, and test discipline. Use them two ways:
+Custom PHPStan rules: forbidden constructs and functions, no reads of the current date and time
+outside a PSR-20 clock, Doctrine mapping names, sensitive parameters, TLS and file permissions, and test discipline. Use them two ways:
 include the rule sets you want in your own `phpstan.neon`, or let the `composer phpstan` command
 run all of them on a strict shared configuration, at level max with the strictness options and the
 upstream PHPStan extensions.
@@ -273,7 +273,7 @@ These rules are registered by `extension.neon` and apply to every project runnin
 
 | Rule | What it enforces |
 |------|-----------------|
-| `NoImplicitNowRule` | Forbids `new DateTimeImmutable()` (or any class implementing `DateTimeInterface`) with no argument, `null`, or a constant `'now'` or empty string — it reads the system clock; inject a PSR-20 `ClockInterface` or pass the instant. A class implementing `Psr\Clock\ClockInterface` is exempt: it has to read the clock somewhere |
+| `NoImplicitNowRule` | Forbids `new DateTimeImmutable()` (or any class implementing `DateTimeInterface`) with no argument, `null`, the empty string, or a constant string without a year — `'now'`, `'today'`, `'+1 day'`, `'12:00'`, `'next monday'`, `'1 January'` — since PHP takes the date from the system clock; a string with a year passes, relative parts included (`'2026-01-01 +1 day'`), as does one PHP rejects; inject a PSR-20 `ClockInterface` or pass the instant. A class implementing `Psr\Clock\ClockInterface` is exempt: it has to read the clock somewhere |
 
 ### Security (`Security`)
 
