@@ -71,6 +71,29 @@ loading it. `extension.neon` is the shared configuration itself, not a rule set;
 all of it, level and paths included. `bluenostrum/plugin-captainhook`'s `doctor` refuses a
 `phpstan.neon` at the root, so use the rule sets this way only in a project without that package.
 
+The package requires the upstream extensions the command runs: `phpstan/phpstan-deprecation-rules`,
+`phpstan-doctrine`, `phpstan-phpunit`, `phpstan-strict-rules`, `phpstan-symfony`,
+`phpstan-webmozart-assert` and `tomasvotruba/type-coverage`. The rule sets need none of them, and
+nothing includes them unless the project does. `phpstan/extension-installer` includes every
+installed extension on its own, though; a project using it that wants the rule sets alone lists
+the extensions it does not want under its ignore list:
+
+```json
+"extra": {
+    "phpstan/extension-installer": {
+        "ignore": [
+            "phpstan/phpstan-deprecation-rules",
+            "phpstan/phpstan-doctrine",
+            "phpstan/phpstan-phpunit",
+            "phpstan/phpstan-strict-rules",
+            "phpstan/phpstan-symfony",
+            "phpstan/phpstan-webmozart-assert",
+            "tomasvotruba/type-coverage"
+        ]
+    }
+}
+```
+
 ## Usage
 
 ```bash
