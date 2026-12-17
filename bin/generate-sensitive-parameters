@@ -26,7 +26,7 @@ use PhpParser\ParserFactory;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-const TARGET = __DIR__ . '/../src/Rule/BuiltInSensitiveParameters.php';
+const TARGET = __DIR__ . '/../src/Rule/Security/BuiltInSensitiveParameters.php';
 
 const PHP_SRC_TAG = 'php-8.6.0';
 
@@ -171,7 +171,7 @@ $source = <<<PHP
 
 declare(strict_types=1);
 
-namespace Bluenostrum\PhpStan\Rule;
+namespace Bluenostrum\PhpStan\Rule\Security;
 
 use function in_array;
 use function strtolower;

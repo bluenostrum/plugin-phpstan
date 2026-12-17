@@ -89,7 +89,7 @@ What a project adds goes under `extra.bluenostrum.phpstan` in `composer.json`:
             "rules": ["App\\PhpStan\\NoDateTimeRule"],
             "services": [
                 {
-                    "class": "Bluenostrum\\PhpStan\\Rule\\FinalClassRule",
+                    "class": "Bluenostrum\\PhpStan\\Rule\\BuildingBlock\\FinalClassRule",
                     "arguments": {"identifier": "app.finalClass"}
                 }
             ]
@@ -171,70 +171,44 @@ otherwise.
 
 ## Rules included automatically
 
-These rules are registered by `extension.neon` and apply to every project running `composer phpstan`.
+These rules are registered by `extension.neon` and apply to every project running `composer phpstan`. Each section names the namespace under `Bluenostrum\PhpStan\Rule` its rules live in. Their error identifiers follow it, as `bluenostrum.<namespace>.<what>` (`bluenostrum.construct.else`, `bluenostrum.doctrine.tableName`); the forbidden functions are `bluenostrum.function.<name>`.
 
-### Forbidden constructs
+### Constructs (`Construct`)
 
 | Rule | What it enforces |
 |------|-----------------|
 | `NoShellExecutionRule` | Forbids shell execution: backticks, `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen` |
-| `NoArrayItemByReferenceRule` | Forbids array items and destructuring targets by reference (`[&$a]`, `['k' => &$a]`, `[&$a] = $b`) |
-| `NoClosureUseByReferenceRule` | Forbids closure `use (&$x)` — return the value or pass it as an argument |
-| `NoForeachByReferenceRule` | Forbids `foreach ($a as &$v)` — the reference outlives the loop |
-| `NoAssignByReferenceRule` | Forbids assignment by reference (`$a = &$b`) — copy the value or pass it explicitly |
 | `NoDieRule` | Forbids `die()` and `exit()` — throw exceptions instead |
 | `NoEchoRule` | Forbids `echo` |
+| `NoPrintRule` | Forbids `print` |
 | `NoElseRule` | Forbids `else` — use early returns instead |
 | `NoElseIfRule` | Forbids `elseif` — use early returns instead |
-| `NoEmptyCatchRule` | Forbids empty catch blocks — handle, log, or re-throw |
-| `NoEmptyRule` | Forbids `empty()` — use explicit comparisons instead |
-| `NoErrorSuppressionRule` | Forbids the `@` error suppression operator |
-| `NoEvalRule` | Forbids `eval()` |
-| `NoGlobalKeywordRule` | Forbids `global $var` — inject dependencies instead |
+| `NoSwitchRule` | Forbids `switch` statements — use `match` expressions instead |
 | `NoGotoRule` | Forbids `goto` |
+| `NoEvalRule` | Forbids `eval()` |
+| `NoEmptyRule` | Forbids `empty()` — use explicit comparisons instead |
 | `NoIssetRule` | Forbids `isset()` — use explicit null comparisons instead |
+| `NoEmptyCatchRule` | Forbids empty catch blocks — handle, log, or re-throw |
+| `NoErrorSuppressionRule` | Forbids the `@` error suppression operator |
+| `NoGlobalKeywordRule` | Forbids `global $var` — inject dependencies instead |
+| `NoSuperglobalRule` | Forbids `$_GET`, `$_POST`, `$_SERVER`, `$_ENV`, `$_REQUEST`, `$_FILES`, `$_COOKIE`, `$_SESSION`, `$GLOBALS` |
+| `NoStringInterpolationRule` | Forbids string interpolation (`"Hello $name"`) — use `sprintf()` instead |
+| `NoMagicMethodRule` | Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset`, `__sleep`, `__wakeup` |
+| `NoStaticPropertyRule` | Forbids static properties — avoid mutable shared state |
+| `NoAnonymousClassRule` | Forbids anonymous classes — use named classes instead |
+
+### References (`Reference`)
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoArrayItemByReferenceRule` | Forbids array items and destructuring targets by reference (`[&$a]`, `['k' => &$a]`, `[&$a] = $b`) |
+| `NoAssignByReferenceRule` | Forbids assignment by reference (`$a = &$b`) — copy the value or pass it explicitly |
+| `NoClosureUseByReferenceRule` | Forbids closure `use (&$x)` — return the value or pass it as an argument |
+| `NoForeachByReferenceRule` | Forbids `foreach ($a as &$v)` — the reference outlives the loop |
 | `NoParameterPassedByReferenceRule` | Forbids by-reference parameters (`&$x`) in functions, methods and closures — return the new value instead |
 | `NoReturnByReferenceRule` | Forbids functions, methods and closures returning by reference (`function &name()`) |
-| `NoPrintRule` | Forbids `print` |
-| `NoStringInterpolationRule` | Forbids string interpolation (`"Hello $name"`) — use `sprintf()` instead |
-| `NoSwitchRule` | Forbids `switch` statements — use `match` expressions instead |
 
-### Forbidden functions
-
-One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a call is matched by its name case-insensitively.
-
-| Identifier | Forbids |
-|------------|---------|
-| `bluenostrum.arrayPush.forbidden` | `array_push()` — use `$array[] = $value` instead |
-| `bluenostrum.callUserFunc.forbidden` | `call_user_func()`, `call_user_func_array()`, `forward_static_call()`, `forward_static_call_array()` — use first-class callables instead |
-| `bluenostrum.castFunction.forbidden` | `intval()`, `floatval()`, `strval()`, `boolval()`, `settype()` — use explicit type casts instead |
-| `bluenostrum.clock.forbidden` | `time()`, `microtime()`, `date()`, `gmdate()`, `idate()`, `mktime()`, `gmmktime()`, `strtotime()`, `date_create()`, `date_create_immutable()`, `getdate()`, `localtime()`, `gettimeofday()`, `strftime()`, `gmstrftime()` — inject a PSR-20 `ClockInterface` instead; a class implementing `Psr\Clock\ClockInterface` is exempt |
-| `bluenostrum.compact.forbidden` | `compact()` — use explicit arrays instead |
-| `bluenostrum.debug.forbidden` | `dd()`, `dump()`, `var_dump()`, `print_r()`, `var_export()`, `debug_backtrace()`, `debug_print_backtrace()`, `debug_zval_dump()` |
-| `bluenostrum.environment.forbidden` | `setlocale()`, `error_log()` — process-wide state; set it at the entry point or inject the value. `getenv()`, `putenv()`, `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()` and `date_default_timezone_set()` belong with them but are not registered yet: they fire widely in test code and entry points, so a project may wire them itself as a `ForbiddenFunctionRule` |
-| `bluenostrum.extract.forbidden` | `extract()` — use explicit variable assignments |
-| `bluenostrum.funcGetArgs.forbidden` | `func_get_args()`, `func_get_arg()`, `func_num_args()` — use variadic parameters instead |
-| `bluenostrum.getDefinedVars.forbidden` | `get_defined_vars()` — use explicit variables instead |
-| `bluenostrum.gettype.forbidden` | `gettype()` — use `get_debug_type()` instead |
-| `bluenostrum.infoDisclosure.forbidden` | `phpinfo()`, `highlight_file()`, `show_source()`, `php_uname()` — they disclose information about the server or its source |
-| `bluenostrum.isNull.forbidden` | `is_null()` — use `=== null` instead |
-| `bluenostrum.legacyAlias.forbidden` | `join()`, `chop()`, `sizeof()`, `pos()`, `key_exists()`, `strchr()`, `doubleval()`, `is_integer()`, `is_long()`, `is_double()`, `is_writeable()`, `fputs()`, `diskfreespace()`, `socket_set_timeout()` — use the canonical function instead |
-| `bluenostrum.legacyRand.forbidden` | `rand()`, `mt_rand()`, `srand()`, `mt_srand()`, `lcg_value()`, `getrandmax()`, `mt_getrandmax()`, `openssl_random_pseudo_bytes()` — use `random_int()` or `random_bytes()` instead |
-| `bluenostrum.libxmlDisableEntityLoader.forbidden` | `libxml_disable_entity_loader()`, deprecated and a no-op since PHP 8.0 — remove the call |
-| `bluenostrum.mail.forbidden` | `mail()` — use the Symfony Mailer component instead |
-| `bluenostrum.mysqliExecute.forbidden` | `mysqli_execute()`, deprecated in PHP 8.5 — use `mysqli_stmt_execute()` instead |
-| `bluenostrum.noopResourceClose.forbidden` | `curl_close()`, `curl_share_close()`, `xml_parser_free()`, `finfo_close()`, `imagedestroy()`, `openssl_free_key()`, `openssl_pkey_free()`, `openssl_x509_free()`, no-ops deprecated in PHP 8.0 or 8.5 — remove the call |
-| `bluenostrum.output.forbidden` | `printf()`, `vprintf()` — return the string or write it to a stream instead; `fprintf()` is allowed, since it writes to any stream |
-| `bluenostrum.parseUrl.forbidden` | `parse_url()` — use the Uri extension (`Uri\Rfc3986Uri`) instead |
-| `bluenostrum.randomizer.forbidden` | `shuffle()`, `array_rand()`, `str_shuffle()` — use `Random\Randomizer` instead |
-| `bluenostrum.sleep.forbidden` | `sleep()`, `usleep()`, `time_nanosleep()`, `time_sleep_until()` |
-| `bluenostrum.triggerError.forbidden` | `trigger_error()` — throw an exception instead |
-| `bluenostrum.uniqid.forbidden` | `uniqid()` — predictable, use `random_bytes()` or a UUID instead |
-| `bluenostrum.unserialize.forbidden` | `unserialize()` — use `json_decode()` instead |
-| `bluenostrum.utf8EncodeDecode.forbidden` | `utf8_encode()` / `utf8_decode()` — use `mb_convert_encoding()` instead |
-| `bluenostrum.weakHash.forbidden` | `md5()`, `sha1()`, `md5_file()`, `sha1_file()`, `crc32()`, `crypt()` — use `hash()` with a stronger algorithm, or `password_hash()` for passwords |
-
-### Cast restrictions
+### Casts (`Cast`)
 
 | Rule | What it enforces |
 |------|-----------------|
@@ -242,15 +216,7 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `NoCastToObjectRule` | Forbids `(object)` cast — use a typed class instead |
 | `NoNonCanonicalCastRule` | Forbids `(integer)`, `(boolean)`, `(double)`, `(binary)` — use `(int)`, `(bool)`, `(float)`, `(string)` instead |
 
-### Naming conventions
-
-| Rule | What it enforces |
-|------|-----------------|
-| `NoAbstractPrefixRule` | Forbids `Abstract` prefix on abstract classes — the `abstract` keyword is sufficient |
-| `NoAnonymousClassRule` | Forbids anonymous classes — use named classes instead |
-| `NoInterfaceSuffixRule` | Forbids `Interface` suffix on interfaces |
-
-### Type safety
+### Types (`Type`)
 
 | Rule | What it enforces |
 |------|-----------------|
@@ -258,25 +224,40 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `DeclareStrictTypesRule` | Requires `declare(strict_types=1)` in every file |
 | `EnumBackedTypeRule` | Requires all enums to be backed by `string` or `int` |
 | `NoAssertInstanceofNarrowingRule` | Forbids `assert($x instanceof Foo)` narrowing a parent type, `object` or `mixed` (nullable or not) to a class — `assert()` may be disabled in production; use `Assert::isInstanceOf()` or type the value |
-| `NoMagicMethodRule` | Forbids `__get`, `__set`, `__call`, `__callStatic`, `__isset`, `__unset`, `__sleep`, `__wakeup` |
-| `NoStaticPropertyRule` | Forbids static properties — avoid mutable shared state |
 | `RequiredDollarEndOnlyRule` | Requires the `D` modifier on constant regexes ending in an unescaped `$` — passed to `preg_match()`/`preg_match_all()`/`preg_grep()`, to Webmozart `Assert::regex()` (and its `nullOr`/`all` variants), or declared as a `PATTERN`/`*_PATTERN` class constant. Without `D`, `$` also matches before a trailing newline, so `/^\d+$/` accepts `"123\n"`; add `D` or anchor with `\z`. Patterns with the `m` modifier are exempt |
 
-### Clock and hashing
+### Naming (`Naming`)
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoAbstractPrefixRule` | Forbids `Abstract` prefix on abstract classes — the `abstract` keyword is sufficient |
+| `NoInterfaceSuffixRule` | Forbids `Interface` suffix on interfaces |
+
+### Clock (`Clock`)
 
 | Rule | What it enforces |
 |------|-----------------|
 | `NoImplicitNowRule` | Forbids `new DateTimeImmutable()` (or any class implementing `DateTimeInterface`) with no argument, `null`, or a constant `'now'` or empty string — it reads the system clock; inject a PSR-20 `ClockInterface` or pass the instant. A class implementing `Psr\Clock\ClockInterface` is exempt: it has to read the clock somewhere |
-| `NoWeakHashAlgorithmRule` | Forbids a constant `md2`, `md4`, `md5`, `sha1`, `crc32`, `crc32b`, `crc32c` or `adler32` algorithm (any case) given to `hash()`, `hash_file()`, `hash_hmac()`, `hash_hmac_file()`, `hash_init()` or `hash_pbkdf2()`, positionally or as `algo:` — `hash('md5', $x)` is `md5($x)`; use `sha256` or stronger, or `password_hash()` for passwords. An algorithm PHPStan cannot resolve passes |
 
-### PHP 8.5 deprecation enforcement
+### Security (`Security`)
+
+| Rule | What it enforces |
+|------|-----------------|
+| `NoWeakHashAlgorithmRule` | Forbids a constant `md2`, `md4`, `md5`, `sha1`, `crc32`, `crc32b`, `crc32c` or `adler32` algorithm (any case) given to `hash()`, `hash_file()`, `hash_hmac()`, `hash_hmac_file()`, `hash_init()` or `hash_pbkdf2()`, positionally or as `algo:` — `hash('md5', $x)` is `md5($x)`; use `sha256` or stronger, or `password_hash()` for passwords. An algorithm PHPStan cannot resolve passes |
+| `NoDisabledTlsVerificationRule` | Forbids switching TLS certificate verification off in an options array: `'verify_peer'`, `'verify_peer_name'`, `'verify_host'` or Guzzle's `'verify'` set to `false`, or `CURLOPT_SSL_VERIFYPEER`, `CURLOPT_SSL_VERIFYHOST` (and their `CURLOPT_PROXY_` forms) set to `false` or `0` — for `curl_setopt_array()`, stream contexts and HTTP clients. The client then accepts any certificate, so anyone on the path can impersonate the server; trust the certificate through the CA bundle. Values PHPStan cannot resolve pass |
+| `NoDisabledCurlTlsVerificationRule` | The same, for `curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, false)` and its siblings |
+| `NoPermissiveFilePermissionsRule` | Forbids `chmod()` and `mkdir()` with a constant mode that lets every user write (`0o777`, `0o666`, anything with the `0o002` bit), and `umask()` with a mask that does not clear that bit (`umask(0)`) — grant the owner and the group only (`0o640` for a file, `0o750` for a directory). `mkdir()` without a mode is not reported |
+| `SensitiveParameterForwardingRule` | Requires `#[\SensitiveParameter]` on a parameter passed as is into a `#[\SensitiveParameter]` parameter — PHP redacts trace arguments per frame, so an unmarked caller leaks the value. Only a parameter variable passed directly is followed; closure parameters are skipped. Built-in callees are matched against what PHP core marks (e.g. `password_hash($password)`, `hash_hmac($key)`, `PDO::__construct($password)`), including inherited methods and user subclasses |
+| `SensitiveParameterInheritanceRule` | Requires a method to keep `#[\SensitiveParameter]` on every parameter its parent class or an interface marks, matched by position — PHP does not inherit the attribute. Constructors are compared with interfaces only; private parent methods are skipped |
+
+### Deprecated APIs (`Deprecated`)
 
 | Rule | What it enforces |
 |------|-----------------|
 | `NoHttpResponseHeaderRule` | Forbids `$http_response_header` — use an HTTP client instead |
 | `NoSetAccessibleRule` | Forbids `ReflectionMethod/Property::setAccessible()` — no-op since PHP 8.1, remove the call |
 
-### Cross-tool enforcement
+### Suppressions (`Suppression`)
 
 | Rule | What it enforces |
 |------|-----------------|
@@ -285,7 +266,7 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `NoPhpstanSuppressionRule` | Forbids `@phpstan-ignore`, `@phpstan-ignore-line`, `@phpstan-ignore-next-line`; its errors cannot be ignored, inline or in `ignoreErrors` |
 | `NoPsalmSuppressionRule` | Forbids `@psalm-suppress` annotations |
 
-### Doctrine mapping
+### Doctrine mapping (`Doctrine`)
 
 | Rule | What it enforces |
 |------|-----------------|
@@ -299,22 +280,7 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `RequiredSequenceNameRule` | Requires `#[GeneratedValue]` with the `SEQUENCE` strategy to be paired with a `#[SequenceGenerator]` carrying a non-empty `sequenceName`, and every `#[SequenceGenerator]` to name its sequence — Doctrine otherwise derives `<table>_<column>_seq`, which a rename of either changes silently. `AUTO` (the default) is left to the platform |
 | `RequiredTableNameRule` | Requires every `#[Entity]` to declare `#[Table]` with a non-empty `name` — Doctrine otherwise derives the table from the class name, so a rename or a move of the class silently renames the table. An entity extending another `#[Entity]` (single-table inheritance) is skipped; the child of a `#[MappedSuperclass]` is checked |
 
-### Secrets
-
-| Rule | What it enforces |
-|------|-----------------|
-| `SensitiveParameterForwardingRule` | Requires `#[\SensitiveParameter]` on a parameter passed as is into a `#[\SensitiveParameter]` parameter — PHP redacts trace arguments per frame, so an unmarked caller leaks the value. Only a parameter variable passed directly is followed; closure parameters are skipped. Built-in callees are matched against what PHP core marks (e.g. `password_hash($password)`, `hash_hmac($key)`, `PDO::__construct($password)`), including inherited methods and user subclasses |
-| `SensitiveParameterInheritanceRule` | Requires a method to keep `#[\SensitiveParameter]` on every parameter its parent class or an interface marks, matched by position — PHP does not inherit the attribute. Constructors are compared with interfaces only; private parent methods are skipped |
-
-### Transport and filesystem
-
-| Rule | What it enforces |
-|------|-----------------|
-| `NoDisabledTlsVerificationRule` | Forbids switching TLS certificate verification off in an options array: `'verify_peer'`, `'verify_peer_name'`, `'verify_host'` or Guzzle's `'verify'` set to `false`, or `CURLOPT_SSL_VERIFYPEER`, `CURLOPT_SSL_VERIFYHOST` (and their `CURLOPT_PROXY_` forms) set to `false` or `0` — for `curl_setopt_array()`, stream contexts and HTTP clients. The client then accepts any certificate, so anyone on the path can impersonate the server; trust the certificate through the CA bundle. Values PHPStan cannot resolve pass |
-| `NoDisabledCurlTlsVerificationRule` | The same, for `curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, false)` and its siblings |
-| `NoPermissiveFilePermissionsRule` | Forbids `chmod()` and `mkdir()` with a constant mode that lets every user write (`0o777`, `0o666`, anything with the `0o002` bit), and `umask()` with a mask that does not clear that bit (`umask(0)`) — grant the owner and the group only (`0o640` for a file, `0o750` for a directory). `mkdir()` without a mode is not reported |
-
-### Test discipline
+### Tests (`Test`)
 
 | Rule | What it enforces |
 |------|-----------------|
@@ -322,20 +288,42 @@ One `ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a ca
 | `NoInheritedAssertCallRule` | Requires `PHPUnit\Framework\Assert::assertX()` — forbids calling assertions inherited from `Assert` via `$this->`, `self::`, `static::`, or `parent::`; assert-prefixed helpers declared elsewhere are unaffected |
 | `RequiredTestDoxRule` | Requires `#[TestDox]` with a non-empty sentence on every test method of a `TestCase` subclass (`test`-prefixed or `#[Test]`-marked, abstract bases included); a class-level `#[TestDox]` does not count, and nothing about the wording is enforced |
 
-### Architecture boundaries (not auto-registered — wire with your own matrix)
+### Forbidden functions
 
-| Rule | What it enforces |
-|------|-----------------|
-| `ModuleBoundaryRule` | A module dependency graph within a modular monolith: a module (first namespace segment under the configured root) may import another governed module only along an explicitly allowed edge |
-| `VendorBoundaryRule` | Which vendor namespaces each module may import: prefixes match whole segments, dev namespaces (default segment `Tests`) additionally get the dev allowlists, known debt is exempted per FQCN |
+One `BuildingBlock\ForbiddenFunctionRule` per identifier, registered in `extension.neon`; a call is matched by its name case-insensitively.
 
-### DI discipline
+| Identifier | Forbids |
+|------------|---------|
+| `bluenostrum.function.arrayPush` | `array_push()` — use `$array[] = $value` instead |
+| `bluenostrum.function.callUserFunc` | `call_user_func()`, `call_user_func_array()`, `forward_static_call()`, `forward_static_call_array()` — use first-class callables instead |
+| `bluenostrum.function.castFunction` | `intval()`, `floatval()`, `strval()`, `boolval()`, `settype()` — use explicit type casts instead |
+| `bluenostrum.function.clock` | `time()`, `microtime()`, `date()`, `gmdate()`, `idate()`, `mktime()`, `gmmktime()`, `strtotime()`, `date_create()`, `date_create_immutable()`, `getdate()`, `localtime()`, `gettimeofday()`, `strftime()`, `gmstrftime()` — inject a PSR-20 `ClockInterface` instead; a class implementing `Psr\Clock\ClockInterface` is exempt |
+| `bluenostrum.function.compact` | `compact()` — use explicit arrays instead |
+| `bluenostrum.function.debug` | `dd()`, `dump()`, `var_dump()`, `print_r()`, `var_export()`, `debug_backtrace()`, `debug_print_backtrace()`, `debug_zval_dump()` |
+| `bluenostrum.function.environment` | `setlocale()`, `error_log()` — process-wide state; set it at the entry point or inject the value. `getenv()`, `putenv()`, `ini_set()`, `set_error_handler()`, `set_exception_handler()`, `error_reporting()` and `date_default_timezone_set()` belong with them but are not registered yet: they fire widely in test code and entry points, so a project may wire them itself as a `ForbiddenFunctionRule` |
+| `bluenostrum.function.extract` | `extract()` — use explicit variable assignments |
+| `bluenostrum.function.funcGetArgs` | `func_get_args()`, `func_get_arg()`, `func_num_args()` — use variadic parameters instead |
+| `bluenostrum.function.getDefinedVars` | `get_defined_vars()` — use explicit variables instead |
+| `bluenostrum.function.gettype` | `gettype()` — use `get_debug_type()` instead |
+| `bluenostrum.function.infoDisclosure` | `phpinfo()`, `highlight_file()`, `show_source()`, `php_uname()` — they disclose information about the server or its source |
+| `bluenostrum.function.isNull` | `is_null()` — use `=== null` instead |
+| `bluenostrum.function.legacyAlias` | `join()`, `chop()`, `sizeof()`, `pos()`, `key_exists()`, `strchr()`, `doubleval()`, `is_integer()`, `is_long()`, `is_double()`, `is_writeable()`, `fputs()`, `diskfreespace()`, `socket_set_timeout()` — use the canonical function instead |
+| `bluenostrum.function.legacyRand` | `rand()`, `mt_rand()`, `srand()`, `mt_srand()`, `lcg_value()`, `getrandmax()`, `mt_getrandmax()`, `openssl_random_pseudo_bytes()` — use `random_int()` or `random_bytes()` instead |
+| `bluenostrum.function.libxmlDisableEntityLoader` | `libxml_disable_entity_loader()`, deprecated and a no-op since PHP 8.0 — remove the call |
+| `bluenostrum.function.mail` | `mail()` — use the Symfony Mailer component instead |
+| `bluenostrum.function.mysqliExecute` | `mysqli_execute()`, deprecated in PHP 8.5 — use `mysqli_stmt_execute()` instead |
+| `bluenostrum.function.noopResourceClose` | `curl_close()`, `curl_share_close()`, `xml_parser_free()`, `finfo_close()`, `imagedestroy()`, `openssl_free_key()`, `openssl_pkey_free()`, `openssl_x509_free()`, no-ops deprecated in PHP 8.0 or 8.5 — remove the call |
+| `bluenostrum.function.output` | `printf()`, `vprintf()` — return the string or write it to a stream instead; `fprintf()` is allowed, since it writes to any stream |
+| `bluenostrum.function.parseUrl` | `parse_url()` — use the Uri extension (`Uri\Rfc3986Uri`) instead |
+| `bluenostrum.function.randomizer` | `shuffle()`, `array_rand()`, `str_shuffle()` — use `Random\Randomizer` instead |
+| `bluenostrum.function.sleep` | `sleep()`, `usleep()`, `time_nanosleep()`, `time_sleep_until()` |
+| `bluenostrum.function.triggerError` | `trigger_error()` — throw an exception instead |
+| `bluenostrum.function.uniqid` | `uniqid()` — predictable, use `random_bytes()` or a UUID instead |
+| `bluenostrum.function.unserialize` | `unserialize()` — use `json_decode()` instead |
+| `bluenostrum.function.utf8EncodeDecode` | `utf8_encode()` / `utf8_decode()` — use `mb_convert_encoding()` instead |
+| `bluenostrum.function.weakHash` | `md5()`, `sha1()`, `md5_file()`, `sha1_file()`, `crc32()`, `crypt()` — use `hash()` with a stronger algorithm, or `password_hash()` for passwords |
 
-| Rule | What it enforces |
-|------|-----------------|
-| `NoSuperglobalRule` | Forbids `$_GET`, `$_POST`, `$_SERVER`, `$_ENV`, `$_REQUEST`, `$_FILES`, `$_COOKIE`, `$_SESSION`, `$GLOBALS` |
-
-## Building block rules
+## Building block rules (`BuildingBlock`)
 
 These are parameterized rules not auto-registered — they are used to compose higher-level rules or can be registered directly as services under `extra.bluenostrum.phpstan.services` in your project's `composer.json`:
 
@@ -353,6 +341,15 @@ These are parameterized rules not auto-registered — they are used to compose h
 | `InterfaceConstraintRule` | Applies a rule only to classes implementing a specific interface |
 | `CompositeRule` | Combines multiple rules into one |
 
+## Architecture boundaries (`Architecture`)
+
+Not auto-registered — wire them with your own matrix.
+
+| Rule | What it enforces |
+|------|-----------------|
+| `ModuleBoundaryRule` | A module dependency graph within a modular monolith: a module (first namespace segment under the configured root) may import another governed module only along an explicitly allowed edge |
+| `VendorBoundaryRule` | Which vendor namespaces each module may import: prefixes match whole segments, dev namespaces (default segment `Tests`) additionally get the dev allowlists, known debt is exempted per FQCN |
+
 ## Configuration example
 
 ```json
@@ -361,7 +358,7 @@ These are parameterized rules not auto-registered — they are used to compose h
         "phpstan": {
             "services": [
                 {
-                    "class": "Bluenostrum\\PhpStan\\Rule\\FinalClassRule",
+                    "class": "Bluenostrum\\PhpStan\\Rule\\BuildingBlock\\FinalClassRule",
                     "arguments": {"identifier": "app.finalClass"}
                 }
             ]

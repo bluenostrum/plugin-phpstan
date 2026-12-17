@@ -12,7 +12,89 @@ Releases before 1.31.0 are not recorded here; their tags and commits on GitHub d
 ### Changed
 
 - Released under the MIT licence; it was proprietary.
+- The rules move from `Bluenostrum\PhpStan\Rule` into sub-namespaces naming what they govern: `Construct`, `Reference`, `Cast`, `Type`, `Naming`, `Clock`, `Security`, `Deprecated`, `Suppression`, `Doctrine`, `Test`, `Architecture` and `BuildingBlock`, the README sections following them. Their class names stay; a project naming a rule class (under `extra.bluenostrum.phpstan.services` or `rules`, in its own `extension.neon` or in code composing a building block) names it in its new namespace, e.g. `Bluenostrum\PhpStan\Rule\BuildingBlock\FinalClassRule`.
 - `extra.bluenostrum.phpstan.includes` takes any `.neon` file inside the project, a package's under `vendor/` such as Larastan's or the project's own, not only those under `vendor/bluenostrum/` and the root `extension.neon`. An include, and every file it includes in turn, may not set a parameter the shared configuration owns: those the shared `extension.neon` sets (`level`, `paths`, `tmpDir`, the strictness options, `ignoreErrors`, `type_coverage`), `excludePaths` and `strictRules`. An include doing so, naming a missing file or one whose path holds a parameter other than `%currentWorkingDirectory%` and `%rootDir%`, or holding no valid NEON, is refused with the file and the parameter.
+- The error identifiers follow the namespaces, as `bluenostrum.<namespace>.<what>`; the forbidden functions are `bluenostrum.function.<name>`. The `doctrine`, `test`, `clock.implicitNow` and `security.sensitiveParameter*` identifiers keep their names; the others are renamed as below. An `ignoreErrors` entry naming an old identifier matches nothing and is reported as unmatched.
+
+| Before | Now |
+|---|---|
+| `bluenostrum.abstractPrefix.forbidden` | `bluenostrum.naming.abstractPrefix` |
+| `bluenostrum.anonymousClass.forbidden` | `bluenostrum.construct.anonymousClass` |
+| `bluenostrum.arrayItemByReference.forbidden` | `bluenostrum.reference.arrayItem` |
+| `bluenostrum.arrayPush.forbidden` | `bluenostrum.function.arrayPush` |
+| `bluenostrum.assert.instanceofNarrowing` | `bluenostrum.type.assertInstanceof` |
+| `bluenostrum.assert.isTypeOnMixed` | `bluenostrum.buildingBlock.assertIsType` |
+| `bluenostrum.assignByReference.forbidden` | `bluenostrum.reference.assign` |
+| `bluenostrum.attribute.target` | `bluenostrum.buildingBlock.attributeTarget` |
+| `bluenostrum.callUserFunc.forbidden` | `bluenostrum.function.callUserFunc` |
+| `bluenostrum.castFunction.forbidden` | `bluenostrum.function.castFunction` |
+| `bluenostrum.castToArray.forbidden` | `bluenostrum.cast.toArray` |
+| `bluenostrum.castToObject.forbidden` | `bluenostrum.cast.toObject` |
+| `bluenostrum.clock.forbidden` | `bluenostrum.function.clock` |
+| `bluenostrum.closureUseByReference.forbidden` | `bluenostrum.reference.closureUse` |
+| `bluenostrum.compact.forbidden` | `bluenostrum.function.compact` |
+| `bluenostrum.datetime.immutable` | `bluenostrum.type.dateTimeImmutable` |
+| `bluenostrum.debug.forbidden` | `bluenostrum.function.debug` |
+| `bluenostrum.die.forbidden` | `bluenostrum.construct.die` |
+| `bluenostrum.echo.forbidden` | `bluenostrum.construct.echo` |
+| `bluenostrum.else.forbidden` | `bluenostrum.construct.else` |
+| `bluenostrum.elseif.forbidden` | `bluenostrum.construct.elseIf` |
+| `bluenostrum.empty.forbidden` | `bluenostrum.construct.empty` |
+| `bluenostrum.emptyCatch.forbidden` | `bluenostrum.construct.emptyCatch` |
+| `bluenostrum.enum.mustBeBacked` | `bluenostrum.type.backedEnum` |
+| `bluenostrum.environment.forbidden` | `bluenostrum.function.environment` |
+| `bluenostrum.errorSuppression.forbidden` | `bluenostrum.construct.errorSuppression` |
+| `bluenostrum.eval.forbidden` | `bluenostrum.construct.eval` |
+| `bluenostrum.exception.unchainedCause` | `bluenostrum.construct.unchainedCause` |
+| `bluenostrum.extract.forbidden` | `bluenostrum.function.extract` |
+| `bluenostrum.foreachByReference.forbidden` | `bluenostrum.reference.foreach` |
+| `bluenostrum.funcGetArgs.forbidden` | `bluenostrum.function.funcGetArgs` |
+| `bluenostrum.getDefinedVars.forbidden` | `bluenostrum.function.getDefinedVars` |
+| `bluenostrum.gettype.forbidden` | `bluenostrum.function.gettype` |
+| `bluenostrum.globalKeyword.forbidden` | `bluenostrum.construct.globalKeyword` |
+| `bluenostrum.goto.forbidden` | `bluenostrum.construct.goto` |
+| `bluenostrum.httpResponseHeader.forbidden` | `bluenostrum.deprecated.httpResponseHeader` |
+| `bluenostrum.infectionSuppression.forbidden` | `bluenostrum.suppression.infection` |
+| `bluenostrum.infoDisclosure.forbidden` | `bluenostrum.function.infoDisclosure` |
+| `bluenostrum.interfaceSuffix.forbidden` | `bluenostrum.naming.interfaceSuffix` |
+| `bluenostrum.isNull.forbidden` | `bluenostrum.function.isNull` |
+| `bluenostrum.isset.forbidden` | `bluenostrum.construct.isset` |
+| `bluenostrum.legacyAlias.forbidden` | `bluenostrum.function.legacyAlias` |
+| `bluenostrum.legacyRand.forbidden` | `bluenostrum.function.legacyRand` |
+| `bluenostrum.libxmlDisableEntityLoader.forbidden` | `bluenostrum.function.libxmlDisableEntityLoader` |
+| `bluenostrum.magicMethod.forbidden` | `bluenostrum.construct.magicMethod` |
+| `bluenostrum.mail.forbidden` | `bluenostrum.function.mail` |
+| `bluenostrum.module.forbiddenDependency` | `bluenostrum.architecture.moduleDependency` |
+| `bluenostrum.module.forbiddenVendor` | `bluenostrum.architecture.vendor` |
+| `bluenostrum.mysqliExecute.forbidden` | `bluenostrum.function.mysqliExecute` |
+| `bluenostrum.nonCanonicalCast.forbidden` | `bluenostrum.cast.nonCanonical` |
+| `bluenostrum.noopResourceClose.forbidden` | `bluenostrum.function.noopResourceClose` |
+| `bluenostrum.output.forbidden` | `bluenostrum.function.output` |
+| `bluenostrum.parameterByReference.forbidden` | `bluenostrum.reference.parameter` |
+| `bluenostrum.parseUrl.forbidden` | `bluenostrum.function.parseUrl` |
+| `bluenostrum.permissions.worldWritable` | `bluenostrum.security.worldWritable` |
+| `bluenostrum.phpcsSuppression.forbidden` | `bluenostrum.suppression.phpcs` |
+| `bluenostrum.phpstanSuppression.forbidden` | `bluenostrum.suppression.phpstan` |
+| `bluenostrum.print.forbidden` | `bluenostrum.construct.print` |
+| `bluenostrum.psalmSuppression.forbidden` | `bluenostrum.suppression.psalm` |
+| `bluenostrum.randomizer.forbidden` | `bluenostrum.function.randomizer` |
+| `bluenostrum.regex.dollarEndOnly` | `bluenostrum.type.dollarEndOnly` |
+| `bluenostrum.returnByReference.forbidden` | `bluenostrum.reference.return` |
+| `bluenostrum.setAccessible.forbidden` | `bluenostrum.deprecated.setAccessible` |
+| `bluenostrum.shellExecution.forbidden` | `bluenostrum.construct.shellExecution` |
+| `bluenostrum.sleep.forbidden` | `bluenostrum.function.sleep` |
+| `bluenostrum.staticProperty.forbidden` | `bluenostrum.construct.staticProperty` |
+| `bluenostrum.strictTypes.missing` | `bluenostrum.type.strictTypes` |
+| `bluenostrum.stringInterpolation.forbidden` | `bluenostrum.construct.stringInterpolation` |
+| `bluenostrum.superglobal.forbidden` | `bluenostrum.construct.superglobal` |
+| `bluenostrum.switch.forbidden` | `bluenostrum.construct.switch` |
+| `bluenostrum.tls.verificationDisabled` | `bluenostrum.security.tlsVerification` |
+| `bluenostrum.triggerError.forbidden` | `bluenostrum.function.triggerError` |
+| `bluenostrum.uniqid.forbidden` | `bluenostrum.function.uniqid` |
+| `bluenostrum.unserialize.forbidden` | `bluenostrum.function.unserialize` |
+| `bluenostrum.utf8EncodeDecode.forbidden` | `bluenostrum.function.utf8EncodeDecode` |
+| `bluenostrum.weakHash.forbidden` | `bluenostrum.function.weakHash` |
+| `bluenostrum.weakHashAlgorithm.forbidden` | `bluenostrum.security.weakHashAlgorithm` |
 
 ### Removed
 

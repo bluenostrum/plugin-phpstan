@@ -11,7 +11,7 @@ final class PhpstanSuppressions
     public function first(): mixed
     {
         $value = $this->second(); // @phpstan-ignore-line
-        $other = $this->second(); // @phpstan-ignore bluenostrum.phpstanSuppression.forbidden
+        $other = $this->second(); // @phpstan-ignore bluenostrum.suppression.phpstan
 
         // @phpstan-ignore-next-line
         return [$value, $other];

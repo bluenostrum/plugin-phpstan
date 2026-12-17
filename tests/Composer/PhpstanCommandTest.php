@@ -190,7 +190,7 @@ final class PhpstanCommandTest extends TestCase
     {
         $project = $this->project([
             'ignoreErrors' => [
-                ['identifier' => 'bluenostrum.isNull.forbidden', 'paths' => ['src/A.php'], 'reason' => 'Kept.'],
+                ['identifier' => 'bluenostrum.function.isNull', 'paths' => ['src/A.php'], 'reason' => 'Kept.'],
             ],
         ]);
 
